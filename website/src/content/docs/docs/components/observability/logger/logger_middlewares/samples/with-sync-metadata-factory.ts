@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
+
 import { withSyncMetadataFactory } from "eridu-tech/log/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { logResolver } from "./log-resolver.js";
 
 const withSyncMetadata = withSyncMetadataFactory<"console" | "no-op">(logResolver);

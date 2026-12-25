@@ -1,6 +1,7 @@
-import { sharedLockFactory } from "./shared-lock-factory-initial-config.js";
-import { delay } from "eridu-tech/utilities";
 import { TimeSpan } from "eridu-tech/time-span";
+import { delay } from "eridu-tech/utilities";
+
+import { sharedLockFactory } from "./shared-lock-factory-initial-config.js";
 
 const sharedLock = sharedLockFactory.create("resource", {
     limit: 2,

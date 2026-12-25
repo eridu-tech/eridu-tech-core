@@ -1,5 +1,6 @@
-import { lockFactory } from "./lock-factory-initial-config.js";
 import { LOCK_STATE } from "eridu-tech/lock/contracts";
+
+import { lockFactory } from "./lock-factory-initial-config.js";
 
 const lock = lockFactory.create("shared-resource");
 const state = await lock.getState();

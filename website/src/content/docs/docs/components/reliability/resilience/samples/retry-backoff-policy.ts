@@ -1,6 +1,7 @@
-import { retry } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retry } from "eridu-tech/resilience";
 import { TimeSpan } from "eridu-tech/time-span";
+
 import type { BackoffPolicy } from "eridu-tech/backoff-policies/contracts";
 
 async function unstableFn(): Promise<number> {

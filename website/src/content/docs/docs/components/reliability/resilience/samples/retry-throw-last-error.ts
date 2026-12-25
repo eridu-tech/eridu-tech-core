@@ -1,5 +1,5 @@
-import { retry } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retry } from "eridu-tech/resilience";
 
 async function unstableFn(): Promise<number> {
     // We simulate a function that can throw unexpected errors

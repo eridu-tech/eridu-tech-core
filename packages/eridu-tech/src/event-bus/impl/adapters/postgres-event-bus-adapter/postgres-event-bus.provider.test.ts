@@ -1,6 +1,7 @@
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Client } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
@@ -10,9 +11,10 @@ import {
 } from "@/event-bus/impl/adapters/postgres-event-bus-adapter/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
+
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
+import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 const timeout = TimeSpan.fromMinutes(2);
 

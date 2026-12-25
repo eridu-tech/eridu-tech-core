@@ -1,5 +1,6 @@
 import { withLockFactory } from "eridu-tech/lock/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { lockFactory } from "./lock-factory-resolver-di-factory.js";
 
 const withLock = withLockFactory(lockFactory);

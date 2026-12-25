@@ -1,4 +1,5 @@
 import escapeStringRegexp from "escape-string-regexp";
+
 import { LIMITER_POLICIES, RATE_LIMITER_STATE } from "@/rate-limiter/contracts/_module-exports.js";
 import {
     resolveSlidingWindowAdapterState,
@@ -6,7 +7,7 @@ import {
 } from "@/rate-limiter/impl/adapters/_shared/_module.js";
 import { resolveBackoffDelayExpression } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-backoff-delay-expression.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { ClientSession, Collection, Db, Document } from "mongodb";
+
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
 import type {
     IRateLimiterAdapter,
@@ -15,6 +16,7 @@ import type {
 import type { SerializedSlidingWindowLimiterSettings } from "@/rate-limiter/impl/adapters/_shared/_module.js";
 import type { MongodbRateLimiterEntryDocument } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-rate-limiter-entry-document.js";
 import type { ITransactionConnection } from "@/transaction-context/contracts/_module-exports.js";
+import type { ClientSession, Collection, Db, Document } from "mongodb";
 
 /**
  * @internal

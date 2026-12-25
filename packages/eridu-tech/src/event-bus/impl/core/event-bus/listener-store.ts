@@ -1,4 +1,5 @@
 import { resolveInvocable } from "@/utilities/impl/core/_module-exports.js";
+
 import type { EventListener, EventListenerFn } from "@/event-bus/contracts/_module-exports.js";
 
 /**

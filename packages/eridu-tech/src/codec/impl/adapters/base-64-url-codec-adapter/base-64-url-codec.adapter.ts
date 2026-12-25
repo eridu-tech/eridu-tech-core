@@ -2,6 +2,7 @@ import {
     UnableToEncodeCodecError,
     UnableToDecodeCodecError,
 } from "@/codec/contracts/_module-exports.js";
+
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 
 /**

@@ -1,4 +1,5 @@
 import { KyselySharedLockAdapter } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/kysely-shared-lock.adapter.js";
+
 import type {
     EnhancerSetting,
     ProviderFactory,

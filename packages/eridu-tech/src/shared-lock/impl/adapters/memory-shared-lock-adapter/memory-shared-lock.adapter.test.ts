@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
 import { sharedLockAdapterTestSuite } from "@/shared-lock/impl/test-utilities/_module-exports.js";
+
 import type { MemorySharedLockData } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
 
 const EXPIRED_AT = (): Date => new Date(Date.now() - 1_000);

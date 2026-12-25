@@ -1,6 +1,6 @@
 import { container, executionContext as executionContextToken } from "./container.js";
-import { REQUEST_ID } from "./request-id.js";
 import { RequestHandler } from "./request-handler.js";
+import { REQUEST_ID } from "./request-id.js";
 
 const requestHandlerToken = container.registerFactory({
     label: "RequestHandler",

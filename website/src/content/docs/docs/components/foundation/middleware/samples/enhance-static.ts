@@ -1,4 +1,5 @@
 import { enhance } from "eridu-tech/middleware";
+
 import { loggingMiddleware } from "./enhance-greeter.js";
 
 class MathUtils {

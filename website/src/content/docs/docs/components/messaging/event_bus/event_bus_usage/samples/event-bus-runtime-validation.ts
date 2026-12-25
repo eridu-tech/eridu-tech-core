@@ -1,6 +1,6 @@
-import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { z } from "zod";
 
 type UserCreatedEvent = {

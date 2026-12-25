@@ -1,5 +1,6 @@
-import { rateLimiter } from "./rate-limiter-create.js";
 import { RATE_LIMITER_STATE } from "eridu-tech/rate-limiter/contracts";
+
+import { rateLimiter } from "./rate-limiter-create.js";
 
 const state = await rateLimiter.getState();
 

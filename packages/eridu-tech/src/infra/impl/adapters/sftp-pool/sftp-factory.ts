@@ -1,6 +1,7 @@
 import SftpClient from "ssh2-sftp-client";
-import type { GlobalCallbacks, SftpConnectConfig } from "ssh2-sftp-client";
+
 import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
+import type { GlobalCallbacks, SftpConnectConfig } from "ssh2-sftp-client";
 
 /**
  * Connection settings used by `SftpFactory`.

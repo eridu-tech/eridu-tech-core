@@ -1,7 +1,7 @@
-import { Redis } from "ioredis";
-import { RedisLockAdapter } from "eridu-tech/lock/redis-lock-adapter";
 import { LockFactory } from "eridu-tech/lock";
+import { RedisLockAdapter } from "eridu-tech/lock/redis-lock-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
 
 const serde = new SuperJsonSerde();
 

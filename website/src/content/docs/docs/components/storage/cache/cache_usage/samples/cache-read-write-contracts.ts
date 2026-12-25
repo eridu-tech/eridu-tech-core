@@ -1,6 +1,7 @@
-import type { ICache, IReadableCache } from "eridu-tech/cache/contracts";
 import { Cache } from "eridu-tech/cache";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
+
+import type { ICache, IReadableCache } from "eridu-tech/cache/contracts";
 
 async function readingFunc(cache: IReadableCache): Promise<void> {
     // You cannot access write methods like put or getOrPut

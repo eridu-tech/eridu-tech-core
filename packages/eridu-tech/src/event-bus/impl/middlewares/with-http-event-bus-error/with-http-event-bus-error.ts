@@ -1,5 +1,6 @@
 import { isEventBusError } from "@/event-bus/contracts/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
+
 import type { AllEventBusErrors } from "@/event-bus/contracts/_module-exports.js";
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 

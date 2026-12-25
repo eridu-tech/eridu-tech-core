@@ -1,7 +1,8 @@
 import escapeStringRegexp from "escape-string-regexp";
+
 import { MongodbCacheAdapterSerde } from "@/cache/impl/adapters/mongodb-cache-adapter/mongodb-cache-adapter-serde.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { ObjectId, Collection, CollectionOptions, Db, ClientSession } from "mongodb";
+
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type {
@@ -12,6 +13,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { ObjectId, Collection, CollectionOptions, Db, ClientSession } from "mongodb";
 
 /**
  * Configuration for `MongodbCacheAdapter`.

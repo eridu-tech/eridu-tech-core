@@ -1,5 +1,5 @@
-import { fallback } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { fallback } from "eridu-tech/resilience";
 
 class CustomError extends Error {
     constructor(

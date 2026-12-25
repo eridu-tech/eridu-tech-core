@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
+import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { Log } from "@/log/impl/core/_module-exports.js";
 import { withLoggingFactory } from "@/log/impl/middlewares/with-logging-factory/with-logging-factory.js";
-import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
+
 import type { Mock } from "vite-plus/test";
 
 describe("function: withLoggingFactory", { tags: ["Memory", "Middlewares", "Impl", "Log"] }, () => {

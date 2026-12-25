@@ -10,7 +10,7 @@ import {
 import { MongodbFixedWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-fixed-window-limiter.js";
 import { MongodbSlidingWindowLimiter } from "@/rate-limiter/impl/adapters/mongodb-rate-limiter-adapter/mongodb-sliding-window-limiter.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
+
 import type {
     BackoffSettingsEnum,
     SerializedBackoffSettingsEnum,
@@ -29,6 +29,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { ClientSession, Collection, CollectionOptions, Db } from "mongodb";
 
 /**
  * Configuration for `MongdobRateLimiter`.

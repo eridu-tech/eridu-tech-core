@@ -1,5 +1,5 @@
-import type { ReadonlyDeep } from "type-fest";
 import type { ILogAdapter, LogData } from "@/log/contracts/_module-exports.js";
+import type { ReadonlyDeep } from "type-fest";
 
 /**
  * Stores every entry in memory.

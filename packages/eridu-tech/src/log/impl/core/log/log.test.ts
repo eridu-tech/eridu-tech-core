@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
-import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
+
 import type { LogMetadata } from "@/log/contracts/_module-exports.js";
 
 const SPAN_TIME_BUFFER_IN_MS = 100;

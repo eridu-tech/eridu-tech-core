@@ -2,13 +2,13 @@ import * as posix from "node:path/posix";
 import * as win32 from "node:path/win32";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+
 import { etag } from "etag";
+
 import { Base64UrlCodecAdapter } from "@/codec/impl/adapters/base-64-url-codec-adapter/_module-exports.js";
 import { FsKeyPathMapper } from "@/file-storage/impl/adapters/_shared/_module.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { StatsLike } from "etag";
-import type SftpClient from "ssh2-sftp-client";
-import type { FileStats } from "ssh2-sftp-client";
+
 import type { ICodec } from "@/codec/contracts/_module-exports.js";
 import type {
     FileAdapterMetadata,
@@ -18,6 +18,9 @@ import type {
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { IGenericPoolBase } from "@/generic-pool/contracts/_module-exports.js";
+import type { StatsLike } from "etag";
+import type SftpClient from "ssh2-sftp-client";
+import type { FileStats } from "ssh2-sftp-client";
 
 /**
  *

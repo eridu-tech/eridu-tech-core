@@ -1,6 +1,7 @@
 import { KyselyCacheAdapter } from "eridu-tech/cache/kysely-cache-adapter";
-import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
+import { Pool } from "pg";
+
 import { serde } from "./kysely-cache-adapter-setup.js";
 
 const database = new Pool({

@@ -1,5 +1,6 @@
 import { addExportLines, type FlatFiles } from "./files.ts";
 import { toCamelCase, toPascalCase } from "./naming.ts";
+
 import type { GeneratorKind } from "./naming.ts";
 
 export type GroupExport = {

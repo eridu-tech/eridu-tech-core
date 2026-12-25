@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { CIRCUIT_BREAKER_STATE } from "@/circuit-breaker/contracts/_module-exports.js";
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { withCircuitBreakerLogging } from "@/circuit-breaker/impl/plugins/with-circuit-breaker-logging/with-circuit-breaker-logging.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { Log } from "@/log/impl/core/_module-exports.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { Log } from "@/log/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/with-plugin-factory/_module.js";
 
 describe(

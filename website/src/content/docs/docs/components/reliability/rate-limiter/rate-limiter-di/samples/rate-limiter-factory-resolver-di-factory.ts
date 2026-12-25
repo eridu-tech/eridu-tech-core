@@ -2,10 +2,11 @@ import {
     ProxyRateLimiterFactoryResolver,
     rateLimiterFactoryResolverProvider,
 } from "eridu-tech/rate-limiter";
+import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+
 import { container } from "./container.js";
 import { memoryRateLimiterAdapter } from "./memory-rate-limiter-adapter.js";
 import { redisRateLimiterAdapter } from "./redis-rate-limiter-adapter.js";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 type Adapters = "memory" | "redis";
 

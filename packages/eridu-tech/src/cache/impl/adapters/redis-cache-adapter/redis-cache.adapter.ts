@@ -1,10 +1,11 @@
 import { cacheFactoryLua } from "@/cache/impl/adapters/redis-cache-adapter/lua/_module.js";
 import { removeRedisKeysByPrefix } from "@/redis-utilities/impl/core/_module.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
-import type { Cluster, Redis, Result } from "ioredis";
+
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 import type { IInitizable } from "@/utilities/contracts/_module-exports.js";
+import type { Cluster, Redis, Result } from "ioredis";
 
 declare module "ioredis" {
     /**

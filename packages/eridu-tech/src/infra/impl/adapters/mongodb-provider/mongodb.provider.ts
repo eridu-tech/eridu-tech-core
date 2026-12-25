@@ -1,6 +1,7 @@
 import { MongoClient } from "mongodb";
-import type { MongoClientOptions } from "mongodb";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { MongoClientOptions } from "mongodb";
 
 /**
  * Settings for {@link mongodbProvider}.

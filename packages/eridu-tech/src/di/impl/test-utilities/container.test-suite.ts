@@ -1,13 +1,15 @@
 import { vi } from "vite-plus/test";
+
 import {
     diToken,
     LateRegistrationDiError,
     ServiceNotFoundDiError,
 } from "@/di/contracts/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type { AwaitedDeps, IContainer } from "@/di/contracts/_module-exports.js";
 import type { EmptyObj, Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * @internal

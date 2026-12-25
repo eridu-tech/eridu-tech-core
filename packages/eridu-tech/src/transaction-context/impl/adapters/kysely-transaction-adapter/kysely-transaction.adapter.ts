@@ -1,8 +1,8 @@
-import type { AccessMode, ControlledTransaction, IsolationLevel, Kysely } from "kysely";
 import type {
     ITransaction,
     ITransactionAdapter,
 } from "@/transaction-context/contracts/_module-exports.js";
+import type { AccessMode, ControlledTransaction, IsolationLevel, Kysely } from "kysely";
 
 /**
  * A Kysely-backed {@link ITransaction} that wraps a Kysely `ControlledTransaction`.

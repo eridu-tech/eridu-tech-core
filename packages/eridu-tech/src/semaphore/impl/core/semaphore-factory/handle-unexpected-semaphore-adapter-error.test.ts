@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { enhanceFactory } from "@/middleware/impl/core/enhance-factory/_module.js";
 import { useFactory } from "@/middleware/impl/core/use-factory/_module.js";
 import { withPluginFactory } from "@/middleware/impl/core/with-plugin-factory/_module.js";

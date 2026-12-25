@@ -2,6 +2,7 @@ import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
+
 import type { ISerde } from "@/serde/contracts/_module-exports.js";
 
 /**

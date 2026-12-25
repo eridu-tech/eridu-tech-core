@@ -1,4 +1,5 @@
 import { container } from "./container.js";
+
 import type { AppConfig } from "./app-config.js";
 
 export const CONFIG = container.registerValue({

@@ -1,4 +1,5 @@
 import { HttpError } from "eridu-tech/http-router/contracts";
+
 import { router } from "./http-router-initial-config.js";
 
 router.endpoint({

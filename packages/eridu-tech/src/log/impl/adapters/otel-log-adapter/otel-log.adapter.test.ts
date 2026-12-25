@@ -5,11 +5,13 @@ import {
     SimpleLogRecordProcessor,
 } from "@opentelemetry/sdk-logs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { OtelLogAdapter } from "@/log/impl/adapters/otel-log-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { Logger } from "@opentelemetry/api";
+
 import type { LogSpans } from "@/log/contracts/_module-exports.js";
+import type { Logger } from "@opentelemetry/api";
 
 const LOGGED_AT = 1_700_000_000_000;
 

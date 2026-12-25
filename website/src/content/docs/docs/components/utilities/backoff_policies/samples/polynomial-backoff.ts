@@ -1,5 +1,5 @@
-import { TimeSpan } from "eridu-tech/time-span";
 import { polynomialBackoff } from "eridu-tech/backoff-policies";
+import { TimeSpan } from "eridu-tech/time-span";
 
 // The settings argument is optional and all its fields are optional
 const backoff = polynomialBackoff({

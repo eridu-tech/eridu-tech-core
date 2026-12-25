@@ -1,4 +1,5 @@
 import { withPlugin } from "eridu-tech/middleware";
+
 import { loggingPlugin, UserService } from "./with-plugin-class.js";
 
 // Configure the plugins once

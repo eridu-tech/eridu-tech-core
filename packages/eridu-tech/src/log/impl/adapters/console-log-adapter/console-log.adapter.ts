@@ -1,4 +1,5 @@
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
+
 import type {
     AllLogLevels,
     ILogAdapter,

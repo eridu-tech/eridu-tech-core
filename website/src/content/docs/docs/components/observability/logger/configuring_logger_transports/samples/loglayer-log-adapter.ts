@@ -1,5 +1,5 @@
-import { LogLayer, ConsoleTransport } from "loglayer";
 import { LogLayerLogAdapter } from "eridu-tech/log/loglayer-log-adapter";
+import { LogLayer, ConsoleTransport } from "loglayer";
 
 export const logLayerLogAdapter = new LogLayerLogAdapter({
     log: new LogLayer({

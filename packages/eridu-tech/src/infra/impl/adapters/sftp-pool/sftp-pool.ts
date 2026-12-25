@@ -1,10 +1,11 @@
 import { QueuePool } from "@/generic-pool/impl/core/_module-exports.js";
 import { SftpFactory } from "@/infra/impl/adapters/sftp-pool/sftp-factory.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-import type SftpClient from "ssh2-sftp-client";
+
 import type { IGenericPool, IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { SftpFactorySettings } from "@/infra/impl/adapters/sftp-pool/sftp-factory.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
+import type SftpClient from "ssh2-sftp-client";
 
 /**
  * Settings for `sftpPool`.

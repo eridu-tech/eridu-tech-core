@@ -1,5 +1,6 @@
 import { createTemplate } from "bingo";
 import { z } from "zod";
+
 import {
     addExportLines,
     addPackageExports,
@@ -8,9 +9,10 @@ import {
     nestFiles,
     type FlatFiles,
 } from "./files.ts";
-import type { GeneratorKind } from "./naming.ts";
 import { toPascalCase } from "./naming.ts";
 import { buildPackageExports, buildScaffold } from "./scaffolds.ts";
+
+import type { GeneratorKind } from "./naming.ts";
 
 const optionsShape = {
     module: z.string().describe("Module folder name in packages/eridu-tech/src"),

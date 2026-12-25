@@ -1,6 +1,7 @@
 import escapeStringRegexp from "escape-string-regexp";
+
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from "mongodb";
+
 import type { ILockAdapter, ILockAdapterState } from "@/lock/contracts/_module-exports.js";
 import type {
     ITransactionConnection,
@@ -10,6 +11,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from "mongodb";
 
 /**
  * Configuration for `MongodbLockAdapter`.

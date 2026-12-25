@@ -1,6 +1,7 @@
 import { RegExpRouter } from "hono/router/reg-exp-router";
 import { SmartRouter } from "hono/router/smart-router";
 import { TrieRouter } from "hono/router/trie-router";
+
 import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js";
 import { createWinterTcRequestHandler } from "@/http-router/impl/core/http-router/http-router/create-request-handler.js";
 import { CtxAwareHttpRouterBase } from "@/http-router/impl/core/http-router/http-router/ctx-aware-http-router-base.js";
@@ -8,7 +9,7 @@ import { handleErrors } from "@/http-router/impl/core/http-router/http-router/ha
 import { HttpRouterBase } from "@/http-router/impl/core/http-router/http-router/http-router-base.js";
 import { use } from "@/http-router/impl/core/http-router/use/_module.js";
 import { isInvocable, resolveOneOrMore } from "@/utilities/impl/core/_module-exports.js";
-import type { Router } from "hono/router";
+
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     HttpMiddleware,
@@ -21,6 +22,7 @@ import type {
 } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/impl/core/http-router/http-router/types.js";
 import type { Invocable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
+import type { Router } from "hono/router";
 
 /**
  * Configuration options for {@link HttpRouter}.

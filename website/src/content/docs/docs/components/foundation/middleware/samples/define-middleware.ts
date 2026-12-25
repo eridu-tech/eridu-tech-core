@@ -1,4 +1,5 @@
 import { defineMiddleware } from "eridu-tech/middleware/contracts";
+
 import type { MiddlewareArgs } from "eridu-tech/middleware/contracts";
 
 const loggingMiddleware = defineMiddleware(

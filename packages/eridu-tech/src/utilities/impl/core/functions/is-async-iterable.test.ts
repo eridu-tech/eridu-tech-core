@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { isAsyncIterable } from "@/utilities/impl/core/functions/is-async-iterable.js";
 
 describe("function: isAsyncIterable", { tags: ["Impl", "Utilities"] }, () => {

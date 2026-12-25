@@ -1,4 +1,5 @@
 import { CircuitBreakerFactoryResolver } from "@/circuit-breaker/impl/core/circuit-breaker-factory-resolver/_module.js";
+
 import type { ICircuitBreakerAdapter } from "@/circuit-breaker/contracts/_module-exports.js";
 import type { CircuitBreakerFactoryResolverSettings } from "@/circuit-breaker/impl/core/circuit-breaker-factory-resolver/_module.js";
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";

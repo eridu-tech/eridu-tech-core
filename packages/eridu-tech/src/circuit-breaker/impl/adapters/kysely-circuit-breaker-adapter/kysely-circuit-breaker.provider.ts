@@ -1,4 +1,5 @@
 import { KyselyCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker.adapter.js";
+
 import type { KyselyCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/kysely-circuit-breaker-adapter/kysely-circuit-breaker.adapter.js";
 import type {
     EnhancerSetting,

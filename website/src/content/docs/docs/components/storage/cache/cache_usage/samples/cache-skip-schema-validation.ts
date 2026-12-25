@@ -1,6 +1,6 @@
-import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { Cache } from "eridu-tech/cache";
 import { cacheToken } from "eridu-tech/cache/contracts";
+import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { z } from "zod";
 
 const userSchema = z.object({

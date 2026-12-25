@@ -1,6 +1,6 @@
-import { withPlugin } from "eridu-tech/middleware";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { withCachePrefix } from "eridu-tech/cache/plugins";
+import { withPlugin } from "eridu-tech/middleware";
 
 const adapter = new MemoryCacheAdapter();
 

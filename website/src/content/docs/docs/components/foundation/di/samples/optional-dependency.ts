@@ -1,5 +1,7 @@
 import { diToken, optionalDiToken } from "eridu-tech/di/contracts";
+
 import { container } from "./container.js";
+
 import type { Log } from "./log.js";
 
 const loggerToken = diToken<Log>("Logger");

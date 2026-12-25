@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import {
     callInvocable,
     getInvocableName,
@@ -7,6 +8,7 @@ import {
     isInvocableObject,
     resolveInvocable,
 } from "@/utilities/impl/core/functions/_module.js";
+
 import type { IInvocableObject, InvocableFn } from "@/utilities/impl/core/functions/_module.js";
 
 describe("file: invocable.ts", { tags: ["Impl", "Utilities"] }, () => {

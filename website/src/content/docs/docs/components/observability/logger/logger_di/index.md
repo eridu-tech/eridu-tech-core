@@ -76,6 +76,7 @@ Because the proxy implements `ILogResolver`, it can be passed straight to the [l
 
 ```ts
 import { withLogSpanFactory } from "eridu-tech/log/middlewares";
+
 import { log } from "./proxy-log-resolver.js";
 
 const withLogSpan = withLogSpanFactory(log);

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { keysOf } from "@/utilities/impl/core/functions/keys-of.js";
 
 describe("function: keysOf", { tags: ["Impl", "Utilities"] }, () => {

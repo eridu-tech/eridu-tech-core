@@ -50,7 +50,21 @@ export default defineConfig({
     },
     fmt: {
         tabWidth: 4,
-        endOfLine: "lf",
+        endOfLine: "crlf",
+        experimentalSortImports: {
+            groups: [
+                "builtin",
+                "external",
+                "internal",
+                ["parent", "sibling", "index", "unknown"],
+                "type",
+            ],
+            internalPattern: ["@/"],
+            newlinesBetween: true,
+            order: "asc",
+            ignoreCase: false,
+            sortSideEffects: false,
+        },
         ignorePatterns: [
             "**/node_modules/**",
             "**/dist/**",

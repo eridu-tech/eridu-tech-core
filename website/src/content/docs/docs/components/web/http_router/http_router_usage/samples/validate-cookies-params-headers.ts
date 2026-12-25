@@ -1,5 +1,6 @@
-import { z } from "zod";
 import { HttpRes } from "eridu-tech/http-router";
+import { z } from "zod";
+
 import { router } from "./http-router-initial-config.js";
 
 const cookiesSchema = z.object({ session: z.string().optional() });

@@ -1,5 +1,6 @@
-import { sharedLockFactory } from "./shared-lock-factory-initial-config.js";
 import { SHARED_LOCK_STATE } from "eridu-tech/shared-lock/contracts";
+
+import { sharedLockFactory } from "./shared-lock-factory-initial-config.js";
 
 const sharedLock = sharedLockFactory.create("shared-resource", {
     limit: 2,

@@ -1,5 +1,6 @@
 import { BlobContent } from "@/lazy-file/impl/core/blob-content.js";
 import { resolveLazyableFileContent } from "@/lazy-file/impl/core/resolve-lazyable-file-content.js";
+
 import type { LazyableFileContent } from "@/lazy-file/impl/core/types.js";
 
 /**

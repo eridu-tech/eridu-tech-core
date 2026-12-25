@@ -2,10 +2,11 @@ import {
     ProxyCircuitBreakerFactoryResolver,
     circuitBreakerFactoryResolverProvider,
 } from "eridu-tech/circuit-breaker";
+import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+
 import { container } from "./container.js";
 import { memoryCircuitBreakerAdapter } from "./memory-circuit-breaker-adapter.js";
 import { redisCircuitBreakerAdapter } from "./redis-circuit-breaker-adapter.js";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 type Adapters = "memory" | "redis";
 

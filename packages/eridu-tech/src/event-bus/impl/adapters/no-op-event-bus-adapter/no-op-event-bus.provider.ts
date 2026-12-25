@@ -1,5 +1,6 @@
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/no-op-event-bus.adapter.js";
+
 import type { DiToken, ProviderFactory, ToTokenDeps } from "@/di/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";

@@ -1,10 +1,11 @@
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
-import { RedisCacheAdapter } from "eridu-tech/cache/redis-cache-adapter";
 import { Cache } from "eridu-tech/cache";
 import { cacheToken } from "eridu-tech/cache/contracts";
+import { RedisCacheAdapter } from "eridu-tech/cache/redis-cache-adapter";
 import { ListCollection } from "eridu-tech/collection";
-import type { ICollection } from "eridu-tech/collection/contracts";
+import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 import { Redis } from "ioredis";
+
+import type { ICollection } from "eridu-tech/collection/contracts";
 
 const serde = new SuperJsonSerde();
 serde.registerCustom(ListCollection.serdeTransformer);

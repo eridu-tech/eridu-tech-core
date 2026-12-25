@@ -1,7 +1,9 @@
 import { KyselyCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter";
-import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
+import { Pool } from "pg";
+
 import { createTransactionContext } from "./kysely-circuit-breaker-adapter-setup.js";
+
 import type { KyselyCircuitBreakerTables } from "eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter";
 
 const database = new Pool({

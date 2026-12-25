@@ -1,6 +1,7 @@
 import { KyselySemaphoreAdapter } from "eridu-tech/semaphore/kysely-semaphore-adapter";
-import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
+import { Pool } from "pg";
+
 import { createTransactionContext } from "./kysely-semaphore-adapter-setup.js";
 
 const database = new Pool({

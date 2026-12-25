@@ -1,6 +1,6 @@
-import { withPlugin } from "eridu-tech/middleware";
 import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
 import { withFileStorageInferFileTypeOnRead } from "eridu-tech/file-storage/plugins";
+import { withPlugin } from "eridu-tech/middleware";
 
 const adapter = new MemoryFileStorageAdapter();
 

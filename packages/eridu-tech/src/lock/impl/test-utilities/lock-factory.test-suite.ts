@@ -1,4 +1,5 @@
 import { vi } from "vite-plus/test";
+
 import {
     FailedAcquireLockError,
     FailedReleaseLockError,
@@ -13,7 +14,7 @@ import {
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type {
     ILockAcquiredState,
     ILockExpiredState,
@@ -22,6 +23,7 @@ import type {
 } from "@/lock/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * Settings that {@link lockFactoryTestSuite} uses to register and run the lock factory tests.

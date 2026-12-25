@@ -1,10 +1,11 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { UnableToLogError } from "@/log/contracts/_module-exports.js";
-import { Log } from "@/log/impl/core/log/_module.js";
-import { ComposedLog } from "@/log/impl/core/log-resolver/composed-log.js";
 import { NoOpLogAdapter } from "@/log/impl/adapters/no-op-log-adapter/_module-exports.js";
+import { ComposedLog } from "@/log/impl/core/log-resolver/composed-log.js";
+import { Log } from "@/log/impl/core/log/_module.js";
 
 const LEVELS = ["debug", "verbose", "info", "warn", "error", "fatal"] as const;
 const FAILURE_LEVELS = ["warn", "error", "fatal"] as const;

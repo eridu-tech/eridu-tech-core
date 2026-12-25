@@ -3,6 +3,7 @@ import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     ISharedLock,
     ISharedLockFactoryResolver,

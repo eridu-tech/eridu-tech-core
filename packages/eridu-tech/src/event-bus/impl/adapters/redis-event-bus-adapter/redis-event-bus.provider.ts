@@ -1,5 +1,6 @@
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { RedisEventBusAdapter } from "@/event-bus/impl/adapters/redis-event-bus-adapter/redis-event-bus.adapter.js";
+
 import type {
     DiToken,
     EnhancerSetting,

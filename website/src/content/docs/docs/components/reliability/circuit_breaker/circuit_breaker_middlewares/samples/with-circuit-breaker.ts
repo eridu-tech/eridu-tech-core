@@ -1,5 +1,6 @@
 import { withCircuitBreakerFactory } from "eridu-tech/circuit-breaker/middlewares";
 import { use } from "eridu-tech/middleware";
+
 import { circuitBreakerFactoryResolver } from "./circuit-breaker.js";
 
 const withCircuitBreaker = withCircuitBreakerFactory(circuitBreakerFactoryResolver);

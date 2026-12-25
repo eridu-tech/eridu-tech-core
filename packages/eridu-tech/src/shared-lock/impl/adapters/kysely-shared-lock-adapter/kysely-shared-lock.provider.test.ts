@@ -1,12 +1,14 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import {
     KyselySharedLockAdapter,
     kyselySharedLockProvider,
 } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/_module-exports.js";
+
 import type { KyselySharedLockTables } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/_module-exports.js";
 
 describe("function: kyselySharedLockProvider", { tags: ["Memory", "Impl", "SharedLock"] }, () => {

@@ -1,4 +1,5 @@
 import { isPromiseLike } from "@/utilities/impl/core/_module-exports.js";
+
 import type { AwaitedDeps, Deps } from "@/di/contracts/_module-exports.js";
 
 /**

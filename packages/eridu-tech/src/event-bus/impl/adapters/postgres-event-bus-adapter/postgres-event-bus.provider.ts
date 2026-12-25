@@ -1,5 +1,6 @@
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { PostgresEventBusAdapter } from "@/event-bus/impl/adapters/postgres-event-bus-adapter/postgres-event-bus.adapter.js";
+
 import type {
     DiToken,
     EnhancerSetting,

@@ -1,4 +1,5 @@
 import { ProxyLockFactoryResolver, lockFactoryResolverProvider } from "eridu-tech/lock";
+
 import { container } from "./container.js";
 import { memoryLockAdapter } from "./memory-lock-adapter.js";
 import { redisLockAdapter } from "./redis-lock-adapter.js";

@@ -1,4 +1,5 @@
 import { ConsoleLogAdapter } from "@/log/impl/adapters/console-log-adapter/console-log.adapter.js";
+
 import type { EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**

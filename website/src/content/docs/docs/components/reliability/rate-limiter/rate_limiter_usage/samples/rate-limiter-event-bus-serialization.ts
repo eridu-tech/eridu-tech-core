@@ -1,11 +1,12 @@
-import { Redis } from "ioredis";
-import { RedisRateLimiterAdapter } from "eridu-tech/rate-limiter/redis-rate-limiter-adapter";
-import type { IRateLimiter } from "eridu-tech/rate-limiter/contracts";
-import { RateLimiterFactory } from "eridu-tech/rate-limiter";
-import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
+import { RateLimiterFactory } from "eridu-tech/rate-limiter";
+import { RedisRateLimiterAdapter } from "eridu-tech/rate-limiter/redis-rate-limiter-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
+
+import type { IRateLimiter } from "eridu-tech/rate-limiter/contracts";
 
 const serde = new SuperJsonSerde();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {

@@ -1,4 +1,5 @@
 import { EventEmitter } from "eventemitter3";
+
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -6,6 +7,7 @@ import {
     serializeContext,
 } from "@/execution-context/impl/core/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,

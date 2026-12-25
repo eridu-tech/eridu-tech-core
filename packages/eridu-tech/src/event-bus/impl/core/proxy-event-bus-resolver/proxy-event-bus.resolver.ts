@@ -1,6 +1,6 @@
 import { isEventToken } from "@/event-bus/impl/core/event-bus/is-event-token.js";
 import { ProxyEventDispatcher } from "@/event-bus/impl/core/proxy-event-bus-resolver/proxy-event-dispatcher.js";
-import type { Promisable } from "type-fest";
+
 import type {
     BaseEvent,
     EventListener,
@@ -13,6 +13,7 @@ import type {
 } from "@/event-bus/contracts/_module-exports.js";
 import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
+import type { Promisable } from "type-fest";
 
 /**
  * Settings used to construct a {@link ProxyEventBusResolver}.

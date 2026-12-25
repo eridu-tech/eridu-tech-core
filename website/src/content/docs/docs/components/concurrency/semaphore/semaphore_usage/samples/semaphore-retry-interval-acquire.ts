@@ -1,7 +1,8 @@
-import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
-import { retryInterval } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { retryInterval } from "eridu-tech/resilience";
 import { TimeSpan } from "eridu-tech/time-span";
+
+import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
 
 const semaphore = semaphoreFactory.create("resource", {
     limit: 2,

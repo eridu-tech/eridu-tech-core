@@ -1,4 +1,5 @@
 import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/_module.js";
+
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { ISharedLockAdapter } from "@/shared-lock/contracts/_module-exports.js";
 import type { SharedLockFactoryResolverSettings } from "@/shared-lock/impl/core/shared-lock-factory-resolver/_module.js";

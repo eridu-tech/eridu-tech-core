@@ -1,5 +1,6 @@
 import { ProxyEventBusResolver, eventBusResolverProvider } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+
 import { container, executionContext } from "./container.js";
 import { memoryEventBusAdapter } from "./memory-event-bus-adapter.js";
 import { redisEventBusAdapter } from "./redis-event-bus-adapter.js";

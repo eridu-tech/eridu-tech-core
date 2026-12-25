@@ -1,4 +1,5 @@
 import { enhance } from "eridu-tech/middleware";
+
 import type { MiddlewareFn } from "eridu-tech/middleware/contracts";
 
 class Greeter {

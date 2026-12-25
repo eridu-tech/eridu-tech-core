@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
+
 import { RedisContainer } from "@testcontainers/redis";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { RedisRateLimiterAdapter } from "@/rate-limiter/impl/adapters/redis-rate-limiter-adapter/redis-rate-limiter.adapter.js";
 import { withRateLimiterPrefix } from "@/rate-limiter/impl/plugins/_module-exports.js";
 import { fixedWindowLimiterTestSuite } from "@/rate-limiter/impl/test-utilities/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { StartedRedisContainer } from "@testcontainers/redis";
+
 import type { IRateLimiterAdapter } from "@/rate-limiter/contracts/_module-exports.js";
+import type { StartedRedisContainer } from "@testcontainers/redis";
 
 const timeout = TimeSpan.fromMinutes(2);
 describe(

@@ -6,6 +6,7 @@
  * description, and a footer with the package version and module count.
  */
 import { ImageResponse } from "@vercel/og";
+
 import {
     h,
     OG_WIDTH,

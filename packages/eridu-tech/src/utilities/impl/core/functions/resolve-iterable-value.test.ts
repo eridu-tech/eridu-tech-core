@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { resolveIterableValue } from "@/utilities/impl/core/functions/resolve-iterable-value.js";
 
 describe("function: resolveIterableValue", { tags: ["Impl", "Utilities"] }, () => {

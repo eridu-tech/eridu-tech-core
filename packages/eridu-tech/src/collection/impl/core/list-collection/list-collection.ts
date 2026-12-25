@@ -17,7 +17,7 @@ import {
     ValidationError,
     validateSync,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     Collapse,
     Comparator,
@@ -37,6 +37,7 @@ import type {
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 import type { IterableValue } from "@/utilities/contracts/_module-exports.js";
 import type { Lazyable, Option } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * All methods in `ListCollection` are executed eagerly.

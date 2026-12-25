@@ -1,6 +1,6 @@
+import { FileStorage } from "eridu-tech/file-storage";
 import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
 import { SignedFileStorageAdapter } from "eridu-tech/file-storage/signed-file-storage-adapter";
-import { FileStorage } from "eridu-tech/file-storage";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();

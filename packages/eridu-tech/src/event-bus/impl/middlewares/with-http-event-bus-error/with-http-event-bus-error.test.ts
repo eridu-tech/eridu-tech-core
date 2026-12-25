@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import {
     UnableToAddListenerEventBusError,
     UnableToDispatchEventBusError,
@@ -12,6 +13,7 @@ import {
     HttpRes,
     HttpRouter,
 } from "@/http-router/impl/core/_module-exports.js";
+
 import type { AllEventBusErrors } from "@/event-bus/contracts/_module-exports.js";
 import type { IHttpRouter } from "@/http-router/contracts/_module-exports.js";
 

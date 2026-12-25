@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/no-op-rate-limiter.adapter.js";
 import { ProxyRateLimiterFactoryResolver } from "@/rate-limiter/impl/core/proxy-rate-limiter-factory-resolver/proxy-rate-limiter-factory.resolver.js";
 import { RateLimiterFactoryResolver } from "@/rate-limiter/impl/core/rate-limiter-factory-resolver/rate-limiter-factory.resolver.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
-import type { Mock } from "vite-plus/test";
+
 import type {
     IRateLimiter,
     IRateLimiterAdapter,
@@ -13,6 +14,7 @@ import type {
     IRateLimiterFactoryResolver,
 } from "@/rate-limiter/contracts/_module-exports.js";
 import type { IFlexibleSerde } from "@/serde/contracts/_module-exports.js";
+import type { Mock } from "vite-plus/test";
 
 describe(
     "class: ProxyRateLimiterFactoryResolver",

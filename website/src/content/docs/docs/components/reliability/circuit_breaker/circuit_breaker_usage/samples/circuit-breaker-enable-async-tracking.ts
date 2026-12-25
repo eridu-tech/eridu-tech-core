@@ -1,5 +1,5 @@
-import { MemoryCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/memory-circuit-breaker-adapter";
 import { CircuitBreakerFactory } from "eridu-tech/circuit-breaker";
+import { MemoryCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/memory-circuit-breaker-adapter";
 
 const circuitBreakerFactory = new CircuitBreakerFactory({
     adapter: new MemoryCircuitBreakerAdapter(),

@@ -1,4 +1,5 @@
 import { MongodbSemaphoreAdapter } from "@/semaphore/impl/adapters/mongodb-semaphore-adapter/mongodb-semaphore.adapter.js";
+
 import type {
     EnhancerSetting,
     ProviderFactory,

@@ -5,6 +5,7 @@ import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     DefaultAdapterNotDefinedError,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     ICircuitBreaker,
     ICircuitBreakerFactoryResolver,

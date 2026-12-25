@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type {
     AsyncReduce,
     CrossJoinResult,
@@ -22,6 +21,7 @@ import type {
 } from "@/collection/contracts/collection.errors.js";
 import type { AsyncIterableValue } from "@/utilities/contracts/_module-exports.js";
 import type { AsyncLazyable } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Collapses 1 layer of nested array, iterable, async iterable, or async-collection types into their element type.

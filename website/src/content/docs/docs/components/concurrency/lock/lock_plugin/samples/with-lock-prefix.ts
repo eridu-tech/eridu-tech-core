@@ -1,6 +1,6 @@
-import { withPlugin } from "eridu-tech/middleware";
 import { MemoryLockAdapter } from "eridu-tech/lock/memory-lock-adapter";
 import { withLockPrefix } from "eridu-tech/lock/plugins";
+import { withPlugin } from "eridu-tech/middleware";
 
 const adapter = new MemoryLockAdapter();
 

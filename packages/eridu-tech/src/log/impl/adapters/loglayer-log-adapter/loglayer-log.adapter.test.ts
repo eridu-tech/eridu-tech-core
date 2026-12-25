@@ -1,10 +1,12 @@
 import { BlankTransport, LogLayer } from "loglayer";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { LOG_LEVEL } from "@/log/contracts/_module-exports.js";
 import { LogLayerLogAdapter } from "@/log/impl/adapters/loglayer-log-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
-import type { LogLayerTransportParams } from "loglayer";
+
 import type { LogSpans } from "@/log/contracts/_module-exports.js";
+import type { LogLayerTransportParams } from "loglayer";
 
 const LOGGED_AT = 1_700_000_000_000;
 

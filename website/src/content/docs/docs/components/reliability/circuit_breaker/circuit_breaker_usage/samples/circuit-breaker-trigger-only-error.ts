@@ -1,5 +1,6 @@
-import { circuitBreakerFactory } from "./circuit-breaker-initial-config.js";
 import { CIRCUIT_BREAKER_TRIGGER } from "eridu-tech/circuit-breaker/contracts";
+
+import { circuitBreakerFactory } from "./circuit-breaker-initial-config.js";
 
 const circuitBreaker = circuitBreakerFactory.create("resource", {
     trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,

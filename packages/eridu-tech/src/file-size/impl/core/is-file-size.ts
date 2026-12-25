@@ -1,4 +1,5 @@
 import { TO_BYTES } from "@/file-size/contracts/_module-exports.js";
+
 import type { IFileSize } from "@/file-size/contracts/_module-exports.js";
 
 /**

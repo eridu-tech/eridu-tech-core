@@ -1,4 +1,5 @@
 import { NoOpSemaphoreAdapter } from "@/semaphore/impl/adapters/no-op-semaphore-adapter/no-op-semaphore.adapter.js";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**

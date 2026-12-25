@@ -1,6 +1,7 @@
 import { KyselyLockAdapter } from "eridu-tech/lock/kysely-lock-adapter";
-import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
+import { Pool } from "pg";
+
 import { createTransactionContext } from "./kysely-lock-adapter-setup.js";
 
 const database = new Pool({

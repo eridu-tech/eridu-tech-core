@@ -1,6 +1,7 @@
-import type { IExecutionContext } from "eridu-tech/execution-context/contracts";
 import { container, executionContext as executionContextToken } from "./container.js";
 import { REQUEST_ID } from "./request-id.js";
+
+import type { IExecutionContext } from "eridu-tech/execution-context/contracts";
 
 class RequestService {
     constructor(private readonly executionContext: IExecutionContext) {}

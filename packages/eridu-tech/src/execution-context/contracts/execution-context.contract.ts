@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type {
     Invocable,
     InvocableFn,
@@ -6,6 +5,7 @@ import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * A typed key for storing and retrieving a value in an execution context.

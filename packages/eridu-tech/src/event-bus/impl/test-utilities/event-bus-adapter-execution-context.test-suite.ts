@@ -1,14 +1,16 @@
 import { vi } from "vite-plus/test";
+
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { makeSerializableFactory } from "@/execution-context/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type { BaseEvent, IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type { ISerdeRegister } from "@/serde/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * Settings used by {@link eventBusAdapterExecutionContextTestSuite} to register

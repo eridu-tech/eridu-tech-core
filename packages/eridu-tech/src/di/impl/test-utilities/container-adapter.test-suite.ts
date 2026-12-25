@@ -1,7 +1,8 @@
 import { diToken, optionalDiToken } from "@/di/contracts/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type { IContainerAdapter } from "@/di/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * @internal

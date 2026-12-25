@@ -1,8 +1,10 @@
-import { z } from "zod";
 import { HttpRes } from "eridu-tech/http-router";
 import { HttpError } from "eridu-tech/http-router/contracts";
-import type { HttpHandlerFn } from "eridu-tech/http-router/contracts";
+import { z } from "zod";
+
 import { UserService } from "./3-service.js";
+
+import type { HttpHandlerFn } from "eridu-tech/http-router/contracts";
 
 export class UserController {
     private static paramsSchema = z.object({ id: z.string().nonempty() });

@@ -1,9 +1,11 @@
 import { Client } from "basic-ftp";
+
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
-import type { AccessOptions, ClientOptions } from "basic-ftp";
-import type { Promisable } from "type-fest";
+
 import type { IResourceFactory } from "@/generic-pool/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
+import type { AccessOptions, ClientOptions } from "basic-ftp";
+import type { Promisable } from "type-fest";
 
 /**
  * Base settings used to create FTP clients. Shared by {@link FtpFactorySettings}.

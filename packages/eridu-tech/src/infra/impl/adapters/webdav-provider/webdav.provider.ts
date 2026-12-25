@@ -1,6 +1,7 @@
 import { createClient } from "webdav";
-import type { WebDAVClient, WebDAVClientOptions } from "webdav";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { WebDAVClient, WebDAVClientOptions } from "webdav";
 
 /**
  * Settings for {@link webdavProvider}.

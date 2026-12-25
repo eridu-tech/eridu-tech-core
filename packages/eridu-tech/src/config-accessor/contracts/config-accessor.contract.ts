@@ -1,9 +1,8 @@
-// eslint-disable-next-line import/consistent-type-specifier-style, import/order
-import type { Get, Paths } from "type-fest";
-
 // eslint-disable-next-line import/order
 import type { UndefinedToNull } from "@/utilities/contracts/_module-exports.js";
 import type { OneOrArray } from "@/utilities/impl/core/_module-exports.js";
+// eslint-disable-next-line import/consistent-type-specifier-style, import/order
+import type { Get, Paths } from "type-fest";
 
 /**
  * Primitive value allowed in a configuration field.

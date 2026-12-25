@@ -7,8 +7,9 @@ import {
     jsonArrayFrom as jsonArrayFromSqlite,
     jsonBuildObject as jsonBuildObjectSqlite,
 } from "kysely/helpers/sqlite";
+
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
+
 import type {
     IReaderSemaphoreAdapterState,
     ISharedLockAdapter,
@@ -25,6 +26,7 @@ import type {
     IAsyncInitizable,
     IAsyncPrunable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Expression, ExpressionBuilder, Kysely, RawBuilder, SqlBool } from "kysely";
 
 /**
  * Writer lock data stored in the `writerLock` column.

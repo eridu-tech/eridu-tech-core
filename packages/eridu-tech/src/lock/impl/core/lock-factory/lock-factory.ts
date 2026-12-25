@@ -1,4 +1,5 @@
 import { v4 } from "uuid";
+
 import { handleUnexpectedLockAdapterError } from "@/lock/impl/core/lock-factory/handle-unexpected-lock-adapter-error.js";
 import { LockSerdeTransformer } from "@/lock/impl/core/lock-factory/lock-serde-transformer.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
@@ -11,6 +12,7 @@ import {
     resolveSerializationId,
     callInvocable,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     ILock,
     LockFactoryCreateSettings,

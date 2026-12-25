@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { resolveAsyncIterableValue } from "@/utilities/impl/core/functions/resolve-async-iterable-value.js";
 
 async function toArray<TItem>(iterable: AsyncIterable<TItem>): Promise<Array<TItem>> {

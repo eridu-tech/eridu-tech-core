@@ -1,10 +1,11 @@
 import { callInvocable, isInvocable } from "@/utilities/impl/core/functions/invocable.js";
 import { isStandardSchema } from "@/utilities/impl/core/functions/is-standard-schema.js";
 import { resolveOneOrMore } from "@/utilities/impl/core/functions/resolve-one-or-more.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
+import type { AnyClass } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/functions/invocable.js";
 import type { OneOrMore } from "@/utilities/impl/core/functions/resolve-one-or-more.js";
-import type { AnyClass } from "@/utilities/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Error policy setting that treats `false` return values as errors.

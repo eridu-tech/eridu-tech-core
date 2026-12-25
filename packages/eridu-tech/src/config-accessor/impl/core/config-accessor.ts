@@ -1,11 +1,12 @@
 import { validateSync, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     BaseConfig,
     IConfigAccessor,
     RestrictedPaths,
     PathValue,
 } from "@/config-accessor/contracts/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * Settings for configuring an {@link  ConfigAccessor | `ConfigAccessor`} instance.

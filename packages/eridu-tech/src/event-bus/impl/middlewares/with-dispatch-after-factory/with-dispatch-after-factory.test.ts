@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { eventToken } from "@/event-bus/contracts/event-bus.contract.js";
 import { NoOpEventBusAdapter } from "@/event-bus/impl/adapters/no-op-event-bus-adapter/_module-exports.js";
 import { EventBus } from "@/event-bus/impl/core/_module-exports.js";
 import { withDispatchAfterFactory } from "@/event-bus/impl/middlewares/with-dispatch-after-factory/with-dispatch-after-factory.js";
 import { use } from "@/middleware/impl/core/_module-exports.js";
+
 import type { WithDispatchAfterPayloadSettings } from "@/event-bus/impl/middlewares/with-dispatch-after-factory/with-dispatch-after-factory.js";
 
 describe(

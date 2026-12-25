@@ -1,10 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+
 import { cancel, intro, isCancel, log, outro, text } from "@clack/prompts";
 import { runTemplate } from "bingo";
+
 import { flattenFileTree, type FileTree } from "./files.ts";
 import { defaultComponentName, normalizeInput, resolveComponentName } from "./naming.ts";
+
 import type { GeneratorKind } from "./naming.ts";
 import type { EriduTemplate } from "./template.ts";
 

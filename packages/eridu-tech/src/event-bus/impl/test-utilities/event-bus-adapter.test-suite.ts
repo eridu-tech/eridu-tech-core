@@ -1,9 +1,11 @@
 import { describe, vi } from "vite-plus/test";
+
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
+
 import type { BaseEvent, IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+import type { TestAPI, SuiteAPI, ExpectStatic, beforeEach } from "vite-plus/test";
 
 /**
  * Settings used by {@link eventBusAdapterTestSuite} to register the shared

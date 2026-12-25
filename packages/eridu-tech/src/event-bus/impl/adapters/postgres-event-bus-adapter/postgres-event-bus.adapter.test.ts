@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
@@ -13,6 +14,7 @@ import {
     beforeAll,
     afterAll,
 } from "vite-plus/test";
+
 import { PostgresEventBusAdapter } from "@/event-bus/impl/adapters/postgres-event-bus-adapter/postgres-event-bus.adapter.js";
 import { withEventBusPrefix } from "@/event-bus/impl/plugins/_module-exports.js";
 import {
@@ -28,13 +30,14 @@ import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/_module.js";
-import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
+import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/_module.js";
+import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);

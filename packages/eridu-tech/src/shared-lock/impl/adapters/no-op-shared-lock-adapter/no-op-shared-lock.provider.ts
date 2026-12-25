@@ -1,4 +1,5 @@
 import { NoOpSharedLockAdapter } from "@/shared-lock/impl/adapters/no-op-shared-lock-adapter/no-op-shared-lock.adapter.js";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**

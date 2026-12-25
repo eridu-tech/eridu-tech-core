@@ -3,9 +3,10 @@ import { HttpRes } from "@/http-router/impl/core/http-router/http-res/_module.js
 import { buildHandlerChain } from "@/http-router/impl/core/http-router/http-router/build-handler-chain.js";
 import { resolveParams } from "@/http-router/impl/core/http-router/http-router/resolve-params.js";
 import { resolveRoute } from "@/http-router/impl/core/http-router/http-router/resolve-route.js";
-import type { Router } from "hono/router";
+
 import type { WinterTcRequestHandler } from "@/http-router/contracts/_module-exports.js";
 import type { RouterEntry } from "@/http-router/impl/core/http-router/http-router/types.js";
+import type { Router } from "hono/router";
 
 /**
  * Creates the WinterTC request handler that resolves the route, runs the

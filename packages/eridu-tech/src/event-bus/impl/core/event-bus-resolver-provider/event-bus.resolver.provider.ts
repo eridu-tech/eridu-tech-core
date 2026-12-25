@@ -1,4 +1,5 @@
 import { EventBusResolver } from "@/event-bus/impl/core/event-bus-resolver/_module.js";
+
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { EventBusResolverSettings } from "@/event-bus/impl/core/event-bus-resolver/_module.js";

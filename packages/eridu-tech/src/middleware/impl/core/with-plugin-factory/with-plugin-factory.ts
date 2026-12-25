@@ -5,6 +5,7 @@ import {
     getConstructorName,
     resolveOneOrMore,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type { Plugin, WithPlugin, Enhance } from "@/middleware/contracts/_module-exports.js";
 import type { InvocableFn, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
 

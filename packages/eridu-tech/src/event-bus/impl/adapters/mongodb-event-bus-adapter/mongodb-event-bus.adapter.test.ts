@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import { MongoClient } from "mongodb";
@@ -12,6 +13,7 @@ import {
     beforeAll,
     afterAll,
 } from "vite-plus/test";
+
 import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
 import { withEventBusPrefix } from "@/event-bus/impl/plugins/_module-exports.js";
 import {
@@ -29,13 +31,14 @@ import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/ky
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { ClientSession, Db } from "mongodb";
-import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/event-with-context.js";
-import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
+import type { EventWithContext } from "@/event-bus/impl/adapters/_shared/event-with-context.js";
+import type { ITransactionData } from "@/transaction-context/impl/core/_module-exports.js";
+import type { ClientSession, Db } from "mongodb";
 
 const timeout = TimeSpan.fromMinutes(2);
 const dispatchDelay = TimeSpan.fromMilliseconds(500);

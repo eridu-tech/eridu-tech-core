@@ -1,6 +1,7 @@
 import { EventBus } from "eridu-tech/event-bus";
-import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { eventToken } from "eridu-tech/event-bus/contracts";
+import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
+
 import type { IEventListenerObject } from "eridu-tech/event-bus/contracts";
 
 type AddEvent = {

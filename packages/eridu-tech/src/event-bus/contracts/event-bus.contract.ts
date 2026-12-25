@@ -1,4 +1,3 @@
-import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type {
     BaseEvent,
     EventListenerFn,
@@ -16,6 +15,7 @@ import type {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
     ValidationError,
 } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * A typed token that identifies an event by name and payload type.

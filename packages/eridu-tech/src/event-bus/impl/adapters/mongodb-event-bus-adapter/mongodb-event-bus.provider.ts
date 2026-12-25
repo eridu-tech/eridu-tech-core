@@ -1,5 +1,6 @@
 import { optionalDiToken } from "@/di/contracts/_module-exports.js";
 import { MongodbEventBusAdapter } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/mongodb-event-bus.adapter.js";
+
 import type {
     DiToken,
     EnhancerSetting,

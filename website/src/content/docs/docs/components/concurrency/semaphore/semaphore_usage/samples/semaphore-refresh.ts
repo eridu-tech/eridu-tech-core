@@ -1,6 +1,7 @@
-import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
-import { delay } from "eridu-tech/utilities";
 import { TimeSpan } from "eridu-tech/time-span";
+import { delay } from "eridu-tech/utilities";
+
+import { semaphoreFactory } from "./semaphore-factory-initial-config.js";
 
 const semaphore = semaphoreFactory.create("resource", {
     limit: 2,

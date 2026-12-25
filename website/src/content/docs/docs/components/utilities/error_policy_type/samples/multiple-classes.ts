@@ -1,5 +1,5 @@
-import { fallback } from "eridu-tech/resilience";
 import { use } from "eridu-tech/middleware";
+import { fallback } from "eridu-tech/resilience";
 import { UnexpectedError } from "eridu-tech/utilities";
 
 class CustomErrorB extends Error {

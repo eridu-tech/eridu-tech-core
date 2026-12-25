@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { NoOpFileStorageAdapter } from "@/file-storage/impl/adapters/no-op-file-storage-adapter/_module-exports.js";
-import { FileStorageResolver } from "@/file-storage/impl/core/file-storage-resolver/_module.js";
 import { fileStorageResolverProvider } from "@/file-storage/impl/core/file-storage-resolver-provider/file-storage.resolver.provider.js";
+import { FileStorageResolver } from "@/file-storage/impl/core/file-storage-resolver/_module.js";
 
 describe(
     "function: fileStorageResolverProvider",

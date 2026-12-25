@@ -1,6 +1,8 @@
 import { v4 } from "uuid";
+
 import { ProxySharedLockFactory } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+
 import type {
     ISharedLock,
     ISharedLockFactory,

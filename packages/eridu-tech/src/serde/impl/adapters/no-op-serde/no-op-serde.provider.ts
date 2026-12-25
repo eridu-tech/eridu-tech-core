@@ -1,4 +1,5 @@
 import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/no-op-serde.js";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
 /**

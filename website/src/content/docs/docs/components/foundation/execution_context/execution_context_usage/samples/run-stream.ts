@@ -1,5 +1,6 @@
-import { executionContext } from "./execution-context-initial-config.js";
 import { contextToken } from "eridu-tech/execution-context/contracts";
+
+import { executionContext } from "./execution-context-initial-config.js";
 
 const requestIdToken = contextToken<string>("requestId");
 const stepToken = contextToken<number>("step");

@@ -1,10 +1,11 @@
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/_module.js";
 import { MultiTransactionHooks } from "@/transaction-context/impl/core/transaction-context-resolver/multi-transaction-hooks.js";
+import { TransactionContext } from "@/transaction-context/impl/core/transaction-context/_module.js";
 import {
     DefaultAdapterNotDefinedError,
     UnregisteredAdapterError,
 } from "@/utilities/impl/core/_module-exports.js";
+
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
 import type {
     TransactionHookSettings,

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
+
 import { isNullable } from "@/utilities/impl/core/functions/is-nullable.js";
 
 describe("function: isNullable", { tags: ["Impl", "Utilities"] }, () => {

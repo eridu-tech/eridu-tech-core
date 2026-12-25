@@ -1,5 +1,6 @@
 import { ListenerStore } from "@/event-bus/impl/core/event-bus/listener-store.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
+
 import type { IEventBusAdapter } from "@/event-bus/contracts/_module-exports.js";
 import type { Plugin, PluginFn } from "@/middleware/contracts/_module-exports.js";
 

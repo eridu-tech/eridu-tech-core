@@ -1,5 +1,6 @@
-import type { UserConfig } from "vite-plus";
 import { defineConfig } from "vite-plus";
+
+import type { UserConfig } from "vite-plus";
 
 export const viteConfig = {
     resolve: {

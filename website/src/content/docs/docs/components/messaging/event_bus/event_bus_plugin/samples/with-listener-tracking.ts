@@ -1,8 +1,9 @@
-import { withPlugin } from "eridu-tech/middleware";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { withListenerTracking } from "eridu-tech/event-bus/plugins";
-import type { PluginFn } from "eridu-tech/middleware/contracts";
+import { withPlugin } from "eridu-tech/middleware";
+
 import type { IEventBusAdapter } from "eridu-tech/event-bus/contracts";
+import type { PluginFn } from "eridu-tech/middleware/contracts";
 
 const adapter = new MemoryEventBusAdapter();
 

@@ -1,7 +1,8 @@
 import escapeStringRegexp from "escape-string-regexp";
+
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
-import type { Document, Collection, CollectionOptions, Db, ObjectId, ClientSession } from "mongodb";
+
 import type {
     ISemaphoreAdapter,
     ISemaphoreAdapterState,
@@ -15,6 +16,7 @@ import type {
     IAsyncDeinitizable,
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
+import type { Document, Collection, CollectionOptions, Db, ObjectId, ClientSession } from "mongodb";
 
 /**
  * A single acquired slot stored inside a semaphore document.

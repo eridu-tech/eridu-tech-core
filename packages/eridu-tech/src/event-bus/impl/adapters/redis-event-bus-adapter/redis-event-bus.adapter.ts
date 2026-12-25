@@ -1,5 +1,6 @@
 import { EventEmitter } from "eventemitter3";
 import { Cluster, Redis } from "ioredis";
+
 import { NoOpExecutionContextAdapter } from "@/execution-context/impl/adapters/no-op-execution-context-adapter/_module-exports.js";
 import {
     ExecutionContext,
@@ -12,6 +13,7 @@ import {
 } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,

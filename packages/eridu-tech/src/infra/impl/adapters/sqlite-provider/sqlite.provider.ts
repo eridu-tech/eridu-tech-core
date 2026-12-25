@@ -1,6 +1,7 @@
 import Sqlite from "better-sqlite3";
-import type { Database as SqliteDatabase, Options as SqliteOptions } from "better-sqlite3";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { Database as SqliteDatabase, Options as SqliteOptions } from "better-sqlite3";
 
 /**
  * Settings for {@link sqliteProvider}.

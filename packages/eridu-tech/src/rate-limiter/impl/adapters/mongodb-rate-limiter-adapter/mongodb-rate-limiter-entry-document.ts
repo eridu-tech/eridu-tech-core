@@ -1,5 +1,5 @@
-import type { ObjectId } from "mongodb";
 import type { RateLimiterStateEnum } from "@/rate-limiter/contracts/_module-exports.js";
+import type { ObjectId } from "mongodb";
 
 /**
  * Shape of a rate-limiter document stored in the MongoDB collection.

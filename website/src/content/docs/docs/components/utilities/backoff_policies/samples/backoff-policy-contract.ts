@@ -1,5 +1,6 @@
-import type { BackoffPolicy, DynamicBackoffPolicy } from "eridu-tech/backoff-policies/contracts";
 import { TimeSpan } from "eridu-tech/time-span";
+
+import type { BackoffPolicy, DynamicBackoffPolicy } from "eridu-tech/backoff-policies/contracts";
 
 type CustomBackoffSettings = {
     delay: TimeSpan;

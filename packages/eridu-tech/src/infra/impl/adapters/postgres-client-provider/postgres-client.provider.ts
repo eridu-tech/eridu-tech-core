@@ -1,6 +1,7 @@
 import { Client } from "pg";
-import type { ClientConfig } from "pg";
+
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
+import type { ClientConfig } from "pg";
 
 /**
  * The tokens exposed by {@link postgresClientProvider}.

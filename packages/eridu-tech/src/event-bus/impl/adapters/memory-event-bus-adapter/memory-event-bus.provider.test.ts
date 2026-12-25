@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
+
 import { diToken } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
@@ -14,12 +15,13 @@ import {
 } from "@/execution-context/impl/core/_module-exports.js";
 import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
-import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
-import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
+
 import type {
     BaseEvent,
     EventListenerFn,
 } from "@/event-bus/contracts/event-bus-adapter.contract.js";
+import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
+import type { ITransactionHooks } from "@/transaction-context/contracts/_module-exports.js";
 
 describe("function: memoryEventBusProvider", { tags: ["Memory", "Impl", "EventBus"] }, () => {
     let container: Container;

@@ -1,12 +1,14 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { use } from "@/middleware/impl/core/_module-exports.js";
 import { TimeoutResilienceError } from "@/resilience/impl/core/resilience.errors.js";
 import { timeout } from "@/resilience/impl/core/timeout/timeout.js";
 import { TO_MILLISECONDS } from "@/time-span/contracts/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
-import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
+
 import type { OnTimeoutData } from "@/resilience/impl/core/timeout/timeout.js";
+import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { InvocableFn } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: timeout", { tags: ["Memory", "Impl", "Resilience"] }, () => {

@@ -1,6 +1,7 @@
-import { KyselyCacheAdapter } from "eridu-tech/cache/kysely-cache-adapter";
 import Sqlite from "better-sqlite3";
+import { KyselyCacheAdapter } from "eridu-tech/cache/kysely-cache-adapter";
 import { Kysely, SqliteDialect } from "kysely";
+
 import { serde } from "./kysely-cache-adapter-setup.js";
 
 const database = new Sqlite("DATABASE_NAME.db");

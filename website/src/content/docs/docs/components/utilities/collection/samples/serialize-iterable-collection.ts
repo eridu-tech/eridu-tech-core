@@ -1,5 +1,5 @@
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 import { ListCollection, IterableCollection } from "eridu-tech/collection";
+import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
 
 const serde = new SuperJsonSerde();
 

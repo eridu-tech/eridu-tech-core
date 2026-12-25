@@ -1,6 +1,6 @@
-import { TimeSpan } from "eridu-tech/time-span";
-import { MemoryLockAdapter } from "eridu-tech/lock/memory-lock-adapter";
 import { LockFactory } from "eridu-tech/lock";
+import { MemoryLockAdapter } from "eridu-tech/lock/memory-lock-adapter";
+import { TimeSpan } from "eridu-tech/time-span";
 
 export const lockFactory = new LockFactory({
     // You can provide default TTL value

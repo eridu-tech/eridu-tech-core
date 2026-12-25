@@ -20,12 +20,12 @@ import starlightSidebarTopics from "starlight-sidebar-topics";
 import starlightTags from "starlight-tags";
 import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
 
+import packageJson from "../packages/eridu-tech/package.json" with { type: "json" };
 import ogImagesPlugin from "./plugins/og-plugin";
 import ogSocialCardPlugin from "./plugins/og-social-card";
 import satteriCodeImport from "./plugins/satteri-code-import";
 import { componentsSidebar, docsSidebar } from "./src/sidebar";
 import { viteConfig } from "./vite.config";
-import packageJson from "../packages/eridu-tech/package.json" with { type: "json" };
 
 const SITE_URL = "https://www.eridu-tech.dev";
 const PACKAGE_NAME = packageJson.name;

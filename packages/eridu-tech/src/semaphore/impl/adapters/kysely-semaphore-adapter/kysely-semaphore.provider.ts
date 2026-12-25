@@ -1,4 +1,5 @@
 import { KyselySemaphoreAdapter } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/kysely-semaphore.adapter.js";
+
 import type {
     EnhancerSetting,
     ProviderFactory,

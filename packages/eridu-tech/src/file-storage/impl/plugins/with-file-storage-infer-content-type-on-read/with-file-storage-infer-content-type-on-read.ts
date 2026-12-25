@@ -1,4 +1,5 @@
 import { lookup } from "mime-types";
+
 import type { IFileStorageAdapter } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 

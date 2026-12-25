@@ -1,6 +1,7 @@
 import { BACKOFFS } from "@/backoff-policies/impl/core/_module-exports.js";
-import type { Document } from "mongodb";
+
 import type { SerializedBackoffSettingsEnum } from "@/backoff-policies/impl/core/_module-exports.js";
+import type { Document } from "mongodb";
 
 /**
  * Builds an aggregation-pipeline expression that evaluates the configured backoff

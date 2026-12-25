@@ -49,7 +49,7 @@ import {
     optionSome,
     optionNone,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { StandardSchemaV1 } from "@standard-schema/spec";
+
 import type {
     AsyncCollapse,
     AsyncPredicate,
@@ -67,6 +67,7 @@ import type {
 } from "@/collection/contracts/_module-exports.js";
 import type { AsyncIterableValue } from "@/utilities/contracts/_module-exports.js";
 import type { AsyncLazyable, Option } from "@/utilities/impl/core/_module-exports.js";
+import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
  * All methods that return {@link IAsyncCollection | `IAsyncCollection`} are executed lazly, meaning the execution will occur iterating the items withthe `forEach` method or `for await` loop.

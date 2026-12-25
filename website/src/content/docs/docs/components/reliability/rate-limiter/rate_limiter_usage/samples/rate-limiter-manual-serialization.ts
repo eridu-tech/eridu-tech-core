@@ -1,7 +1,7 @@
-import { Redis } from "ioredis";
-import { RedisRateLimiterAdapter } from "eridu-tech/rate-limiter/redis-rate-limiter-adapter";
 import { RateLimiterFactory } from "eridu-tech/rate-limiter";
+import { RedisRateLimiterAdapter } from "eridu-tech/rate-limiter/redis-rate-limiter-adapter";
 import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { Redis } from "ioredis";
 
 const serde = new SuperJsonSerde();
 

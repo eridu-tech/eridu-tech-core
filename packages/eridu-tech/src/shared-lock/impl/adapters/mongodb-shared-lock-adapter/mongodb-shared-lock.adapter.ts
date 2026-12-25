@@ -1,4 +1,5 @@
 import escapeStringRegexp from "escape-string-regexp";
+
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { resolveTransactionAware } from "@/transaction-context/impl/core/_module-exports.js";
 import {
@@ -7,7 +8,7 @@ import {
     optionSome,
     UnexpectedError,
 } from "@/utilities/impl/core/_module-exports.js";
-import type { ClientSession, Collection, CollectionOptions, Db, Document, ObjectId } from "mongodb";
+
 import type {
     ISharedLockAdapter,
     ISharedLockAdapterState,
@@ -22,6 +23,7 @@ import type {
     IAsyncInitizable,
 } from "@/utilities/contracts/_module-exports.js";
 import type { Option } from "@/utilities/impl/core/_module-exports.js";
+import type { ClientSession, Collection, CollectionOptions, Db, Document, ObjectId } from "mongodb";
 
 /**
  * Configuration for `MongodbSharedLockAdapter`.

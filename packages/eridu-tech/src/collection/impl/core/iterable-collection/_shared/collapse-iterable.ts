@@ -1,4 +1,5 @@
 import { isIterable } from "@/utilities/impl/core/_module-exports.js";
+
 import type { Collapse, ICollection } from "@/collection/contracts/_module-exports.js";
 
 /**

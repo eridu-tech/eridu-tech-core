@@ -7,6 +7,7 @@ import {
     LimitReachedSemaphoreError,
 } from "@/semaphore/contracts/_module-exports.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
+
 import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { AllSemaphoreErrors } from "@/semaphore/contracts/_module-exports.js";
 

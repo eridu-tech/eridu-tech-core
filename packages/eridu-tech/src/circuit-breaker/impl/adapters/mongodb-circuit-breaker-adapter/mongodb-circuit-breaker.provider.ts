@@ -1,4 +1,5 @@
 import { MongodbCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker.adapter.js";
+
 import type { MongodbCircuitBreakerAdapterSettings } from "@/circuit-breaker/impl/adapters/mongodb-circuit-breaker-adapter/mongodb-circuit-breaker.adapter.js";
 import type {
     EnhancerSetting,

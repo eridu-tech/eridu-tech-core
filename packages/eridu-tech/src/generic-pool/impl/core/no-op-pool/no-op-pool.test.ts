@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vite-plus/test";
+
 import { NoOpPool } from "@/generic-pool/impl/core/no-op-pool/_module.js";
 
 describe("class: NoOpPool", { tags: ["Impl", "GenericPool"] }, () => {
