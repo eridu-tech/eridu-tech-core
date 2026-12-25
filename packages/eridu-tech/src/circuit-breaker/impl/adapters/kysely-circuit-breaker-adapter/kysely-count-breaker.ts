@@ -131,7 +131,7 @@ export class KyselyCountBreaker implements ICircuitBreakerAdapter {
         if (this.#isPostgres) {
             return sql<string>`'[]'::jsonb`;
         }
-        return sql<string>`'[]'`;
+        return sql<string>`json('[]')`;
     }
 
     #resolveEmptyData(): RawBuilder<string> {

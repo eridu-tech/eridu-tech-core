@@ -32,9 +32,9 @@ export function resolveJsonArrayExpression(
             toPostgresPath(path),
         )}, '[]'::jsonb)`;
     }
-    return sql<string>`coalesce(json_extract(${sql.ref(
+    return sql<string>`json(coalesce(json_extract(${sql.ref(
         column,
-    )}, ${sql.lit(toSqlitePath(path))}), '[]')`;
+    )}, ${sql.lit(toSqlitePath(path))}), '[]'))`;
 }
 
 /**
@@ -78,7 +78,7 @@ export function resolveArrayTailExpression(
     if (isPostgres) {
         return sql<string>`(select coalesce(jsonb_agg(entry.value order by entry.ord), '[]'::jsonb) from jsonb_array_elements(${array}) with ordinality as entry(value, ord) where entry.ord > 1)`;
     }
-    return sql<string>`coalesce((select json_group_array(entry.value) from json_each(${array}) as entry where entry.key > 0), '[]')`;
+    return sql<string>`json(coalesce((select json_group_array(entry.value) from json_each(${array}) as entry where entry.key > 0), '[]'))`;
 }
 
 /**
@@ -141,7 +141,7 @@ export function resolveSamplesFilterExpression(
     if (isPostgres) {
         return sql<string>`(select coalesce(jsonb_agg(entry.value order by entry.ord), '[]'::jsonb) from jsonb_array_elements(${samples}) with ordinality as entry(value, ord) where (entry.value->>'startedAt')::numeric + ${sampleTimeSpan} >= ${windowStart})`;
     }
-    return sql<string>`coalesce((select json_group_array(entry.value) from json_each(${samples}) as entry where json_extract(entry.value, '$.startedAt') + ${sampleTimeSpan} >= ${windowStart}), '[]')`;
+    return sql<string>`json(coalesce((select json_group_array(entry.value) from json_each(${samples}) as entry where json_extract(entry.value, '$.startedAt') + ${sampleTimeSpan} >= ${windowStart}), '[]'))`;
 }
 
 /**
@@ -174,11 +174,11 @@ export function resolveIncrementLastSampleExpression(
             `{${field}}`,
         )}, to_jsonb(coalesce((entry.value->>${sql.lit(field)})::numeric, 0) + 1)) else entry.value end order by entry.ord), '[]'::jsonb) from jsonb_array_elements(${samples}) with ordinality as entry(value, ord))`;
     }
-    return sql<string>`coalesce((select json_group_array(case when entry.key = json_array_length(${samples}) - 1 then json_set(entry.value, ${sql.lit(
+    return sql<string>`json(coalesce((select json_group_array(case when entry.key = json_array_length(${samples}) - 1 then json_set(entry.value, ${sql.lit(
         `$.${field}`,
     )}, json_extract(entry.value, ${sql.lit(
         `$.${field}`,
-    )}) + 1) else entry.value end) from json_each(${samples}) as entry), '[]')`;
+    )}) + 1) else entry.value end) from json_each(${samples}) as entry), '[]'))`;
 }
 
 /**
