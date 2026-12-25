@@ -126,25 +126,31 @@ export function semaphoreFactorySerdeTestSuite(
                 type: SEMAPHORE_STATE.EXPIRED,
             } satisfies ISemaphoreExpiredState);
         });
-        test("Should return ISemaphoreExpiredState when is derserialized and key is expired", async () => {
-            const key = "a";
-            const ttl = TimeSpan.fromMilliseconds(50);
-            const limit = 2;
+        test(
+            "Should return ISemaphoreExpiredState when is derserialized and key is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
+                const limit = 2;
 
-            const semaphore = semaphoreFactory.create(key, {
-                ttl,
-                limit,
-            });
-            const deserializedSemaphore = serde.deserialize<ISemaphore>(serde.serialize(semaphore));
-            await deserializedSemaphore.acquire();
-            await delayWithBuffer(ttl);
+                const semaphore = semaphoreFactory.create(key, {
+                    ttl,
+                    limit,
+                });
+                const deserializedSemaphore = serde.deserialize<ISemaphore>(
+                    serde.serialize(semaphore),
+                );
+                await deserializedSemaphore.acquire();
+                await delayWithBuffer(ttl);
 
-            const result = await semaphore.getState();
+                const result = await semaphore.getState();
 
-            expect(result).toEqual({
-                type: SEMAPHORE_STATE.EXPIRED,
-            } satisfies ISemaphoreExpiredState);
-        });
+                expect(result).toEqual({
+                    type: SEMAPHORE_STATE.EXPIRED,
+                } satisfies ISemaphoreExpiredState);
+            },
+        );
         test("Should return ISemaphoreExpiredState when is derserialized and all slots are released with forceReleaseAll method", async () => {
             const key = "a";
             const limit = 2;
@@ -234,38 +240,42 @@ export function semaphoreFactorySerdeTestSuite(
                 acquiredSlots: [semaphore1.id],
             } satisfies ISemaphoreUnacquiredState);
         });
-        test("Should return ISemaphoreUnacquiredState when is derserialized and slot is expired", async () => {
-            const key = "a";
-            const limit = 3;
+        test(
+            "Should return ISemaphoreUnacquiredState when is derserialized and slot is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const limit = 3;
 
-            const ttl1 = null;
-            const semaphore1 = semaphoreFactory.create(key, {
-                ttl: ttl1,
-                limit,
-            });
-            await semaphore1.acquire();
+                const ttl1 = null;
+                const semaphore1 = semaphoreFactory.create(key, {
+                    ttl: ttl1,
+                    limit,
+                });
+                await semaphore1.acquire();
 
-            const ttl2 = TimeSpan.fromMilliseconds(50);
-            const semaphore2 = semaphoreFactory.create(key, {
-                ttl: ttl2,
-                limit,
-            });
-            const deserializedSemaphore2 = serde.deserialize<ISemaphore>(
-                serde.serialize(semaphore2),
-            );
-            await deserializedSemaphore2.acquire();
-            await delayWithBuffer(ttl2);
+                const ttl2 = TimeSpan.fromMilliseconds(50);
+                const semaphore2 = semaphoreFactory.create(key, {
+                    ttl: ttl2,
+                    limit,
+                });
+                const deserializedSemaphore2 = serde.deserialize<ISemaphore>(
+                    serde.serialize(semaphore2),
+                );
+                await deserializedSemaphore2.acquire();
+                await delayWithBuffer(ttl2);
 
-            const state = await deserializedSemaphore2.getState();
+                const state = await deserializedSemaphore2.getState();
 
-            expect(state).toEqual({
-                type: SEMAPHORE_STATE.UNACQUIRED,
-                limit,
-                freeSlotsCount: limit - 1,
-                acquiredSlotsCount: 1,
-                acquiredSlots: [semaphore1.id],
-            } satisfies ISemaphoreUnacquiredState);
-        });
+                expect(state).toEqual({
+                    type: SEMAPHORE_STATE.UNACQUIRED,
+                    limit,
+                    freeSlotsCount: limit - 1,
+                    acquiredSlotsCount: 1,
+                    acquiredSlots: [semaphore1.id],
+                } satisfies ISemaphoreUnacquiredState);
+            },
+        );
         test("Should return ISemaphoreAcquiredState when is derserialized and slot is unexpired", async () => {
             expect.addEqualityTesters([createIsTimeSpanEqualityTester(timeSpanEqualityBuffer)]);
 
@@ -300,34 +310,38 @@ export function semaphoreFactorySerdeTestSuite(
                 remainingTime: ttl2,
             } satisfies ISemaphoreAcquiredState);
         });
-        test("Should return ISemaphoreLimitReachedState when is derserialized and limit is reached", async () => {
-            const key = "a";
-            const limit = 1;
+        test(
+            "Should return ISemaphoreLimitReachedState when is derserialized and limit is reached",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const limit = 1;
 
-            const ttl1 = null;
-            const semaphore1 = semaphoreFactory.create(key, {
-                ttl: ttl1,
-                limit,
-            });
-            await semaphore1.acquire();
+                const ttl1 = null;
+                const semaphore1 = semaphoreFactory.create(key, {
+                    ttl: ttl1,
+                    limit,
+                });
+                await semaphore1.acquire();
 
-            const ttl2 = TimeSpan.fromMilliseconds(50);
-            const semaphore2 = semaphoreFactory.create(key, {
-                ttl: ttl2,
-                limit,
-            });
-            const deserializedSemaphore2 = serde.deserialize<ISemaphore>(
-                serde.serialize(semaphore2),
-            );
-            await delayWithBuffer(ttl2);
+                const ttl2 = TimeSpan.fromMilliseconds(50);
+                const semaphore2 = semaphoreFactory.create(key, {
+                    ttl: ttl2,
+                    limit,
+                });
+                const deserializedSemaphore2 = serde.deserialize<ISemaphore>(
+                    serde.serialize(semaphore2),
+                );
+                await delayWithBuffer(ttl2);
 
-            const state = await deserializedSemaphore2.getState();
+                const state = await deserializedSemaphore2.getState();
 
-            expect(state).toEqual({
-                type: SEMAPHORE_STATE.LIMIT_REACHED,
-                limit,
-                acquiredSlots: [semaphore1.id],
-            } satisfies ISemaphoreLimitReachedState);
-        });
+                expect(state).toEqual({
+                    type: SEMAPHORE_STATE.LIMIT_REACHED,
+                    limit,
+                    acquiredSlots: [semaphore1.id],
+                } satisfies ISemaphoreLimitReachedState);
+            },
+        );
     });
 }

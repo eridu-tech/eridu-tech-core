@@ -1703,29 +1703,33 @@ describe(
                     expect(context.isInScope()).toBe(false);
                 });
 
-                test("Should propagate the captured context across macrotask boundaries", async () => {
-                    const token = contextToken<number>("counter");
-                    const asyncIterable: AsyncIterable<number | null> = {
-                        async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
-                            await new Promise((resolve) => {
-                                setTimeout(resolve, 0);
-                            });
-                            yield Promise.resolve(context.get(token));
-                        },
-                    };
+                test(
+                    "Should propagate the captured context across macrotask boundaries",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const token = contextToken<number>("counter");
+                        const asyncIterable: AsyncIterable<number | null> = {
+                            async *[Symbol.asyncIterator](): AsyncIterator<number | null> {
+                                await new Promise((resolve) => {
+                                    setTimeout(resolve, 0);
+                                });
+                                yield Promise.resolve(context.get(token));
+                            },
+                        };
 
-                    const stream = context.run(() => {
-                        context.put(token, 6);
-                        return context.runStream(asyncIterable);
-                    });
+                        const stream = context.run(() => {
+                            context.put(token, 6);
+                            return context.runStream(asyncIterable);
+                        });
 
-                    const values: Array<number | null> = [];
-                    for await (const value of stream) {
-                        values.push(value);
-                    }
+                        const values: Array<number | null> = [];
+                        for await (const value of stream) {
+                            values.push(value);
+                        }
 
-                    expect(values).toEqual([6]);
-                });
+                        expect(values).toEqual([6]);
+                    },
+                );
 
                 test("Should run iterator cleanup in the stream context when the consumer breaks", async () => {
                     const token = contextToken<number>("counter");

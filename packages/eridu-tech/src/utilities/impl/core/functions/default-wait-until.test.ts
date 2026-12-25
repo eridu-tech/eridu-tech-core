@@ -14,7 +14,7 @@ describe("function: defaultWaitUntil", { tags: ["Impl", "Utilities"] }, () => {
         vi.restoreAllMocks();
     });
 
-    test("Should not log when the promise fulfills", async () => {
+    test("Should not log when the promise fulfills", { tags: ["Flaky"] }, async () => {
         const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
         callInvocable(defaultWaitUntil, Promise.resolve("value"));

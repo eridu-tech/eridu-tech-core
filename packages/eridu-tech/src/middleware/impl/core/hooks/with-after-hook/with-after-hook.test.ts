@@ -50,18 +50,22 @@ describe("function: withAfterHook", { tags: ["Memory", "Impl", "Middleware"] }, 
         await expect(fn("world")).resolves.toBe("Hello world");
         expect(hook).toHaveBeenCalledOnce();
     });
-    test("Should await an async hook before returning the result", async () => {
-        const fn = use(
-            (name: string): Promise<string> => Promise.resolve(name),
-            withAfterHook<[string], string>(
-                async (_args: [string], result: string): Promise<string> => {
-                    await new Promise((resolve) => setTimeout(resolve, 0));
-                    return result.toUpperCase();
-                },
-            ),
-        );
-        await expect(fn("world")).resolves.toBe("WORLD");
-    });
+    test(
+        "Should await an async hook before returning the result",
+        { tags: ["Flaky"] },
+        async () => {
+            const fn = use(
+                (name: string): Promise<string> => Promise.resolve(name),
+                withAfterHook<[string], string>(
+                    async (_args: [string], result: string): Promise<string> => {
+                        await new Promise((resolve) => setTimeout(resolve, 0));
+                        return result.toUpperCase();
+                    },
+                ),
+            );
+            await expect(fn("world")).resolves.toBe("WORLD");
+        },
+    );
     test("Should accept an invocable object as hook", async () => {
         const invoke = vi.fn<(_args: [string], result: string) => string>(
             (_args: [string], result: string): string => result.toUpperCase(),

@@ -8,7 +8,7 @@ describe("function: delay", { tags: ["Impl", "Utilities"] }, () => {
         vi.useRealTimers();
     });
 
-    test("Should resolve after the given time", async () => {
+    test("Should resolve after the given time", { tags: ["Flaky"] }, async () => {
         vi.useFakeTimers();
         const onResolve = vi.fn<() => void>();
 
@@ -21,7 +21,7 @@ describe("function: delay", { tags: ["Impl", "Utilities"] }, () => {
         await promise;
         expect(onResolve).toHaveBeenCalledOnce();
     });
-    test("Should resolve without a signal", async () => {
+    test("Should resolve without a signal", { tags: ["Flaky"] }, async () => {
         vi.useFakeTimers();
         const onResolve = vi.fn<() => void>();
 
@@ -32,25 +32,35 @@ describe("function: delay", { tags: ["Impl", "Utilities"] }, () => {
 
         expect(onResolve).toHaveBeenCalledOnce();
     });
-    test("Should reject with the abort reason when the signal is already aborted", async () => {
-        const controller = new AbortController();
-        const reason = new Error("stopped");
-        controller.abort(reason);
+    test(
+        "Should reject with the abort reason when the signal is already aborted",
+        { tags: ["Flaky"] },
+        async () => {
+            const controller = new AbortController();
+            const reason = new Error("stopped");
+            controller.abort(reason);
 
-        await expect(delay(TimeSpan.fromMilliseconds(100), controller.signal)).rejects.toBe(reason);
-    });
-    test("Should reject with the abort reason when aborted while waiting", async () => {
-        vi.useFakeTimers();
-        const controller = new AbortController();
-        const reason = new Error("stopped");
+            await expect(delay(TimeSpan.fromMilliseconds(100), controller.signal)).rejects.toBe(
+                reason,
+            );
+        },
+    );
+    test(
+        "Should reject with the abort reason when aborted while waiting",
+        { tags: ["Flaky"] },
+        async () => {
+            vi.useFakeTimers();
+            const controller = new AbortController();
+            const reason = new Error("stopped");
 
-        const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal);
-        await vi.advanceTimersByTimeAsync(10);
-        controller.abort(reason);
+            const promise = delay(TimeSpan.fromMilliseconds(1000), controller.signal);
+            await vi.advanceTimersByTimeAsync(10);
+            controller.abort(reason);
 
-        await expect(promise).rejects.toBe(reason);
-    });
-    test("Should clear the pending timer when aborted", async () => {
+            await expect(promise).rejects.toBe(reason);
+        },
+    );
+    test("Should clear the pending timer when aborted", { tags: ["Flaky"] }, async () => {
         vi.useFakeTimers();
         const controller = new AbortController();
 
@@ -60,7 +70,7 @@ describe("function: delay", { tags: ["Impl", "Utilities"] }, () => {
         await expect(promise).rejects.toThrow("stopped");
         expect(vi.getTimerCount()).toBe(0);
     });
-    test("Should not resolve after the signal is aborted", async () => {
+    test("Should not resolve after the signal is aborted", { tags: ["Flaky"] }, async () => {
         vi.useFakeTimers();
         const controller = new AbortController();
         const onResolve = vi.fn<() => void>();

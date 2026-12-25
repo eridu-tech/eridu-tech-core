@@ -89,84 +89,100 @@ export function eventBusAdapterExecutionContextTestSuite(
             adapter = await createAdapter();
         });
 
-        test("Should propagate serializable context entries to listeners", async () => {
-            const token = makeSerializable(contextToken<string>("eventBusTest"));
-            const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
-                executionContext.get(token),
-            );
+        test(
+            "Should propagate serializable context entries to listeners",
+            { tags: ["Flaky"] },
+            async () => {
+                const token = makeSerializable(contextToken<string>("eventBusTest"));
+                const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
+                    executionContext.get(token),
+                );
 
-            await adapter.addListener("event", listener);
-            await executionContext.run(() => {
-                executionContext.put(token, "value");
-                return adapter.dispatch("event", { type: "event" });
-            });
+                await adapter.addListener("event", listener);
+                await executionContext.run(() => {
+                    executionContext.put(token, "value");
+                    return adapter.dispatch("event", { type: "event" });
+                });
 
-            await delay(delayBuffer);
-            expect(listener).toHaveReturnedTimes(1);
-            expect(listener).toHaveReturnedWith("value");
-        });
-        test("Should propagate multiple serializable context entries", async () => {
-            const nameToken = makeSerializable(contextToken<string>("eventBusName"));
-            const countToken = makeSerializable(contextToken<number>("eventBusCount"));
-            const listener = vi.fn<
-                (_event: BaseEvent) => { name: string | null; count: number | null }
-            >((_event: BaseEvent) => ({
-                name: executionContext.get(nameToken),
-                count: executionContext.get(countToken),
-            }));
+                await delay(delayBuffer);
+                expect(listener).toHaveReturnedTimes(1);
+                expect(listener).toHaveReturnedWith("value");
+            },
+        );
+        test(
+            "Should propagate multiple serializable context entries",
+            { tags: ["Flaky"] },
+            async () => {
+                const nameToken = makeSerializable(contextToken<string>("eventBusName"));
+                const countToken = makeSerializable(contextToken<number>("eventBusCount"));
+                const listener = vi.fn<
+                    (_event: BaseEvent) => { name: string | null; count: number | null }
+                >((_event: BaseEvent) => ({
+                    name: executionContext.get(nameToken),
+                    count: executionContext.get(countToken),
+                }));
 
-            await adapter.addListener("event", listener);
-            await executionContext.run(() => {
-                executionContext.put(nameToken, "Ada");
-                executionContext.put(countToken, 2);
-                return adapter.dispatch("event", { type: "event" });
-            });
+                await adapter.addListener("event", listener);
+                await executionContext.run(() => {
+                    executionContext.put(nameToken, "Ada");
+                    executionContext.put(countToken, 2);
+                    return adapter.dispatch("event", { type: "event" });
+                });
 
-            await delay(delayBuffer);
-            expect(listener).toHaveReturnedTimes(1);
-            expect(listener).toHaveReturnedWith({ name: "Ada", count: 2 });
-        });
-        test("Should not propagate non-serializable context entries", async () => {
-            const serializableToken = makeSerializable(
-                contextToken<string>("eventBusSerializable"),
-            );
-            const nonSerializableToken = contextToken<string>("eventBusNonSerializable");
-            const listener = vi.fn<
-                (_event: BaseEvent) => {
-                    serializable: string | null;
-                    nonSerializable: string | null;
-                }
-            >((_event: BaseEvent) => ({
-                serializable: executionContext.get(serializableToken),
-                nonSerializable: executionContext.get(nonSerializableToken),
-            }));
+                await delay(delayBuffer);
+                expect(listener).toHaveReturnedTimes(1);
+                expect(listener).toHaveReturnedWith({ name: "Ada", count: 2 });
+            },
+        );
+        test(
+            "Should not propagate non-serializable context entries",
+            { tags: ["Flaky"] },
+            async () => {
+                const serializableToken = makeSerializable(
+                    contextToken<string>("eventBusSerializable"),
+                );
+                const nonSerializableToken = contextToken<string>("eventBusNonSerializable");
+                const listener = vi.fn<
+                    (_event: BaseEvent) => {
+                        serializable: string | null;
+                        nonSerializable: string | null;
+                    }
+                >((_event: BaseEvent) => ({
+                    serializable: executionContext.get(serializableToken),
+                    nonSerializable: executionContext.get(nonSerializableToken),
+                }));
 
-            await adapter.addListener("event", listener);
-            await executionContext.run(() => {
-                executionContext.put(serializableToken, "propagated");
-                executionContext.put(nonSerializableToken, "local");
-                return adapter.dispatch("event", { type: "event" });
-            });
+                await adapter.addListener("event", listener);
+                await executionContext.run(() => {
+                    executionContext.put(serializableToken, "propagated");
+                    executionContext.put(nonSerializableToken, "local");
+                    return adapter.dispatch("event", { type: "event" });
+                });
 
-            await delay(delayBuffer);
-            expect(listener).toHaveReturnedTimes(1);
-            expect(listener).toHaveReturnedWith({
-                serializable: "propagated",
-                nonSerializable: null,
-            });
-        });
-        test("Should not propagate context when dispatched outside a scope", async () => {
-            const token = makeSerializable(contextToken<string>("eventBusTest"));
-            const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
-                executionContext.get(token),
-            );
+                await delay(delayBuffer);
+                expect(listener).toHaveReturnedTimes(1);
+                expect(listener).toHaveReturnedWith({
+                    serializable: "propagated",
+                    nonSerializable: null,
+                });
+            },
+        );
+        test(
+            "Should not propagate context when dispatched outside a scope",
+            { tags: ["Flaky"] },
+            async () => {
+                const token = makeSerializable(contextToken<string>("eventBusTest"));
+                const listener = vi.fn<(_event: BaseEvent) => string | null>((_event: BaseEvent) =>
+                    executionContext.get(token),
+                );
 
-            await adapter.addListener("event", listener);
-            await adapter.dispatch("event", { type: "event" });
+                await adapter.addListener("event", listener);
+                await adapter.dispatch("event", { type: "event" });
 
-            await delay(delayBuffer);
-            expect(listener).toHaveReturnedTimes(1);
-            expect(listener).toHaveReturnedWith(null);
-        });
+                await delay(delayBuffer);
+                expect(listener).toHaveReturnedTimes(1);
+                expect(listener).toHaveReturnedWith(null);
+            },
+        );
     });
 }

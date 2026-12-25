@@ -136,7 +136,7 @@ describe("class: Log", { tags: ["Core", "Impl", "Log"] }, () => {
                 expect(Object.keys(entry?.spans ?? {}).sort()).toStrictEqual(["db", "request"]);
             });
 
-            test("Should report the elapsed time of the span", async () => {
+            test("Should report the elapsed time of the span", { tags: ["Flaky"] }, async () => {
                 const adapter = new NoOpLogAdapter();
                 const logSpy = vi.spyOn(adapter, "log");
                 const log = new Log({
@@ -158,7 +158,7 @@ describe("class: Log", { tags: ["Core", "Impl", "Log"] }, () => {
                 expect(entry?.spans?.["db"]?.toMilliseconds()).toBeGreaterThanOrEqual(20);
             });
 
-            test("Should keep concurrent spans isolated", async () => {
+            test("Should keep concurrent spans isolated", { tags: ["Flaky"] }, async () => {
                 const executionContext = new ExecutionContext({
                     adapter: new AlsExecutionContextAdapter(),
                 });

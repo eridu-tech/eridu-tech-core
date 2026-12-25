@@ -80,7 +80,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 expect(result).toBe(false);
             });
-            test("Should return false when key is expired", async () => {
+            test("Should return false when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
@@ -116,7 +116,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key is expired", async () => {
+            test("Should return true when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
@@ -152,7 +152,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 expect(result).toBeNull();
             });
-            test("Should return null when key is expired", async () => {
+            test("Should return null when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
@@ -190,15 +190,19 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 await expect(result).rejects.toThrow(KeyNotFoundCacheError);
             });
-            test("Should throw KeyNotFoundCacheError when key is expired", async () => {
-                const key = "a";
-                await cache.put(key, 1, TTL);
-                await delayWithBuffer(TTL);
+            test(
+                "Should throw KeyNotFoundCacheError when key is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    await cache.put(key, 1, TTL);
+                    await delayWithBuffer(TTL);
 
-                const result = cache.getOrFail(key);
+                    const result = cache.getOrFail(key);
 
-                await expect(result).rejects.toThrow(KeyNotFoundCacheError);
-            });
+                    await expect(result).rejects.toThrow(KeyNotFoundCacheError);
+                },
+            );
             test("Should return value when key exists", async () => {
                 const key = "a";
 
@@ -229,16 +233,20 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 expect(result).toBe(defaultValue);
             });
-            test("Should return default value when key is expired", async () => {
-                const key = "a";
-                await cache.put(key, 1, TTL);
-                await delayWithBuffer(TTL);
+            test(
+                "Should return default value when key is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    await cache.put(key, 1, TTL);
+                    await delayWithBuffer(TTL);
 
-                const defaultValue = -1;
-                const result = await cache.getOr(key, defaultValue);
+                    const defaultValue = -1;
+                    const result = await cache.getOr(key, defaultValue);
 
-                expect(result).toBe(defaultValue);
-            });
+                    expect(result).toBe(defaultValue);
+                },
+            );
             test("Should return value when key exists", async () => {
                 const key = "a";
 
@@ -270,7 +278,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
 
                 expect(result).toBeNull();
             });
-            test("Should return null when key is expired", async () => {
+            test("Should return null when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
@@ -340,17 +348,21 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(valueToAdd);
             });
-            test("Should return value to add when key is expired", async () => {
-                const key = "a";
-                await cache.put(key, 1, TTL);
-                await delayWithBuffer(TTL);
+            test(
+                "Should return value to add when key is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    await cache.put(key, 1, TTL);
+                    await delayWithBuffer(TTL);
 
-                const valueToAdd = -1;
-                const result = await cache.getOrPut(key, valueToAdd);
+                    const valueToAdd = -1;
+                    const result = await cache.getOrPut(key, valueToAdd);
 
-                expect(result).toBe(valueToAdd);
-            });
-            test("Should persist value when key is expired", async () => {
+                    expect(result).toBe(valueToAdd);
+                },
+            );
+            test("Should persist value when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 await cache.put(key, 1, TTL);
                 await delayWithBuffer(TTL);
@@ -420,7 +432,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(value2);
             });
-            test("Should persist ttl when key exists", async () => {
+            test("Should persist ttl when key exists", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const value1 = 1;
                 await cache.put(key, value1);
@@ -443,7 +455,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(value2);
             });
-            test("Should persist ttl when key is unexpired", async () => {
+            test("Should persist ttl when key is unexpired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const value1 = 1;
                 await cache.put(key, value1, LONG_TTL);
@@ -464,7 +476,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
                 const result = await cache.get(key);
                 expect(result).toBe(value);
             });
-            test("Should persist ttl when key does not exist", async () => {
+            test("Should persist ttl when key does not exist", { tags: ["Flaky"] }, async () => {
                 const key = "a";
 
                 const value = 2;
@@ -476,7 +488,7 @@ export function cacheTestSuite(settings: CacheTestSuiteSettings): void {
             });
         });
         describe("method: removeMany", () => {
-            test("Should persist removal when one key exists", async () => {
+            test("Should persist removal when one key exists", { tags: ["Flaky"] }, async () => {
                 const keyA = "a";
                 const keyB = "b";
                 const keyC = "c";

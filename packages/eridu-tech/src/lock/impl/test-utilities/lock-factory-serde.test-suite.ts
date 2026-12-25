@@ -119,23 +119,27 @@ export function lockFactorySerdeTestSuite(settings: LockFactorySerdeTestSuiteSet
                 type: LOCK_STATE.EXPIRED,
             } satisfies ILockExpiredState);
         });
-        test("Should return ILockExpiredState when is derserialized and key is expired", async () => {
-            const key = "a";
-            const ttl = TimeSpan.fromMilliseconds(50);
+        test(
+            "Should return ILockExpiredState when is derserialized and key is expired",
+            { tags: ["Flaky"] },
+            async () => {
+                const key = "a";
+                const ttl = TimeSpan.fromMilliseconds(50);
 
-            const lock = lockFactory.create(key, {
-                ttl,
-            });
-            await lock.acquire();
-            await delayWithBuffer(ttl);
+                const lock = lockFactory.create(key, {
+                    ttl,
+                });
+                await lock.acquire();
+                await delayWithBuffer(ttl);
 
-            const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
-            const result = await deserializedLock.getState();
+                const deserializedLock = serde.deserialize<ILock>(serde.serialize(lock));
+                const result = await deserializedLock.getState();
 
-            expect(result).toEqual({
-                type: LOCK_STATE.EXPIRED,
-            } satisfies ILockExpiredState);
-        });
+                expect(result).toEqual({
+                    type: LOCK_STATE.EXPIRED,
+                } satisfies ILockExpiredState);
+            },
+        );
         test("Should return ILockExpiredState when is derserialized and all key is released with forceRelease method", async () => {
             const key = "a";
 

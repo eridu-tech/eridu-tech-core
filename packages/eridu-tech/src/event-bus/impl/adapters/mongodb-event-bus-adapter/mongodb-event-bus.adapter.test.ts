@@ -125,7 +125,7 @@ describe(
                 await prefixlessAdapter.deInit();
             });
 
-            test("Should support an empty event name", async () => {
+            test("Should support an empty event name", { tags: ["Flaky"] }, async () => {
                 const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
                 await prefixlessAdapter.addListener("", listenerFn);
@@ -136,61 +136,73 @@ describe(
                 expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
             });
 
-            test("Should deliver events inserted directly into the collection", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await prefixlessAdapter.addListener("event", listenerFn);
-
-                await database.collection(collectionName).insertOne({
-                    eventName: "event",
-                    eventData: serde.serialize<EventWithContext>({
-                        event: { type: "event" },
-                        context: [],
-                    }),
-                });
-
-                await delay(dispatchDelay);
-                expect(listenerFn).toHaveBeenCalledTimes(1);
-                expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
-            });
-
-            test("Should not deliver documents inserted into another collection", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await prefixlessAdapter.addListener("event", listenerFn);
-
-                await database.collection(`other_${randomUUID()}`).insertOne({
-                    eventName: "event",
-                    eventData: serde.serialize<EventWithContext>({
-                        event: { type: "event" },
-                        context: [],
-                    }),
-                });
-
-                await delay(dispatchDelay);
-                expect(listenerFn).not.toHaveBeenCalled();
-            });
-
-            test("Should deliver events between separate adapters", async () => {
-                const publishingAdapter = new MongodbEventBusAdapter({
-                    database,
-                    serde,
-                    collectionName,
-                });
-                await publishingAdapter.init();
-                try {
+            test(
+                "Should deliver events inserted directly into the collection",
+                { tags: ["Flaky"] },
+                async () => {
                     const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
                     await prefixlessAdapter.addListener("event", listenerFn);
 
-                    await publishingAdapter.dispatch("event", {
-                        type: "event",
+                    await database.collection(collectionName).insertOne({
+                        eventName: "event",
+                        eventData: serde.serialize<EventWithContext>({
+                            event: { type: "event" },
+                            context: [],
+                        }),
                     });
 
                     await delay(dispatchDelay);
                     expect(listenerFn).toHaveBeenCalledTimes(1);
                     expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
-                } finally {
-                    await publishingAdapter.deInit();
-                }
-            });
+                },
+            );
+
+            test(
+                "Should not deliver documents inserted into another collection",
+                { tags: ["Flaky"] },
+                async () => {
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await prefixlessAdapter.addListener("event", listenerFn);
+
+                    await database.collection(`other_${randomUUID()}`).insertOne({
+                        eventName: "event",
+                        eventData: serde.serialize<EventWithContext>({
+                            event: { type: "event" },
+                            context: [],
+                        }),
+                    });
+
+                    await delay(dispatchDelay);
+                    expect(listenerFn).not.toHaveBeenCalled();
+                },
+            );
+
+            test(
+                "Should deliver events between separate adapters",
+                { tags: ["Flaky"] },
+                async () => {
+                    const publishingAdapter = new MongodbEventBusAdapter({
+                        database,
+                        serde,
+                        collectionName,
+                    });
+                    await publishingAdapter.init();
+                    try {
+                        const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await prefixlessAdapter.addListener("event", listenerFn);
+
+                        await publishingAdapter.dispatch("event", {
+                            type: "event",
+                        });
+
+                        await delay(dispatchDelay);
+                        expect(listenerFn).toHaveBeenCalledTimes(1);
+                        expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
+                    } finally {
+                        await publishingAdapter.deInit();
+                    }
+                },
+            );
         });
 
         describe("method: deInit", () => {
@@ -200,16 +212,20 @@ describe(
                 await expect(adapter.deInit()).resolves.toBeUndefined();
             });
 
-            test("Should not call listeners when events are dispatched after deInit", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await adapter.addListener("event", listenerFn);
+            test(
+                "Should not call listeners when events are dispatched after deInit",
+                { tags: ["Flaky"] },
+                async () => {
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await adapter.addListener("event", listenerFn);
 
-                await adapter.deInit();
-                await adapter.dispatch("event", { type: "event" });
+                    await adapter.deInit();
+                    await adapter.dispatch("event", { type: "event" });
 
-                await delay(dispatchDelay);
-                expect(listenerFn).not.toHaveBeenCalled();
-            });
+                    await delay(dispatchDelay);
+                    expect(listenerFn).not.toHaveBeenCalled();
+                },
+            );
         });
 
         describe("Transaction tests:", () => {
@@ -239,45 +255,53 @@ describe(
                     await trxAdapter.deInit();
                 });
 
-                test("Should not insert events when the transaction fails", async () => {
-                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    await trxAdapter.addListener("eventA", listenerFn);
+                test(
+                    "Should not insert events when the transaction fails",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await trxAdapter.addListener("eventA", listenerFn);
 
-                    try {
+                        try {
+                            await transactionContext.run({
+                                scope: async () => {
+                                    await trxAdapter.dispatch("eventA", {
+                                        data: "A",
+                                    });
+                                    throw new Error("Transaction failed");
+                                },
+                            });
+                        } catch {
+                            /* EMPTY */
+                        }
+
+                        await delay(dispatchDelay);
+                        expect(listenerFn).not.toHaveBeenCalled();
+                        expect(await database.collection(collectionName).countDocuments()).toBe(0);
+                    },
+                );
+
+                test(
+                    "Should insert events when the transaction commits",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await trxAdapter.addListener("eventA", listenerFn);
+
                         await transactionContext.run({
                             scope: async () => {
                                 await trxAdapter.dispatch("eventA", {
                                     data: "A",
                                 });
-                                throw new Error("Transaction failed");
                             },
                         });
-                    } catch {
-                        /* EMPTY */
-                    }
 
-                    await delay(dispatchDelay);
-                    expect(listenerFn).not.toHaveBeenCalled();
-                    expect(await database.collection(collectionName).countDocuments()).toBe(0);
-                });
-
-                test("Should insert events when the transaction commits", async () => {
-                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    await trxAdapter.addListener("eventA", listenerFn);
-
-                    await transactionContext.run({
-                        scope: async () => {
-                            await trxAdapter.dispatch("eventA", {
-                                data: "A",
-                            });
-                        },
-                    });
-
-                    await delay(dispatchDelay);
-                    expect(listenerFn).toHaveBeenCalledTimes(1);
-                    expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-                    expect(await database.collection(collectionName).countDocuments()).toBe(1);
-                });
+                        await delay(dispatchDelay);
+                        expect(listenerFn).toHaveBeenCalledTimes(1);
+                        expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+                        expect(await database.collection(collectionName).countDocuments()).toBe(1);
+                    },
+                );
             });
             describe("afterCommit tests:", () => {
                 let sqliteDatabase: InstanceType<typeof Sqlite>;
@@ -332,37 +356,45 @@ describe(
                     expect(listenerFn).not.toHaveBeenCalled();
                 });
 
-                test("Should dispatch only after the transaction commits", async () => {
-                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    await trxAwareAdapter.addListener("eventA", listenerFn);
+                test(
+                    "Should dispatch only after the transaction commits",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await trxAwareAdapter.addListener("eventA", listenerFn);
 
-                    const callsInsideScope: Array<number> = [];
+                        const callsInsideScope: Array<number> = [];
 
-                    await transactionContext.run({
-                        scope: async () => {
-                            await trxAwareAdapter.dispatch("eventA", {
-                                data: "A",
-                            });
-                            callsInsideScope.push(listenerFn.mock.calls.length);
-                        },
-                    });
+                        await transactionContext.run({
+                            scope: async () => {
+                                await trxAwareAdapter.dispatch("eventA", {
+                                    data: "A",
+                                });
+                                callsInsideScope.push(listenerFn.mock.calls.length);
+                            },
+                        });
 
-                    expect(callsInsideScope).toEqual([0]);
-                    await delay(dispatchDelay);
-                    expect(listenerFn).toHaveBeenCalledTimes(1);
-                    expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-                });
+                        expect(callsInsideScope).toEqual([0]);
+                        await delay(dispatchDelay);
+                        expect(listenerFn).toHaveBeenCalledTimes(1);
+                        expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+                    },
+                );
 
-                test("Should dispatch immediately when there is no active transaction", async () => {
-                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    await trxAwareAdapter.addListener("eventA", listenerFn);
+                test(
+                    "Should dispatch immediately when there is no active transaction",
+                    { tags: ["Flaky"] },
+                    async () => {
+                        const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await trxAwareAdapter.addListener("eventA", listenerFn);
 
-                    await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                        await trxAwareAdapter.dispatch("eventA", { data: "A" });
 
-                    await delay(dispatchDelay);
-                    expect(listenerFn).toHaveBeenCalledTimes(1);
-                    expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-                });
+                        await delay(dispatchDelay);
+                        expect(listenerFn).toHaveBeenCalledTimes(1);
+                        expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+                    },
+                );
             });
         });
     },

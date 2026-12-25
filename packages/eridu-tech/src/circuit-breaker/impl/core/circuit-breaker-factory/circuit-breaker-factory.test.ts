@@ -84,26 +84,30 @@ describe(
 
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
-                    test("Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
-                            Promise.resolve({
-                                from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                to: CIRCUIT_BREAKER_STATE.CLOSED,
-                            }),
-                        );
-                        const trackFailureSpy = vi
-                            .spyOn(adapter, "trackFailure")
-                            .mockImplementation(() => Promise.resolve());
+                    test(
+                        "Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime",
+                        { tags: ["Flaky"] },
+                        async () => {
+                            vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                                Promise.resolve({
+                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
+                                }),
+                            );
+                            const trackFailureSpy = vi
+                                .spyOn(adapter, "trackFailure")
+                                .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
-                            trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
-                        });
-                        await circuitBreaker.runOrFail(async () => {
-                            await delay(slowCallTime.addMilliseconds(10));
-                        });
+                            const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                                trigger: CIRCUIT_BREAKER_TRIGGER.BOTH,
+                            });
+                            await circuitBreaker.runOrFail(async () => {
+                                await delay(slowCallTime.addMilliseconds(10));
+                            });
 
-                        expect(trackFailureSpy).toHaveBeenCalledOnce();
-                    });
+                            expect(trackFailureSpy).toHaveBeenCalledOnce();
+                        },
+                    );
                     test("Should call ICircuitBreakerAdapter.trackSuccess when the function does not throw an error and does not exceed the CircuitBreakerFactorySettings.slowCallTime", async () => {
                         vi.spyOn(adapter, "updateState").mockImplementation(() =>
                             Promise.resolve({
@@ -216,52 +220,60 @@ describe(
 
                         expect(trackFailureSpy).toHaveBeenCalledOnce();
                     });
-                    test("Should not call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
-                            Promise.resolve({
-                                from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                to: CIRCUIT_BREAKER_STATE.CLOSED,
-                            }),
-                        );
-                        vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
-                            Promise.resolve(),
-                        );
-                        const trackFailureSpy = vi
-                            .spyOn(adapter, "trackFailure")
-                            .mockImplementation(() => Promise.resolve());
+                    test(
+                        "Should not call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime",
+                        { tags: ["Flaky"] },
+                        async () => {
+                            vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                                Promise.resolve({
+                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
+                                }),
+                            );
+                            vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
+                                Promise.resolve(),
+                            );
+                            const trackFailureSpy = vi
+                                .spyOn(adapter, "trackFailure")
+                                .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
-                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                        });
-                        await circuitBreaker.runOrFail(async () => {
-                            await delay(slowCallTime.addMilliseconds(10));
-                        });
+                            const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                            });
+                            await circuitBreaker.runOrFail(async () => {
+                                await delay(slowCallTime.addMilliseconds(10));
+                            });
 
-                        expect(trackFailureSpy).not.toHaveBeenCalled();
-                    });
-                    test("Should call ICircuitBreakerAdapter.trackSuccess when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
-                            Promise.resolve({
-                                from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                to: CIRCUIT_BREAKER_STATE.CLOSED,
-                            }),
-                        );
-                        vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
-                            Promise.resolve(),
-                        );
-                        const trackSuccessSpy = vi
-                            .spyOn(adapter, "trackSuccess")
-                            .mockImplementation(() => Promise.resolve());
+                            expect(trackFailureSpy).not.toHaveBeenCalled();
+                        },
+                    );
+                    test(
+                        "Should call ICircuitBreakerAdapter.trackSuccess when the function exceedes the CircuitBreakerFactorySettings.slowCallTime",
+                        { tags: ["Flaky"] },
+                        async () => {
+                            vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                                Promise.resolve({
+                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
+                                }),
+                            );
+                            vi.spyOn(adapter, "trackSuccess").mockImplementation(() =>
+                                Promise.resolve(),
+                            );
+                            const trackSuccessSpy = vi
+                                .spyOn(adapter, "trackSuccess")
+                                .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
-                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
-                        });
-                        await circuitBreaker.runOrFail(async () => {
-                            await delay(slowCallTime.addMilliseconds(10));
-                        });
+                            const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_ERROR,
+                            });
+                            await circuitBreaker.runOrFail(async () => {
+                                await delay(slowCallTime.addMilliseconds(10));
+                            });
 
-                        expect(trackSuccessSpy).toHaveBeenCalled();
-                    });
+                            expect(trackSuccessSpy).toHaveBeenCalled();
+                        },
+                    );
                     test("Should call ICircuitBreakerAdapter.trackSuccess when the function does not throw an error", async () => {
                         vi.spyOn(adapter, "updateState").mockImplementation(() =>
                             Promise.resolve({
@@ -374,26 +386,30 @@ describe(
 
                         expect(trackFailureSpy).not.toHaveBeenCalled();
                     });
-                    test("Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime", async () => {
-                        vi.spyOn(adapter, "updateState").mockImplementation(() =>
-                            Promise.resolve({
-                                from: CIRCUIT_BREAKER_STATE.CLOSED,
-                                to: CIRCUIT_BREAKER_STATE.CLOSED,
-                            }),
-                        );
-                        const trackFailureSpy = vi
-                            .spyOn(adapter, "trackFailure")
-                            .mockImplementation(() => Promise.resolve());
+                    test(
+                        "Should call ICircuitBreakerAdapter.trackFailure when the function exceedes the CircuitBreakerFactorySettings.slowCallTime",
+                        { tags: ["Flaky"] },
+                        async () => {
+                            vi.spyOn(adapter, "updateState").mockImplementation(() =>
+                                Promise.resolve({
+                                    from: CIRCUIT_BREAKER_STATE.CLOSED,
+                                    to: CIRCUIT_BREAKER_STATE.CLOSED,
+                                }),
+                            );
+                            const trackFailureSpy = vi
+                                .spyOn(adapter, "trackFailure")
+                                .mockImplementation(() => Promise.resolve());
 
-                        const circuitBreaker = circuitBreakerFactory.create(KEY, {
-                            trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
-                        });
-                        await circuitBreaker.runOrFail(async () => {
-                            await delay(slowCallTime.addMilliseconds(10));
-                        });
+                            const circuitBreaker = circuitBreakerFactory.create(KEY, {
+                                trigger: CIRCUIT_BREAKER_TRIGGER.ONLY_SLOW_CALL,
+                            });
+                            await circuitBreaker.runOrFail(async () => {
+                                await delay(slowCallTime.addMilliseconds(10));
+                            });
 
-                        expect(trackFailureSpy).toHaveBeenCalledOnce();
-                    });
+                            expect(trackFailureSpy).toHaveBeenCalledOnce();
+                        },
+                    );
                     test("Should call ICircuitBreakerAdapter.trackSuccess when does not exceed the CircuitBreakerFactorySettings.slowCallTime", async () => {
                         vi.spyOn(adapter, "updateState").mockImplementation(() =>
                             Promise.resolve({

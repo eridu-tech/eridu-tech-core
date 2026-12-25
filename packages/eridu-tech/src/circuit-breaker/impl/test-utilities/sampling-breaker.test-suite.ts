@@ -205,13 +205,17 @@ export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSetti
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.OPEN);
             });
-            test("Should return CIRCUIT_BREAKER_STATE.HALF_OPEN when in HalfOpenedState", async () => {
-                await halfOpenCircuit();
+            test(
+                "Should return CIRCUIT_BREAKER_STATE.HALF_OPEN when in HalfOpenedState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await halfOpenCircuit();
 
-                const state = await adapter.getState(KEY);
+                    const state = await adapter.getState(KEY);
 
-                expect(state).toBe(CIRCUIT_BREAKER_STATE.HALF_OPEN);
-            });
+                    expect(state).toBe(CIRCUIT_BREAKER_STATE.HALF_OPEN);
+                },
+            );
             test("Should return CIRCUIT_BREAKER_STATE.ISOLATED when in IsolatedState", async () => {
                 await adapter.isolate(KEY);
 
@@ -258,127 +262,167 @@ export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSetti
                     to: CIRCUIT_BREAKER_STATE.OPEN,
                 } satisfies CircuitBreakerStateTransition);
             });
-            test("Should transition ClosedState -> OpenedState -> HalfOpenedState when wait time is reached", async () => {
-                await openCircuit();
+            test(
+                "Should transition ClosedState -> OpenedState -> HalfOpenedState when wait time is reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await openCircuit();
 
-                await delayWithBuffer(waitTime);
-                const state = await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> HalfOpenedState when minimum call count has not been reached", async () => {
-                await halfOpenCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> HalfOpenedState when minimum call count has not been reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await halfOpenCircuit();
 
-                await trackFailures(minimumCallCount - 1);
-                const state = await adapter.updateState(KEY);
+                    await trackFailures(minimumCallCount - 1);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> OpenedState when success threshold has not been exceeded", async () => {
-                await halfOpenCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> OpenedState when success threshold has not been exceeded",
+                { tags: ["Flaky"] },
+                async () => {
+                    await halfOpenCircuit();
 
-                await trackWithinSuccessThreshold();
-                const state = await adapter.updateState(KEY);
+                    await trackWithinSuccessThreshold();
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> ClosedState when success threshold has been exceeded", async () => {
-                await halfOpenCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> ClosedState when success threshold has been exceeded",
+                { tags: ["Flaky"] },
+                async () => {
+                    await halfOpenCircuit();
 
-                await trackAboveSuccessThreshold();
-                const state = await adapter.updateState(KEY);
+                    await trackAboveSuccessThreshold();
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> OpenedState -> OpenedState when wait time is not reached", async () => {
-                await reopenCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.CLOSED,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> OpenedState -> OpenedState when wait time is not reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await reopenCircuit();
 
-                const state = await adapter.updateState(KEY);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> OpenedState -> HalfOpenedState when wait time is reached", async () => {
-                await reopenCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> OpenedState -> HalfOpenedState when wait time is reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await reopenCircuit();
 
-                await delayWithBuffer(waitTime);
-                const state = await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> ClosedState -> ClosedState when minimum call count has not been reached", async () => {
-                await closeCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> ClosedState -> ClosedState when minimum call count has not been reached",
+                { tags: ["Flaky"] },
+                async () => {
+                    await closeCircuit();
 
-                await trackFailures(minimumCallCount - 1);
-                const state = await adapter.updateState(KEY);
+                    await trackFailures(minimumCallCount - 1);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition HalfOpenedState -> ClosedState -> OpenedState when failure threshold has been exceeded", async () => {
-                await closeCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.CLOSED,
+                        to: CIRCUIT_BREAKER_STATE.CLOSED,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition HalfOpenedState -> ClosedState -> OpenedState when failure threshold has been exceeded",
+                { tags: ["Flaky"] },
+                async () => {
+                    await closeCircuit();
 
-                await trackAboveFailureThreshold();
-                const state = await adapter.updateState(KEY);
+                    await trackAboveFailureThreshold();
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.CLOSED,
-                    to: CIRCUIT_BREAKER_STATE.OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should transition ClosedState -> OpenedState -> HalfOpenedState -> OpenedState -> HalfOpenedState -> ClosedState", async () => {
-                await openCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.CLOSED,
+                        to: CIRCUIT_BREAKER_STATE.OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should transition ClosedState -> OpenedState -> HalfOpenedState -> OpenedState -> HalfOpenedState -> ClosedState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await openCircuit();
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await trackWithinSuccessThreshold();
-                await adapter.updateState(KEY);
+                    await trackWithinSuccessThreshold();
+                    await adapter.updateState(KEY);
 
-                await delayWithBuffer(waitTime);
-                await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    await adapter.updateState(KEY);
 
-                await trackAboveSuccessThreshold();
-                const state = await adapter.updateState(KEY);
+                    await trackAboveSuccessThreshold();
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                    to: CIRCUIT_BREAKER_STATE.CLOSED,
-                } satisfies CircuitBreakerStateTransition);
-            });
-            test("Should not track failures and successes when in OpenedState", async () => {
-                await openCircuit();
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                        to: CIRCUIT_BREAKER_STATE.CLOSED,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
+            test(
+                "Should not track failures and successes when in OpenedState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await openCircuit();
 
-                await trackFailures(minimumCallCount);
-                await trackSuccesses(minimumCallCount);
+                    await trackFailures(minimumCallCount);
+                    await trackSuccesses(minimumCallCount);
 
-                await delayWithBuffer(waitTime);
-                const state = await adapter.updateState(KEY);
+                    await delayWithBuffer(waitTime);
+                    const state = await adapter.updateState(KEY);
 
-                expect(state).toEqual({
-                    from: CIRCUIT_BREAKER_STATE.OPEN,
-                    to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
-                } satisfies CircuitBreakerStateTransition);
-            });
+                    expect(state).toEqual({
+                        from: CIRCUIT_BREAKER_STATE.OPEN,
+                        to: CIRCUIT_BREAKER_STATE.HALF_OPEN,
+                    } satisfies CircuitBreakerStateTransition);
+                },
+            );
             test("Should not track failures and successes when in IsolatedState", async () => {
                 await adapter.isolate(KEY);
 
@@ -412,15 +456,19 @@ export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSetti
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
             });
-            test("Should transition to IsolatedState when in HalfOpenState", async () => {
-                await halfOpenCircuit();
+            test(
+                "Should transition to IsolatedState when in HalfOpenState",
+                { tags: ["Flaky"] },
+                async () => {
+                    await halfOpenCircuit();
 
-                await adapter.isolate(KEY);
+                    await adapter.isolate(KEY);
 
-                const state = await adapter.getState(KEY);
+                    const state = await adapter.getState(KEY);
 
-                expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
-            });
+                    expect(state).toBe(CIRCUIT_BREAKER_STATE.ISOLATED);
+                },
+            );
         });
         describe("method: updateState / trackFailure / reset", () => {
             test("Should reset when in ClosedState", async () => {
@@ -448,7 +496,7 @@ export function samplingBreakerTestSuite(settings: SamplingBreakerTestSuiteSetti
 
                 expect(state).toBe(CIRCUIT_BREAKER_STATE.CLOSED);
             });
-            test("Should reset when in HalfOpenState", async () => {
+            test("Should reset when in HalfOpenState", { tags: ["Flaky"] }, async () => {
                 await halfOpenCircuit();
 
                 await adapter.reset(KEY);

@@ -85,30 +85,34 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(true);
             });
-            test("Should return true when key exists and slot is expired", async () => {
-                const key = "a";
-                const slotId = "b";
-                const limit = 2;
-                const ttl = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
+            test(
+                "Should return true when key exists and slot is expired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const slotId = "b";
+                    const limit = 2;
+                    const ttl = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
 
-                await adapter.acquire({
-                    key,
-                    slotId,
-                    limit,
-                    ttl: ttl.toEndDate(currentDate),
-                });
-                await delayWithBuffer(ttl);
+                    await adapter.acquire({
+                        key,
+                        slotId,
+                        limit,
+                        ttl: ttl.toEndDate(currentDate),
+                    });
+                    await delayWithBuffer(ttl);
 
-                const result = await adapter.acquire({
-                    key,
-                    slotId,
-                    limit,
-                    ttl: ttl.toEndDate(currentDate),
-                });
+                    const result = await adapter.acquire({
+                        key,
+                        slotId,
+                        limit,
+                        ttl: ttl.toEndDate(currentDate),
+                    });
 
-                expect(result).toBe(true);
-            });
+                    expect(result).toBe(true);
+                },
+            );
             test("Should return true when limit is not reached", async () => {
                 const key = "a";
                 const limit = 2;
@@ -160,7 +164,7 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(false);
             });
-            test("Should return true when one slot is expired", async () => {
+            test("Should return true when one slot is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const limit = 2;
 
@@ -365,7 +369,7 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(false);
             });
-            test("Should return false when slot is expired", async () => {
+            test("Should return false when slot is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const limit = 2;
@@ -538,7 +542,7 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(false);
             });
-            test("Should return false when slot is expired", async () => {
+            test("Should return false when slot is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const ttl = TimeSpan.fromMilliseconds(50);
                 const limit = 2;
@@ -738,7 +742,7 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(false);
             });
-            test("Should return false when slot is expired", async () => {
+            test("Should return false when slot is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const slotId = "b";
                 const limit = 2;
@@ -793,86 +797,94 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBe(true);
             });
-            test("Should not update expiration when slot exists and is unexpireable", async () => {
-                const key = "a";
-                const limit = 2;
+            test(
+                "Should not update expiration when slot exists and is unexpireable",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const slotId1 = "1";
-                await adapter.acquire({
-                    key,
-                    slotId: slotId1,
-                    ttl: ttl1,
-                    limit,
-                });
+                    const ttl1 = null;
+                    const slotId1 = "1";
+                    await adapter.acquire({
+                        key,
+                        slotId: slotId1,
+                        ttl: ttl1,
+                        limit,
+                    });
 
-                const ttl2 = null;
-                const slotId2 = "2";
-                await adapter.acquire({
-                    key,
-                    slotId: slotId2,
-                    ttl: ttl2,
-                    limit,
-                });
+                    const ttl2 = null;
+                    const slotId2 = "2";
+                    await adapter.acquire({
+                        key,
+                        slotId: slotId2,
+                        ttl: ttl2,
+                        limit,
+                    });
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refresh(key, slotId2, newTtl.toEndDate());
-                await delayWithBuffer(newTtl);
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refresh(key, slotId2, newTtl.toEndDate());
+                    await delayWithBuffer(newTtl);
 
-                const slotId3 = "3";
-                const result1 = await adapter.acquire({
-                    key,
-                    slotId: slotId3,
-                    ttl: ttl2,
-                    limit,
-                });
-                expect(result1).toBe(false);
-            });
-            test("Should update expiration when slot exists and is unexpired", async () => {
-                const key = "a";
-                const limit = 2;
+                    const slotId3 = "3";
+                    const result1 = await adapter.acquire({
+                        key,
+                        slotId: slotId3,
+                        ttl: ttl2,
+                        limit,
+                    });
+                    expect(result1).toBe(false);
+                },
+            );
+            test(
+                "Should update expiration when slot exists and is unexpired",
+                { tags: ["Flaky"] },
+                async () => {
+                    const key = "a";
+                    const limit = 2;
 
-                const ttl1 = null;
-                const slotId1 = "1";
-                await adapter.acquire({
-                    key,
-                    slotId: slotId1,
-                    ttl: ttl1,
-                    limit,
-                });
+                    const ttl1 = null;
+                    const slotId1 = "1";
+                    await adapter.acquire({
+                        key,
+                        slotId: slotId1,
+                        ttl: ttl1,
+                        limit,
+                    });
 
-                const ttl2 = TimeSpan.fromMilliseconds(50);
-                const currentDate = new Date();
-                const slotId2 = "2";
-                await adapter.acquire({
-                    key,
-                    slotId: slotId2,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
+                    const ttl2 = TimeSpan.fromMilliseconds(50);
+                    const currentDate = new Date();
+                    const slotId2 = "2";
+                    await adapter.acquire({
+                        key,
+                        slotId: slotId2,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
 
-                const newTtl = TimeSpan.fromMilliseconds(100);
-                await adapter.refresh(key, slotId2, newTtl.toEndDate(currentDate));
-                await delayWithBuffer(newTtl.divide(2));
+                    const newTtl = TimeSpan.fromMilliseconds(100);
+                    await adapter.refresh(key, slotId2, newTtl.toEndDate(currentDate));
+                    await delayWithBuffer(newTtl.divide(2));
 
-                const slotId3 = "3";
-                const result1 = await adapter.acquire({
-                    key,
-                    slotId: slotId3,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
-                expect(result1).toBe(false);
+                    const slotId3 = "3";
+                    const result1 = await adapter.acquire({
+                        key,
+                        slotId: slotId3,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
+                    expect(result1).toBe(false);
 
-                await delayWithBuffer(newTtl.divide(2));
-                const result2 = await adapter.acquire({
-                    key,
-                    slotId: slotId3,
-                    ttl: ttl2.toEndDate(currentDate),
-                    limit,
-                });
-                expect(result2).toBe(true);
-            });
+                    await delayWithBuffer(newTtl.divide(2));
+                    const result2 = await adapter.acquire({
+                        key,
+                        slotId: slotId3,
+                        ttl: ttl2.toEndDate(currentDate),
+                        limit,
+                    });
+                    expect(result2).toBe(true);
+                },
+            );
         });
         describe("method: getState", () => {
             test("Should return null when key doesnt exists", async () => {
@@ -882,7 +894,7 @@ export function semaphoreAdapterTestSuite(settings: SemaphoreAdapterTestSuiteSet
 
                 expect(result).toBeNull();
             });
-            test("Should return null when key is expired", async () => {
+            test("Should return null when key is expired", { tags: ["Flaky"] }, async () => {
                 const key = "a";
                 const slotId = "b";
                 const ttl = TimeSpan.fromMilliseconds(50);

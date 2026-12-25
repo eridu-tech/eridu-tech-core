@@ -125,21 +125,25 @@ export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuit
                     resetTime: expect.any(Date) as Date,
                 } satisfies IRateLimiterAdapterState);
             });
-            test("Should return null when 4 attempts occurs during window time and resetTime is awaited", async () => {
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
+            test(
+                "Should return null when 4 attempts occurs during window time and resetTime is awaited",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
 
-                const state1 = await adapter.updateState(KEY, LIMIT);
-                await delayWithBuffer(
-                    TimeSpan.fromDateRange({
-                        end: state1.resetTime,
-                    }),
-                );
+                    const state1 = await adapter.updateState(KEY, LIMIT);
+                    await delayWithBuffer(
+                        TimeSpan.fromDateRange({
+                            end: state1.resetTime,
+                        }),
+                    );
 
-                const state2 = await adapter.getState(KEY);
-                expect(state2).toBeNull();
-            });
+                    const state2 = await adapter.getState(KEY);
+                    expect(state2).toBeNull();
+                },
+            );
             test("Should return BlockedState when 5 attempts occurs during window time", async () => {
                 await adapter.updateState(KEY, LIMIT);
                 await adapter.updateState(KEY, LIMIT);
@@ -171,23 +175,27 @@ export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuit
                     resetTime: expect.any(Date) as Date,
                 } satisfies IRateLimiterAdapterState);
             });
-            test("Should return null when 6 attempts occurs during window time and resetTime is awaited", async () => {
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
+            test(
+                "Should return null when 6 attempts occurs during window time and resetTime is awaited",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
 
-                const state1 = await adapter.updateState(KEY, LIMIT);
-                await delayWithBuffer(
-                    TimeSpan.fromDateRange({
-                        end: state1.resetTime,
-                    }),
-                );
+                    const state1 = await adapter.updateState(KEY, LIMIT);
+                    await delayWithBuffer(
+                        TimeSpan.fromDateRange({
+                            end: state1.resetTime,
+                        }),
+                    );
 
-                const state2 = await adapter.getState(KEY);
-                expect(state2).toBeNull();
-            });
+                    const state2 = await adapter.getState(KEY);
+                    expect(state2).toBeNull();
+                },
+            );
         });
         describe("method: updateState", () => {
             test("Should return AllowedState with incremented attempt when 3 attempts occurs during window time", async () => {
@@ -215,25 +223,29 @@ export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuit
                     resetTime: expect.any(Date) as Date,
                 } satisfies IRateLimiterAdapterState);
             });
-            test("Should return reseted AllowedState when 4 attempts occurs during window time and resetTime is awaited", async () => {
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
+            test(
+                "Should return reseted AllowedState when 4 attempts occurs during window time and resetTime is awaited",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
 
-                const state1 = await adapter.updateState(KEY, LIMIT);
-                await delayWithBuffer(
-                    TimeSpan.fromDateRange({
-                        end: state1.resetTime,
-                    }),
-                );
+                    const state1 = await adapter.updateState(KEY, LIMIT);
+                    await delayWithBuffer(
+                        TimeSpan.fromDateRange({
+                            end: state1.resetTime,
+                        }),
+                    );
 
-                const state2 = await adapter.updateState(KEY, LIMIT);
-                expect(state2).toEqual({
-                    success: true,
-                    attempt: 1,
-                    resetTime: expect.any(Date) as Date,
-                } satisfies IRateLimiterAdapterState);
-            });
+                    const state2 = await adapter.updateState(KEY, LIMIT);
+                    expect(state2).toEqual({
+                        success: true,
+                        attempt: 1,
+                        resetTime: expect.any(Date) as Date,
+                    } satisfies IRateLimiterAdapterState);
+                },
+            );
             test("Should return BlockedState when 5 attempts occurs during window time", async () => {
                 await adapter.updateState(KEY, LIMIT);
                 await adapter.updateState(KEY, LIMIT);
@@ -263,27 +275,31 @@ export function fixedWindowLimiterTestSuite(settings: FixedWindowLimiterTestSuit
                     resetTime: expect.any(Date) as Date,
                 } satisfies IRateLimiterAdapterState);
             });
-            test("Should return reseted AllowedState when 6 attempts occurs during window time and resetTime is awaited", async () => {
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
-                await adapter.updateState(KEY, LIMIT);
+            test(
+                "Should return reseted AllowedState when 6 attempts occurs during window time and resetTime is awaited",
+                { tags: ["Flaky"] },
+                async () => {
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
+                    await adapter.updateState(KEY, LIMIT);
 
-                const state1 = await adapter.updateState(KEY, LIMIT);
-                await delayWithBuffer(
-                    TimeSpan.fromDateRange({
-                        end: state1.resetTime,
-                    }),
-                );
+                    const state1 = await adapter.updateState(KEY, LIMIT);
+                    await delayWithBuffer(
+                        TimeSpan.fromDateRange({
+                            end: state1.resetTime,
+                        }),
+                    );
 
-                const state2 = await adapter.updateState(KEY, LIMIT);
-                expect(state2).toEqual({
-                    success: true,
-                    attempt: 1,
-                    resetTime: expect.any(Date) as Date,
-                } satisfies IRateLimiterAdapterState);
-            });
+                    const state2 = await adapter.updateState(KEY, LIMIT);
+                    expect(state2).toEqual({
+                        success: true,
+                        attempt: 1,
+                        resetTime: expect.any(Date) as Date,
+                    } satisfies IRateLimiterAdapterState);
+                },
+            );
         });
         describe("method: reset", () => {
             test("Should return null when reseted in AllowedState", async () => {

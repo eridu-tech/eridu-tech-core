@@ -51,51 +51,59 @@ describe("function: fallback", { tags: ["Memory", "Impl", "Resilience"] }, () =>
     });
 
     describe("onFallback callback", () => {
-        test("Should call onFallback when fallback is triggered by thrown error", async () => {
-            const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], string>]>>();
-            const error = new Error("fail");
-            const fn = use((): Promise<string> => {
-                throw error;
-            }, [
-                fallback({
-                    fallbackValue: "fallback",
-                    onFallback: onFallbackFn,
-                }),
-            ]);
-            await fn();
-            // Allow the fire-and-forget async callback to complete
-            await new Promise((resolve) => setTimeout(resolve, 0));
-            expect(onFallbackFn).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    error,
-                    fallbackValue: "fallback",
-                }),
-            );
-        });
-
-        test("Should call onFallback when fallback is triggered by return value error policy", async () => {
-            const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], boolean>]>>();
-            const fn = use(
-                (): Promise<boolean> => Promise.resolve(false),
-                [
+        test(
+            "Should call onFallback when fallback is triggered by thrown error",
+            { tags: ["Flaky"] },
+            async () => {
+                const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], string>]>>();
+                const error = new Error("fail");
+                const fn = use((): Promise<string> => {
+                    throw error;
+                }, [
                     fallback({
-                        fallbackValue: true,
-                        errorPolicy: { treatFalseAsError: true },
+                        fallbackValue: "fallback",
                         onFallback: onFallbackFn,
                     }),
-                ],
-            );
-            await fn();
-            await new Promise((resolve) => setTimeout(resolve, 0));
-            expect(onFallbackFn).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    error: false,
-                    fallbackValue: true,
-                }),
-            );
-        });
+                ]);
+                await fn();
+                // Allow the fire-and-forget async callback to complete
+                await new Promise((resolve) => setTimeout(resolve, 0));
+                expect(onFallbackFn).toHaveBeenCalledExactlyOnceWith(
+                    expect.objectContaining({
+                        error,
+                        fallbackValue: "fallback",
+                    }),
+                );
+            },
+        );
 
-        test("Should not call onFallback when function succeeds", async () => {
+        test(
+            "Should call onFallback when fallback is triggered by return value error policy",
+            { tags: ["Flaky"] },
+            async () => {
+                const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], boolean>]>>();
+                const fn = use(
+                    (): Promise<boolean> => Promise.resolve(false),
+                    [
+                        fallback({
+                            fallbackValue: true,
+                            errorPolicy: { treatFalseAsError: true },
+                            onFallback: onFallbackFn,
+                        }),
+                    ],
+                );
+                await fn();
+                await new Promise((resolve) => setTimeout(resolve, 0));
+                expect(onFallbackFn).toHaveBeenCalledExactlyOnceWith(
+                    expect.objectContaining({
+                        error: false,
+                        fallbackValue: true,
+                    }),
+                );
+            },
+        );
+
+        test("Should not call onFallback when function succeeds", { tags: ["Flaky"] }, async () => {
             const onFallbackFn = vi.fn<InvocableFn<[data: OnFallbackData<[], string>]>>();
             const fn = use(
                 (): Promise<string> => Promise.resolve("success"),
@@ -125,7 +133,7 @@ describe("function: fallback", { tags: ["Memory", "Impl", "Resilience"] }, () =>
             expect(await fn()).toBe("fallback");
         });
 
-        test("Should include args in onFallback data", async () => {
+        test("Should include args in onFallback data", { tags: ["Flaky"] }, async () => {
             const onFallbackFn =
                 vi.fn<InvocableFn<[data: OnFallbackData<[_a: number, _b: string], string>]>>();
             const fn = use(

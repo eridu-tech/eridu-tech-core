@@ -127,32 +127,36 @@ describe(
                 return result.rows.map((row) => row.channel);
             }
 
-            test("Should listen on a default channel when channelName is not provided", async () => {
-                channelAdapter = new PostgresEventBusAdapter({ client, serde });
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await channelAdapter.addListener("event", listenerFn);
+            test(
+                "Should listen on a default channel when channelName is not provided",
+                { tags: ["Flaky"] },
+                async () => {
+                    channelAdapter = new PostgresEventBusAdapter({ client, serde });
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await channelAdapter.addListener("event", listenerFn);
 
-                const listeningChannels = await getListeningChannels();
-                expect(listeningChannels).toHaveLength(1);
-                const [defaultChannelName] = listeningChannels;
+                    const listeningChannels = await getListeningChannels();
+                    expect(listeningChannels).toHaveLength(1);
+                    const [defaultChannelName] = listeningChannels;
 
-                await extraClient.query("SELECT pg_notify($1, $2)", [
-                    defaultChannelName,
-                    serde.serialize({
-                        eventName: "event",
-                        eventData: {
-                            event: { type: "event" },
-                            context: [],
-                        } satisfies EventWithContext,
-                    }),
-                ]);
+                    await extraClient.query("SELECT pg_notify($1, $2)", [
+                        defaultChannelName,
+                        serde.serialize({
+                            eventName: "event",
+                            eventData: {
+                                event: { type: "event" },
+                                context: [],
+                            } satisfies EventWithContext,
+                        }),
+                    ]);
 
-                await delay(dispatchDelay);
-                expect(listenerFn).toHaveBeenCalledTimes(1);
-                expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
-            });
+                    await delay(dispatchDelay);
+                    expect(listenerFn).toHaveBeenCalledTimes(1);
+                    expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
+                },
+            );
 
-            test("Should listen on the provided channel name", async () => {
+            test("Should listen on the provided channel name", { tags: ["Flaky"] }, async () => {
                 channelAdapter = new PostgresEventBusAdapter({
                     client,
                     serde,
@@ -180,32 +184,36 @@ describe(
                 expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
             });
 
-            test("Should ignore notifications sent on another channel", async () => {
-                const otherChannelName = `${channelName}_other`;
-                channelAdapter = new PostgresEventBusAdapter({
-                    client,
-                    serde,
-                    channelName,
-                });
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await channelAdapter.addListener("event", listenerFn);
+            test(
+                "Should ignore notifications sent on another channel",
+                { tags: ["Flaky"] },
+                async () => {
+                    const otherChannelName = `${channelName}_other`;
+                    channelAdapter = new PostgresEventBusAdapter({
+                        client,
+                        serde,
+                        channelName,
+                    });
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await channelAdapter.addListener("event", listenerFn);
 
-                await extraClient.query("SELECT pg_notify($1, $2)", [
-                    otherChannelName,
-                    serde.serialize({
-                        eventName: "event",
-                        eventData: {
-                            event: { type: "event" },
-                            context: [],
-                        } satisfies EventWithContext,
-                    }),
-                ]);
+                    await extraClient.query("SELECT pg_notify($1, $2)", [
+                        otherChannelName,
+                        serde.serialize({
+                            eventName: "event",
+                            eventData: {
+                                event: { type: "event" },
+                                context: [],
+                            } satisfies EventWithContext,
+                        }),
+                    ]);
 
-                await delay(dispatchDelay);
-                expect(listenerFn).not.toHaveBeenCalled();
-            });
+                    await delay(dispatchDelay);
+                    expect(listenerFn).not.toHaveBeenCalled();
+                },
+            );
 
-            test("Should dispatch on the provided channel name", async () => {
+            test("Should dispatch on the provided channel name", { tags: ["Flaky"] }, async () => {
                 channelAdapter = new PostgresEventBusAdapter({
                     client,
                     serde,
@@ -237,7 +245,7 @@ describe(
                 });
             });
 
-            test("Should use the hashed channel name", async () => {
+            test("Should use the hashed channel name", { tags: ["Flaky"] }, async () => {
                 const hashedChannelName = `hashed_${channelName}`;
                 const hash = vi.fn<() => Promise<string>>(() => Promise.resolve(hashedChannelName));
                 channelAdapter = new PostgresEventBusAdapter({
@@ -281,7 +289,7 @@ describe(
                 await prefixlessAdapter.deInit();
             });
 
-            test("Should support an empty event name", async () => {
+            test("Should support an empty event name", { tags: ["Flaky"] }, async () => {
                 const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
 
                 await prefixlessAdapter.addListener("", listenerFn);
@@ -292,34 +300,38 @@ describe(
                 expect(listenerFn).toHaveBeenCalledWith({ type: "event" });
             });
 
-            test("Should dispatch to listeners on a different client", async () => {
-                const publishingAdapter = new PostgresEventBusAdapter({
-                    client: extraClient,
-                    serde,
-                });
-                try {
-                    const listeningClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    const publishingClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                    await prefixlessAdapter.addListener("event", listeningClientListenerFn);
-                    await publishingAdapter.addListener("event", publishingClientListenerFn);
+            test(
+                "Should dispatch to listeners on a different client",
+                { tags: ["Flaky"] },
+                async () => {
+                    const publishingAdapter = new PostgresEventBusAdapter({
+                        client: extraClient,
+                        serde,
+                    });
+                    try {
+                        const listeningClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        const publishingClientListenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                        await prefixlessAdapter.addListener("event", listeningClientListenerFn);
+                        await publishingAdapter.addListener("event", publishingClientListenerFn);
 
-                    await publishingAdapter.dispatch("event", {
-                        type: "event",
-                    });
+                        await publishingAdapter.dispatch("event", {
+                            type: "event",
+                        });
 
-                    await delay(dispatchDelay);
-                    expect(listeningClientListenerFn).toHaveBeenCalledTimes(1);
-                    expect(listeningClientListenerFn).toHaveBeenCalledWith({
-                        type: "event",
-                    });
-                    expect(publishingClientListenerFn).toHaveBeenCalledTimes(1);
-                    expect(publishingClientListenerFn).toHaveBeenCalledWith({
-                        type: "event",
-                    });
-                } finally {
-                    await publishingAdapter.deInit();
-                }
-            });
+                        await delay(dispatchDelay);
+                        expect(listeningClientListenerFn).toHaveBeenCalledTimes(1);
+                        expect(listeningClientListenerFn).toHaveBeenCalledWith({
+                            type: "event",
+                        });
+                        expect(publishingClientListenerFn).toHaveBeenCalledTimes(1);
+                        expect(publishingClientListenerFn).toHaveBeenCalledWith({
+                            type: "event",
+                        });
+                    } finally {
+                        await publishingAdapter.deInit();
+                    }
+                },
+            );
         });
 
         describe("method: deInit", () => {
@@ -329,16 +341,20 @@ describe(
                 await expect(adapter.deInit()).resolves.toBeUndefined();
             });
 
-            test("Should not call listeners when events are dispatched after deInit", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await adapter.addListener("event", listenerFn);
+            test(
+                "Should not call listeners when events are dispatched after deInit",
+                { tags: ["Flaky"] },
+                async () => {
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await adapter.addListener("event", listenerFn);
 
-                await adapter.deInit();
-                await adapter.dispatch("event", { type: "event" });
+                    await adapter.deInit();
+                    await adapter.dispatch("event", { type: "event" });
 
-                await delay(dispatchDelay);
-                expect(listenerFn).not.toHaveBeenCalled();
-            });
+                    await delay(dispatchDelay);
+                    expect(listenerFn).not.toHaveBeenCalled();
+                },
+            );
         });
 
         describe("Transaction tests:", () => {
@@ -392,35 +408,43 @@ describe(
                 expect(listenerFn).not.toHaveBeenCalled();
             });
 
-            test("Should dispatch only after the transaction commits", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await trxAwareAdapter.addListener("eventA", listenerFn);
+            test(
+                "Should dispatch only after the transaction commits",
+                { tags: ["Flaky"] },
+                async () => {
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await trxAwareAdapter.addListener("eventA", listenerFn);
 
-                const callsInsideScope: Array<number> = [];
+                    const callsInsideScope: Array<number> = [];
 
-                await transactionContext.run({
-                    scope: async () => {
-                        await trxAwareAdapter.dispatch("eventA", { data: "A" });
-                        callsInsideScope.push(listenerFn.mock.calls.length);
-                    },
-                });
+                    await transactionContext.run({
+                        scope: async () => {
+                            await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                            callsInsideScope.push(listenerFn.mock.calls.length);
+                        },
+                    });
 
-                expect(callsInsideScope).toEqual([0]);
-                await delay(dispatchDelay);
-                expect(listenerFn).toHaveBeenCalledTimes(1);
-                expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-            });
+                    expect(callsInsideScope).toEqual([0]);
+                    await delay(dispatchDelay);
+                    expect(listenerFn).toHaveBeenCalledTimes(1);
+                    expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+                },
+            );
 
-            test("Should dispatch immediately when there is no active transaction", async () => {
-                const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
-                await trxAwareAdapter.addListener("eventA", listenerFn);
+            test(
+                "Should dispatch immediately when there is no active transaction",
+                { tags: ["Flaky"] },
+                async () => {
+                    const listenerFn = vi.fn<EventListenerFn<BaseEvent>>();
+                    await trxAwareAdapter.addListener("eventA", listenerFn);
 
-                await trxAwareAdapter.dispatch("eventA", { data: "A" });
+                    await trxAwareAdapter.dispatch("eventA", { data: "A" });
 
-                await delay(dispatchDelay);
-                expect(listenerFn).toHaveBeenCalledTimes(1);
-                expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
-            });
+                    await delay(dispatchDelay);
+                    expect(listenerFn).toHaveBeenCalledTimes(1);
+                    expect(listenerFn).toHaveBeenCalledWith({ data: "A" });
+                },
+            );
         });
     },
 );
