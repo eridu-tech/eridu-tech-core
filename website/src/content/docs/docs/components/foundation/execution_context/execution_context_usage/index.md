@@ -47,6 +47,10 @@ You can bind a function to the current context, so it always executes with the c
 
 You can wrap an iterable so the iterable's own code runs inside a snapshot of the current context with `runStream()`. Both `Iterable` and `AsyncIterable` are supported, and the returned value is an iterable of the same kind. The source is not consumed until the returned iterable is iterated:
 
+> [!WARNING]
+>
+> The `runStream()` method is experimental.
+
 ```ts file=./samples/run-stream.ts
 
 ```
