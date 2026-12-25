@@ -32,7 +32,7 @@ export type ICircuitBreaker = ICircuitBreakerStateMethods & {
      * Tracks failures and slow calls to determine state transitions.
      *
      * @template TValue - The return type of the async function
-     * @param asyncFn - The function to execute under circuit breaker protection
+     * @param asyncInvocable - The function to execute under circuit breaker protection
      * @returns The return value of the function
      * @throws {OpenCircuitBreakerError} If the circuit breaker is in OPEN or ISOLATED state
      * @throws {UnableToUpdateStateCircuitBreakerError} If the circuit breaker adapter fails with an unexpected error while updating the state

@@ -5,6 +5,7 @@ import { blogSchema } from "starlight-blog/schema";
 import { recipesSchema } from "starlight-recipes/schema";
 import { seoSchema } from "starlight-seo/schema";
 import { starlightTagsExtension } from "starlight-tags";
+import { changelogsLoader } from "starlight-changelogs/loader";
 
 export const collections = {
     docs: defineCollection({
@@ -17,5 +18,15 @@ export const collections = {
                     ...recipesSchema(context).shape,
                 }),
         }),
+    }),
+    changelogs: defineCollection({
+        loader: changelogsLoader([
+            {
+                provider: "changeset",
+                base: "changelog",
+                changelog: "../packages/eridu-tech/CHANGELOG.md",
+                title: "Changelog",
+            },
+        ]),
     }),
 };

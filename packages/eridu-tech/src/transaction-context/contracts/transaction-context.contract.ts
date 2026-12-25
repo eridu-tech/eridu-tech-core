@@ -140,7 +140,7 @@ export type ITransactionRunner = {
      * The transaction starts when the stream is read. A transaction started here is
      * committed when the stream completes and aborted when the stream fails.
      *
-     * @param iterable - The async iterable to wrap with the transaction.
+     * @param settings - The settings containing the async iterable to wrap.
      * @returns A readable stream of the wrapped iterable's values.
      *
      * @experimental
