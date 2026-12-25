@@ -47,7 +47,7 @@ Usage example:
 
 ## Implementing your custom ICache class
 
-In some cases, you may need to implement a custom [`Cache`](/api/cache/classes/cache/) class to optimize performance for your specific technology stack. You can then directly implement the [`ICache`](/api/cache/contracts/type-aliases/icache/) contract.
+In some cases, you may need to implement a custom [`Cache`](/api/cache/core/classes/cache/) class to optimize performance for your specific technology stack. You can then directly implement the [`ICache`](/api/cache/contracts/type-aliases/icache/) contract.
 
 ## Testing your custom ICache class
 
@@ -69,4 +69,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

@@ -27,7 +27,7 @@ The contract covers reading and updating state, isolating a key, tracking failur
 
 ## Implementing your custom circuit-breaker factory class
 
-In some cases, you may need to implement a custom [`CircuitBreakerFactory`](/api/circuit-breaker/classes/circuitbreakerfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ICircuitBreakerFactory`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactory/) contract.
+In some cases, you may need to implement a custom [`CircuitBreakerFactory`](/api/circuit-breaker/core/classes/circuitbreakerfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ICircuitBreakerFactory`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactory/) contract.
 
 The factory contract requires `create` and `clear`. `clear` removes every entry managed by the factory's adapter; the built-in `CircuitBreakerFactory` delegates it to `adapter.removeByPrefix("")`.
 
@@ -37,4 +37,4 @@ The factory contract requires `create` and `clear`. `clear` removes every entry 
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.

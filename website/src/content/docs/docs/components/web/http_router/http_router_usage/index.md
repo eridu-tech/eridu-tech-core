@@ -42,7 +42,7 @@ The `executionContext` setting is required. The router uses it to carry the acti
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`HttpRouter`](/api/http-router/type-aliases/httproutersettings/) class.
+> Here is a complete list of settings for the [`HttpRouter`](/api/http-router/core/type-aliases/httproutersettings/) class.
 
 ## HttpRouter basics
 
@@ -408,7 +408,7 @@ The builder starts as a `GET` request to the given path and offers `set*`, `add*
 
 > [!NOTE]
 >
-> See the [`HttpReq`](/api/http-router/classes/httpreq/) and [`TestHttpReqBuilder`](/api/http-router/classes/testhttpreqbuilder/) API docs for the method signatures and properties.
+> See the [`HttpReq`](/api/http-router/core/classes/httpreq/) and [`TestHttpReqBuilder`](/api/http-router/core/classes/testhttpreqbuilder/) API docs for the method signatures and properties.
 
 #### JSON body
 
@@ -498,7 +498,7 @@ The method internally passes `req.webReq` (the underlying Web API `Request`) to 
 
 > [!NOTE]
 >
-> See the [`ProxyHttpReqSettings`](/api/http-router/type-aliases/proxyhttpreqsettings/) API docs for the settings type signature.
+> See the [`ProxyHttpReqSettings`](/api/http-router/core/type-aliases/proxyhttpreqsettings/) API docs for the settings type signature.
 
 ```ts file=./samples/proxy-http-req.ts
 

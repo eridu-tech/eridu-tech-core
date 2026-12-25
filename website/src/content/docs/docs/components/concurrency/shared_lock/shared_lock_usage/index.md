@@ -25,7 +25,7 @@ To begin using the `SharedLockFactory` class, you'll need to create and configur
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`SharedLockFactory`](/api/shared-lock/type-aliases/sharedlockfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`SharedLockFactory`](/api/shared-lock/core/type-aliases/sharedlockfactorysettingsbase/) class.
 
 ## SharedLock basics
 
@@ -380,4 +380,4 @@ The library includes 4 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/core/) API docs.

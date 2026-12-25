@@ -25,7 +25,7 @@ To begin using the `CircuitBreakerFactory` class, you'll need to create and conf
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`CircuitBreakerFactory`](/api/circuit-breaker/type-aliases/circuitbreakerfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`CircuitBreakerFactory`](/api/circuit-breaker/core/type-aliases/circuitbreakerfactorysettingsbase/) class.
 
 ## CircuitBreaker basics
 
@@ -178,4 +178,4 @@ As long you pass the same `Serde` instances with all other components you dont n
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.

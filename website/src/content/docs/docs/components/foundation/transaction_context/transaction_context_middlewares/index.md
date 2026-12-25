@@ -119,4 +119,4 @@ The after-abort middleware registers the wrapped function to run after the activ
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.

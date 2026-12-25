@@ -22,7 +22,7 @@ The proxy is container-agnostic. Its settings only require a `get` callback that
 
 > [!NOTE]
 >
-> See the [`ProxyExecutionContextSettings`](/api/execution-context/type-aliases/proxyexecutioncontextsettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ProxyExecutionContextSettings`](/api/execution-context/core/type-aliases/proxyexecutioncontextsettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The proxy supports the [`IExecutionContext`](/api/execution-context/contracts/type-aliases/iexecutioncontext/) operations. Execution boundary methods (`run`, `bind`, `runStream`) and `isInScope()` resolve the execution context and delegate to it, or wrap iterables so their own code runs inside that context's snapshot. Reads and iteration resolve the execution context for each operation. Mutations resolve it for each operation, mutate in place, and return `void`.
 
@@ -38,7 +38,7 @@ Because `get` is invoked lazily for every operation, the container must be initi
 
 > [!NOTE]
 >
-> See the [`executionContextProvider`](/api/execution-context/functions/executioncontextprovider/) API docs for the function signature and settings.
+> See the [`executionContextProvider`](/api/execution-context/core/functions/executioncontextprovider/) API docs for the function signature and settings.
 
 ## Initial configuration
 
@@ -70,4 +70,4 @@ The example below is minimal. For full behavior and validation rules, see the [E
 
 ## Further information
 
-For further information refer to [`eridu-tech/execution-context`](/api/execution-context/) API docs.
+For further information refer to [`eridu-tech/execution-context`](/api/execution-context/core/) API docs.

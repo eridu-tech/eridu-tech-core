@@ -52,4 +52,4 @@ You can treat false return values as errors. This useful when you want to retry 
 
 ## Further information
 
-For further information refer to [`eridu-tech/utilities`](/api/utilities/type-aliases/errorpolicy/) API docs.
+For further information refer to [`eridu-tech/utilities`](/api/utilities/core/type-aliases/errorpolicy/) API docs.

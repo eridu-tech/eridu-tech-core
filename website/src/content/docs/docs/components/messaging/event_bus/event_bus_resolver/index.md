@@ -19,7 +19,7 @@ The `EventBusResolver` class creates an event bus for each configured adapter. U
 
 > [!NOTE]
 >
-> See the [`EventBusResolver`](/api/event-bus/classes/eventbusresolver/) and [`IEventBusResolver`](/api/event-bus/contracts/type-aliases/ieventbusresolver/) API docs for their type signatures and method signatures.
+> See the [`EventBusResolver`](/api/event-bus/core/classes/eventbusresolver/) and [`IEventBusResolver`](/api/event-bus/contracts/type-aliases/ieventbusresolver/) API docs for their type signatures and method signatures.
 
 ## Initial configuration
 
@@ -57,4 +57,4 @@ Register listeners during application setup. `addListener` accepts a single `Eve
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.

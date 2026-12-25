@@ -22,7 +22,7 @@ Its settings accept the `get` callback as well as the optional `defaultTtl` and 
 
 > [!NOTE]
 >
-> See the [`ProxyLockFactoryResolverSettings`](/api/lock/type-aliases/proxylockfactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ProxyLockFactoryResolverSettings`](/api/lock/core/type-aliases/proxylockfactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The returned proxy implements `ILockFactoryResolver`, which extends `ILockFactory`. `use` selects an adapter on the resolved `LockFactoryResolver` and returns a lightweight lock factory whose locks implement `ILock` (including `runStream`). `create` creates a lock through the resolver's default adapter, and `clear` removes every lock entry managed by the resolver's default adapter.
 
@@ -98,4 +98,4 @@ The providers that accept settings also support the `enhance` setting for applyi
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.

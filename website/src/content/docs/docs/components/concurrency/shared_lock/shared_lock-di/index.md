@@ -26,7 +26,7 @@ The `get` setting is a container-agnostic plain function called on every operati
 
 > [!NOTE]
 >
-> See the [`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/), [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/), and [`ProxySharedLockFactoryResolverSettings`](/api/shared-lock/type-aliases/proxysharedlockfactoryresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type they build on.
+> See the [`ISharedLockFactoryResolver`](/api/shared-lock/contracts/type-aliases/isharedlockfactoryresolver/), [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/), and [`ProxySharedLockFactoryResolverSettings`](/api/shared-lock/core/type-aliases/proxysharedlockfactoryresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type they build on.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling a shared-lock operation or `clear()` before the container is initialized throws an error.
 
@@ -99,4 +99,4 @@ Because the proxy implements `ISharedLockFactoryResolver`, it can be passed stra
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/core/) API docs.

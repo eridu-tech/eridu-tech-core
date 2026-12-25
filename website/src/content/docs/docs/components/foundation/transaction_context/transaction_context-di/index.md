@@ -20,7 +20,7 @@ The `ProxyTransactionContextResolver` class provides an [`ITransactionContextRes
 
 > [!NOTE]
 >
-> See the [`ProxyTransactionContextResolverSettings`](/api/transaction-context/type-aliases/proxytransactioncontextresolversettings/) API docs for the settings type signature.
+> See the [`ProxyTransactionContextResolverSettings`](/api/transaction-context/core/type-aliases/proxytransactioncontextresolversettings/) API docs for the settings type signature.
 
 The proxy supports the `ITransactionContextResolver` and `ITransactionHooks` operations. `use` returns a transaction runner that resolves the resolver through the `get` callback for each operation. `run` and `runStream` delegate to the default adapter's transaction runner, with `runStream` returning the resulting `ReadableStream`. The hook methods (`beforeCommit`, `afterCommit`, `beforeAbort`, and `afterAbort`) resolve the resolver through the `get` callback and delegate the call to it.
 
@@ -100,4 +100,4 @@ Provider settings take DI tokens for dependent services, such as the execution c
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.

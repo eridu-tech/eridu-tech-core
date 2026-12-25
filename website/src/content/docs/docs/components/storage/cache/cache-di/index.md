@@ -24,7 +24,7 @@ The `get` setting is a container-agnostic, plain function called on every operat
 
 > [!NOTE]
 >
-> See the [`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/), [`ICache`](/api/cache/contracts/type-aliases/icache/), and [`ProxyCacheResolverSettings`](/api/cache/type-aliases/proxycacheresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/), [`ICache`](/api/cache/contracts/type-aliases/icache/), and [`ProxyCacheResolverSettings`](/api/cache/core/type-aliases/proxycacheresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or a cache method before the container is initialized throws an error.
 
@@ -97,4 +97,4 @@ Because the proxy implements `ICacheResolver`, it can be passed straight to the 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

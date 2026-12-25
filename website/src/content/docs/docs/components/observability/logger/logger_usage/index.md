@@ -32,7 +32,7 @@ To begin using the `Log` class, you'll need to create and configure an instance.
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`Log`](/api/log/type-aliases/logsettings/) class.
+> Here is a complete list of settings for the [`Log`](/api/log/core/type-aliases/logsettings/) class.
 
 ## Logging levels
 
@@ -94,4 +94,4 @@ The same `executionContext` requirement applies to `LogResolver` and `logResolve
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.

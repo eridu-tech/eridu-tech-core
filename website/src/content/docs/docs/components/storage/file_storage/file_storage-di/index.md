@@ -22,7 +22,7 @@ The `get` setting must be a plain function. The proxy is container-agnostic and 
 
 > [!NOTE]
 >
-> See the [`ProxyFileStorageResolverSettings`](/api/file-storage/type-aliases/proxyfilestorageresolversettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ProxyFileStorageResolverSettings`](/api/file-storage/core/type-aliases/proxyfilestorageresolversettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The proxy implements `IFileStorageResolver`, which extends `IFileStorage`. `use` selects an adapter on the resolved `FileStorageResolver`. `create` and the flat key-based methods (`getText`, `getBytes`, `put`, `putStream`, `copy`, `move`, `clear`, `removeMany`, the URL methods and the rest) delegate through the resolver to its default adapter.
 
@@ -96,4 +96,4 @@ The adapter providers accept the `enhance` setting where the adapter supports pl
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/core/) API docs.

@@ -25,7 +25,7 @@ To begin using the `RateLimiterFactory` class, you'll need to create and configu
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`RateLimiterFactory`](/api/rate-limiter/type-aliases/ratelimiterfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`RateLimiterFactory`](/api/rate-limiter/core/type-aliases/ratelimiterfactorysettingsbase/) class.
 
 ## RateLimiter basics
 
@@ -135,4 +135,4 @@ The library includes 2 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/core/) API docs.

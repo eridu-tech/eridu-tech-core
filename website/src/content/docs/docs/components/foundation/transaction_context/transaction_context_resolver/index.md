@@ -81,4 +81,4 @@ If none of the configured transaction contexts has an active transaction, the ho
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.

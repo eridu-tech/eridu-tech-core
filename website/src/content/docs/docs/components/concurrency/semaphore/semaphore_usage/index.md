@@ -25,7 +25,7 @@ To begin using the `SemaphoreFactory` class, you'll need to create and configure
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`SemaphoreFactory`](/api/semaphore/type-aliases/semaphorefactorysettingsbase/) class.
+> Here is a complete list of settings for the [`SemaphoreFactory`](/api/semaphore/core/type-aliases/semaphorefactorysettingsbase/) class.
 
 ## Semaphore basics
 
@@ -264,4 +264,4 @@ The library includes 2 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.

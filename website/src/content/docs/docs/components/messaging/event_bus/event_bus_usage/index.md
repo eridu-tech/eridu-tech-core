@@ -30,7 +30,7 @@ To begin using the `EventBus` class, you'll need to create and configure an inst
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`EventBus`](/api/event-bus/type-aliases/eventbussettings/) class.
+> Here is a complete list of settings for the [`EventBus`](/api/event-bus/core/type-aliases/eventbussettings/) class.
 
 ## Event tokens
 
@@ -163,4 +163,4 @@ An event listener is `Invocable` meaning you can also pass in an object (class i
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.

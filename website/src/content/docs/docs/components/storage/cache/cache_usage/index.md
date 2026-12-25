@@ -29,7 +29,7 @@ To begin using the `Cache` class, you'll need to create and configure an instanc
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`Cache`](/api/cache/type-aliases/cachesettingsbase/) class.
+> Here is a complete list of settings for the [`Cache`](/api/cache/core/type-aliases/cachesettingsbase/) class.
 
 ## Cache basics
 
@@ -199,4 +199,4 @@ This separation makes it easy to visually distinguish the contracts, making it i
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

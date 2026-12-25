@@ -25,7 +25,7 @@ Like `Log`, `LogResolver` requires an `executionContext` in its settings. To beg
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`LogResolver`](/api/log/type-aliases/logresolversettings/) class.
+> Here is a complete list of settings for the [`LogResolver`](/api/log/core/type-aliases/logresolversettings/) class.
 
 `adapters` is a registry mapping each alias to one adapter. The `defaultAdapter` setting accepts a single alias or a list of aliases; when a list is configured, `use()` without arguments writes to every listed adapter. The `throwWhenAllFail` setting decides whether an adapter failure is surfaced.
 
@@ -102,4 +102,4 @@ logResolver.run(
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.

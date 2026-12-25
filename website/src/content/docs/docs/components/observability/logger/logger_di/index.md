@@ -24,7 +24,7 @@ The proxy is container-agnostic: its settings accept only a `get` callback, and 
 
 > [!NOTE]
 >
-> See the [`ILogResolver`](/api/log/contracts/type-aliases/ilogresolver/), [`ILog`](/api/log/contracts/type-aliases/ilog/), and [`ProxyLogResolverSettings`](/api/log/type-aliases/proxylogresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ILogResolver`](/api/log/contracts/type-aliases/ilogresolver/), [`ILog`](/api/log/contracts/type-aliases/ilog/), and [`ProxyLogResolverSettings`](/api/log/core/type-aliases/proxylogresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 ## Initial configuration
 
@@ -50,7 +50,7 @@ Each adapter also has a DI provider; see [configuring adapters](/docs/components
 
 > [!NOTE]
 >
-> See the [`logResolverProvider`](/api/log/functions/logresolverprovider/) and [`LogResolverProviderSettings`](/api/log/type-aliases/logresolverprovidersettings/) API docs for the function signature and settings.
+> See the [`logResolverProvider`](/api/log/core/functions/logresolverprovider/) and [`LogResolverProviderSettings`](/api/log/core/type-aliases/logresolverprovidersettings/) API docs for the function signature and settings.
 
 ```ts file=./samples/proxy-log-resolver.ts
 
@@ -83,4 +83,4 @@ const withLogSpan = withLogSpanFactory(log);
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.

@@ -24,7 +24,7 @@ The `bindHttpFactory` function turns a controller method into an [`HttpHandlerFn
 
 > [!NOTE]
 >
-> See the [`bindHttpFactory`](/api/http-router/functions/bindhttpfactory/) API docs for the function signature.
+> See the [`bindHttpFactory`](/api/http-router/core/functions/bindhttpfactory/) API docs for the function signature.
 
 For each request, the binder:
 
@@ -96,7 +96,7 @@ Both middleware functions and invocable objects (values with an `invoke` method)
 
 > [!NOTE]
 >
-> See the [`bindHttpMiddlewareFactory`](/api/http-router/functions/bindhttpmiddlewarefactory/) API docs for the function signature.
+> See the [`bindHttpMiddlewareFactory`](/api/http-router/core/functions/bindhttpmiddlewarefactory/) API docs for the function signature.
 
 Register the middleware in the container:
 
@@ -130,11 +130,11 @@ Or to the `middlewares` of a single endpoint:
 
 > [!NOTE]
 >
-> See the [`ProxyHttpRouterSettings`](/api/http-router/type-aliases/proxyhttproutersettings/) and [`ProxyHttpReqSettings`](/api/http-router/type-aliases/proxyhttpreqsettings/) API docs for the settings type signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type they build on.
+> See the [`ProxyHttpRouterSettings`](/api/http-router/core/type-aliases/proxyhttproutersettings/) and [`ProxyHttpReqSettings`](/api/http-router/core/type-aliases/proxyhttpreqsettings/) API docs for the settings type signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type they build on.
 
 ## Further information
 
 For further information refer to:
 
-- [`eridu-tech/http-router`](/api/http-router/) API docs.
+- [`eridu-tech/http-router`](/api/http-router/core/) API docs.
 - [DI Container usage](/docs/components/foundation/di/) for the container lifecycle and registration methods.

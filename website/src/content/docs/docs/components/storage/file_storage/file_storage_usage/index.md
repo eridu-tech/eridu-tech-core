@@ -25,7 +25,7 @@ To begin using the `FileStorage` class, you'll need to create and configure an i
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`FileStorage`](/api/file-storage/type-aliases/filestoragesettingsbase/) class.
+> Here is a complete list of settings for the [`FileStorage`](/api/file-storage/core/type-aliases/filestoragesettingsbase/) class.
 
 ## FileStorage basics
 
@@ -305,4 +305,4 @@ The storage and file contracts are split into focused pieces, all exported from 
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/core/) API docs.

@@ -39,7 +39,7 @@ Adapters that propagate execution context can also verify serialization and rest
 
 ## Implementing your custom IEventBus class
 
-In some cases, you may need to implement a custom [`EventBus`](/api/event-bus/) class to optimize performance for your specific technology stack. You can then directly implement the [`IEventBus`](/api/event-bus/contracts/type-aliases/ieventbus/) contract.
+In some cases, you may need to implement a custom [`EventBus`](/api/event-bus/core/) class to optimize performance for your specific technology stack. You can then directly implement the [`IEventBus`](/api/event-bus/contracts/type-aliases/ieventbus/) contract.
 
 ## Testing your custom IEventBus class
 
@@ -56,4 +56,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.

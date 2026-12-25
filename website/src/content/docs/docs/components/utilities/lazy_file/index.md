@@ -38,7 +38,7 @@ Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content
 
 > [!NOTE]
 >
-> See the [`LazyFileContent`](/api/lazy-file/type-aliases/lazyfilecontent/) API docs for the content type signature and field types.
+> See the [`LazyFileContent`](/api/lazy-file/core/type-aliases/lazyfilecontent/) API docs for the content type signature and field types.
 
 ```ts file=./samples/lazy-content.ts
 
@@ -70,7 +70,7 @@ It also accepts lazy content:
 
 > [!NOTE]
 >
-> See the [`LazyBlob`](/api/lazy-file/classes/lazyblob/) and [`LazyFile`](/api/lazy-file/classes/lazyfile/) API docs for the method and property signatures.
+> See the [`LazyBlob`](/api/lazy-file/core/classes/lazyblob/) and [`LazyFile`](/api/lazy-file/core/classes/lazyfile/) API docs for the method and property signatures.
 
 ```ts file=./samples/reading-bytes.ts
 
@@ -104,4 +104,4 @@ The classes extend the platform classes, so `instanceof` keeps working:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lazy-file`](/api/lazy-file/) API docs.
+For further information refer to [`eridu-tech/lazy-file`](/api/lazy-file/core/) API docs.

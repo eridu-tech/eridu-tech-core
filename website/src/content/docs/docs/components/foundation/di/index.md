@@ -116,7 +116,7 @@ Registrations can enhance the instance they produce through the optional `enhanc
 
 > [!NOTE]
 >
-> See the [`registerFactory`](/api/di/classes/container/#registerfactory) API docs and [`RegisterFactorySettings`](/api/di/contracts/type-aliases/registerfactorysettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
+> See the [`registerFactory`](/api/di/core/classes/container/#registerfactory) API docs and [`RegisterFactorySettings`](/api/di/contracts/type-aliases/registerfactorysettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
 
 Here is a simple example of `registerFactory()` with no dependencies:
 
@@ -178,7 +178,7 @@ Use `registerValue()` to register values as singletons.
 
 > [!NOTE]
 >
-> See the [`registerValue`](/api/di/classes/container/#registervalue) API docs and [`RegisterValueSettings`](/api/di/contracts/type-aliases/registervaluesettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
+> See the [`registerValue`](/api/di/core/classes/container/#registervalue) API docs and [`RegisterValueSettings`](/api/di/contracts/type-aliases/registervaluesettings/) for the settings type signature, fields, defaults, and lifecycle listeners.
 
 #### Grouping Registrations {#grouping_registrations}
 
@@ -206,11 +206,11 @@ Use `defineProviderFactory()` from `eridu-tech/di/contracts` to type inline prov
 
 > [!NOTE]
 >
-> See the [`defineProviderFactory`](/api/di/contracts/functions/defineproviderfactory/), [`ProviderFactory`](/api/di/contracts/type-aliases/providerfactory/), [`ProviderFactoryRegister`](/api/di/contracts/type-aliases/providerfactoryregister/), and [`registerProvider`](/api/di/classes/container/#registerprovider) API docs for their signatures.
+> See the [`defineProviderFactory`](/api/di/contracts/functions/defineproviderfactory/), [`ProviderFactory`](/api/di/contracts/type-aliases/providerfactory/), [`ProviderFactoryRegister`](/api/di/contracts/type-aliases/providerfactoryregister/), and [`registerProvider`](/api/di/core/classes/container/#registerprovider) API docs for their signatures.
 
 Provider functions are exported for all built-in implementations from their module entrypoints. Examples relevant to these foundation components:
 
-- [`executionContextProvider`](/api/execution-context/functions/executioncontextprovider/) — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
+- [`executionContextProvider`](/api/execution-context/core/functions/executioncontextprovider/) — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
 - [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/) — from `eridu-tech/serde/super-json-serde`; registers a `SuperJsonSerde` under the `superJsonSerde` token.
 - [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) — from `eridu-tech/serde/no-op-serde`; registers a `NoOpSerde` under the `noOpSerde` token.
 
@@ -430,4 +430,4 @@ The container exposes several contracts that separate concerns for different use
 
 ## Further information
 
-For further information refer to [`eridu-tech/di`](/api/di/) API docs.
+For further information refer to [`eridu-tech/di`](/api/di/core/) API docs.

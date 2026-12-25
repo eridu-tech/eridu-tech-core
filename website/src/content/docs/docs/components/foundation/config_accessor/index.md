@@ -50,4 +50,4 @@ Will return default value if path is missing:
 
 ## Further information
 
-For further information refer to [`eridu-tech/config-accessor`](/api/config-accessor/) API docs.
+For further information refer to [`eridu-tech/config-accessor`](/api/config-accessor/core/) API docs.

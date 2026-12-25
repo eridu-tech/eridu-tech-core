@@ -22,7 +22,7 @@ The `ProxySemaphoreFactoryResolver` class creates an [`ISemaphoreFactoryResolver
 
 > [!NOTE]
 >
-> See the [`ProxySemaphoreFactoryResolverSettings`](/api/semaphore/type-aliases/proxysemaphorefactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ProxySemaphoreFactoryResolverSettings`](/api/semaphore/core/type-aliases/proxysemaphorefactoryresolversettings/) API docs for the settings type signature, fields, and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The returned proxy implements both `ISemaphoreFactoryResolver` and `ISemaphoreFactory`. `use` selects an adapter on the resolved `SemaphoreFactoryResolver`, `create` creates a semaphore through the resolver's default adapter, and `clear` removes every entry through the resolver's default adapter.
 
@@ -102,4 +102,4 @@ Registering the memory adapter provider:
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.

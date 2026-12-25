@@ -17,11 +17,11 @@ The `CacheResolver` class provides a flexible way to configure and switch betwee
 
 ## Initial configuration
 
-To begin using the `CacheResolver`, you will need to register all required adapters during initialization. `init()` creates one [`Cache`](/api/cache/classes/cache/) per registered adapter. The resolver also accepts the shared cache settings, which are passed to every cache it creates. Every created cache supports `cacheToken` typed keys and per-key Standard Schema validation.
+To begin using the `CacheResolver`, you will need to register all required adapters during initialization. `init()` creates one [`Cache`](/api/cache/core/classes/cache/) per registered adapter. The resolver also accepts the shared cache settings, which are passed to every cache it creates. Every created cache supports `cacheToken` typed keys and per-key Standard Schema validation.
 
 > [!NOTE]
 >
-> See the [`CacheSettingsBase`](/api/cache/type-aliases/cachesettingsbase/) API docs for the settings type signature, fields, and defaults.
+> See the [`CacheSettingsBase`](/api/cache/core/type-aliases/cachesettingsbase/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/cache-resolver-initial-config.ts
 
@@ -65,4 +65,4 @@ To begin using the `CacheResolver`, you will need to register all required adapt
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

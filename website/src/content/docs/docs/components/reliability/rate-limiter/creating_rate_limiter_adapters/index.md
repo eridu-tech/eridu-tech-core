@@ -33,7 +33,7 @@ Adapters own their lifecycle setup too: implement the initizable and deinitizabl
 
 ## Implementing your custom rate-limiter factory class
 
-In some cases, you may need to implement a custom [`RateLimiterFactory`](/api/rate-limiter/classes/ratelimiterfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) contract. A custom factory must implement both `create` and `clear`; the built-in `RateLimiterFactory.clear()` delegates to `adapter.removeByPrefix("")`.
+In some cases, you may need to implement a custom [`RateLimiterFactory`](/api/rate-limiter/core/classes/ratelimiterfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) contract. A custom factory must implement both `create` and `clear`; the built-in `RateLimiterFactory.clear()` delegates to `adapter.removeByPrefix("")`.
 
 > [!NOTE]
 >
@@ -41,4 +41,4 @@ In some cases, you may need to implement a custom [`RateLimiterFactory`](/api/ra
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/core/) API docs.

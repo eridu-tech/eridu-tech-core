@@ -37,7 +37,7 @@ Usage example:
 
 ## Implementing your custom ILockFactory class
 
-In some cases, you may need to implement a custom [`LockFactory`](/api/lock/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract. `clear` removes every entry managed by the factory's adapter.
+In some cases, you may need to implement a custom [`LockFactory`](/api/lock/core/classes/lockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/) contract. `clear` removes every entry managed by the factory's adapter.
 
 > [!NOTE]
 >
@@ -59,4 +59,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.

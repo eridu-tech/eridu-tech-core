@@ -45,4 +45,4 @@ Each adapter applies the selected policy internally, so these types describe the
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.

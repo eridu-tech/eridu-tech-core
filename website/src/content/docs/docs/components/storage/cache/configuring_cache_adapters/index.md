@@ -232,7 +232,7 @@ The `NoOpCacheAdapter` is a no-operation implementation, it performs no actions 
 
 > [!NOTE]
 >
-> The `NoOpCacheAdapter` is useful when you want to mock out or disable your [`Cache`](/api/cache/classes/cache/) class instance.
+> The `NoOpCacheAdapter` is useful when you want to mock out or disable your [`Cache`](/api/cache/core/classes/cache/) class instance.
 
 > [!NOTE]
 >
@@ -248,4 +248,4 @@ The `NoOpCacheAdapter` is a no-operation implementation, it performs no actions 
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

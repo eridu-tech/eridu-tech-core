@@ -42,7 +42,7 @@ outermost.
 
 > [!NOTE]
 >
-> See the [`use`](/api/http-router/functions/use/) API docs for the function signature.
+> See the [`use`](/api/http-router/core/functions/use/) API docs for the function signature.
 
 ```ts file=./samples/use-middleware.ts
 

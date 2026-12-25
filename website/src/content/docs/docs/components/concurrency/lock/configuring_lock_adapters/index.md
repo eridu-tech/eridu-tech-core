@@ -246,7 +246,7 @@ The `NoOpLockAdapter` is a no-operation implementation, it performs no actions w
 
 > [!NOTE]
 >
-> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](/api/lock/classes/lockfactory/) instance. Its `removeByPrefix` method is a no-op like the rest of its methods.
+> The `NoOpLockAdapter` is useful when you want to mock out or disable your [`LockFactory`](/api/lock/core/classes/lockfactory/) instance. Its `removeByPrefix` method is a no-op like the rest of its methods.
 
 ## ToLockAdapter
 
@@ -267,4 +267,4 @@ The `ToLockAdapter` exposes a shared lock adapter as a lock adapter by using the
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.

@@ -278,4 +278,4 @@ The `NoOpFileStorageAdapter` is a no-operation implementation, it performs no ac
 
 ## Further information
 
-For further information refer to [`eridu-tech/file-storage`](/api/file-storage/) API docs.
+For further information refer to [`eridu-tech/file-storage`](/api/file-storage/core/) API docs.

@@ -25,7 +25,7 @@ To begin using the `LockFactory` class, you'll need to create and configure an i
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`LockFactory`](/api/lock/type-aliases/lockfactorysettingsbase/) class.
+> Here is a complete list of settings for the [`LockFactory`](/api/lock/core/type-aliases/lockfactorysettingsbase/) class.
 
 ## Lock basics
 
@@ -268,4 +268,4 @@ The library includes 2 additional contracts:
 
 ## Further information
 
-For further information refer to [`eridu-tech/lock`](/api/lock/) API docs.
+For further information refer to [`eridu-tech/lock`](/api/lock/core/) API docs.

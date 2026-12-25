@@ -43,7 +43,7 @@ Then create a `TransactionContext` using the database and execution context:
 
 > [!NOTE]
 >
-> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/type-aliases/itransactioncontextsettings/) class.
+> Here is a complete list of settings for the [`TransactionContext`](/api/transaction-context/core/type-aliases/itransactioncontextsettings/) class.
 
 ## Transaction basics
 
@@ -134,7 +134,7 @@ Prefer it in application and repository code, so that code takes part in the cal
 >
 > The type of `current` depends on the base client and transaction client types. When they are the same, as with `KyselyTransactionAdapter`, `current` is fully usable. When they differ, as with `MongodbTransactionAdapter`, only the members shared by both types are callable, so a MongoDB driver call cannot be made through `current`.
 >
-> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`. See the [`TransactionContext`](/api/transaction-context/classes/transactioncontext/) API docs for the `current` type signature.
+> In that case, read the `transaction` getter to obtain the `ClientSession` and pass it to the collection settings as `{ session }`. See the [`TransactionContext`](/api/transaction-context/core/classes/transactioncontext/) API docs for the `current` type signature.
 
 #### `isInTransaction`
 
@@ -271,4 +271,4 @@ The transaction context resolver implements `ITransactionHooks` and uses `MultiT
 
 ## Further information
 
-For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/) API docs.
+For further information refer to [`eridu-tech/transaction-context`](/api/transaction-context/core/) API docs.

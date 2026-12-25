@@ -28,4 +28,4 @@ Adapters may throw. When `log` fails, the `Log` wraps the error in `UnableToLogE
 
 ## Further information
 
-For further information refer to [`eridu-tech/log`](/api/log/) API docs.
+For further information refer to [`eridu-tech/log`](/api/log/core/) API docs.

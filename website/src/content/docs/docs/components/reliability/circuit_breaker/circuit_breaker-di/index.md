@@ -24,7 +24,7 @@ The `get` setting only accepts plain functions.
 
 > [!NOTE]
 >
-> See the [`ICircuitBreakerFactoryResolver`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactoryresolver/), [`ICircuitBreakerFactory`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactory/), and [`ProxyCircuitBreakerFactoryResolverSettings`](/api/circuit-breaker/type-aliases/proxycircuitbreakerfactoryresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ICircuitBreakerFactoryResolver`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactoryresolver/), [`ICircuitBreakerFactory`](/api/circuit-breaker/contracts/type-aliases/icircuitbreakerfactory/), and [`ProxyCircuitBreakerFactoryResolverSettings`](/api/circuit-breaker/core/type-aliases/proxycircuitbreakerfactoryresolversettings/) API docs for their signatures and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()`, `create()` or `clear()` before the container is initialized throws an error.
 
@@ -87,13 +87,13 @@ Adapter providers and the resolver provider are exported from their module entry
 - [`mongodbCircuitBreakerProvider`](/api/circuit-breaker/mongodb-circuit-breaker-adapter/functions/mongodbcircuitbreakerprovider/) — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter`; registers `mongodbCircuitBreaker` and calls `init()` after container initialization.
 - [`kyselyCircuitBreakerProvider`](/api/circuit-breaker/kysely-circuit-breaker-adapter/functions/kyselycircuitbreakerprovider/) — `eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter`; registers `kyselyCircuitBreaker` and calls `init()` after container initialization.
 - [`noOpCircuitBreakerProvider`](/api/circuit-breaker/no-op-circuit-breaker-adapter/functions/noopcircuitbreakerprovider/) — `eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter`; registers `noOpCircuitBreaker`.
-- [`circuitBreakerFactoryResolverProvider`](/api/circuit-breaker/functions/circuitbreakerfactoryresolverprovider/) — `eridu-tech/circuit-breaker`; registers `circuitBreakerFactoryResolver` and calls `init()` on the resolver after container initialization.
+- [`circuitBreakerFactoryResolverProvider`](/api/circuit-breaker/core/functions/circuitbreakerfactoryresolverprovider/) — `eridu-tech/circuit-breaker`; registers `circuitBreakerFactoryResolver` and calls `init()` on the resolver after container initialization.
 
 The provider settings accept the same adapter or resolver options as their constructors, except `database` (adapter providers) and `adapters` (resolver provider) take DI tokens.
 
 > [!NOTE]
 >
-> See the linked provider function API docs for their signatures and the [`CircuitBreakerFactoryResolverProviderSettings`](/api/circuit-breaker/type-aliases/circuitbreakerfactoryresolverprovidersettings/) API docs for the resolver provider settings type signature.
+> See the linked provider function API docs for their signatures and the [`CircuitBreakerFactoryResolverProviderSettings`](/api/circuit-breaker/core/type-aliases/circuitbreakerfactoryresolverprovidersettings/) API docs for the resolver provider settings type signature.
 
 > [!NOTE]
 >
@@ -101,4 +101,4 @@ The provider settings accept the same adapter or resolver options as their const
 
 ## Further information
 
-For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/) API docs.
+For further information refer to [`eridu-tech/circuit-breaker`](/api/circuit-breaker/core/) API docs.

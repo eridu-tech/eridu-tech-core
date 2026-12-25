@@ -44,13 +44,13 @@ The `registerCustom` method offers control over serialization and deserializatio
 
 ### ProxySerde
 
-[`ProxySerde`](/api/serde/classes/proxyserde/) is an `IFlexibleSerde` that delegates to a serde resolved through its settings. It is exported from `eridu-tech/serde` and `eridu-tech/serde/proxy-serde`.
+[`ProxySerde`](/api/serde/core/classes/proxyserde/) is an `IFlexibleSerde` that delegates to a serde resolved through its settings. It is exported from `eridu-tech/serde` and `eridu-tech/serde/proxy-serde`.
 
 `serialize()` and `deserialize()` delegate to the serde returned by `get` on every call. `get` runs on each call and when a scheduled `registerCustom()` listener runs. `registerCustom()` schedules transformer registration through `onAfterInit`; registering a transformer after the container has been initialized throws `LateRegistrationDiError`. `registerCustom()` returns the proxy for chaining.
 
 > [!NOTE]
 >
-> See the [`ProxySerdeSettings`](/api/serde/type-aliases/proxyserdesettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
+> See the [`ProxySerdeSettings`](/api/serde/core/type-aliases/proxyserdesettings/) API docs for the settings type signature and the [`ProxyResolverSettings`](/api/utilities/contracts/type-aliases/proxyresolversettings/) type it builds on.
 
 ```ts file=./samples/proxy-serde.ts
 
@@ -102,4 +102,4 @@ This separation makes it easy to visually distinguish the contracts, making it i
 
 ## Further information
 
-For further information refer to [`eridu-tech/serde`](/api/serde/) API docs.
+For further information refer to [`eridu-tech/serde`](/api/serde/core/) API docs.

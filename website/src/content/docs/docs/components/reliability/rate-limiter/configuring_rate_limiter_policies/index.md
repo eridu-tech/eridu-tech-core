@@ -52,4 +52,4 @@ Import the policy symbols and types from `eridu-tech/rate-limiter/contracts`:
 
 ## Further information
 
-For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/) API docs.
+For further information refer to [`eridu-tech/rate-limiter`](/api/rate-limiter/core/) API docs.

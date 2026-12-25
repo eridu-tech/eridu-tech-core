@@ -97,4 +97,4 @@ Every event bus error is thrown when the underlying adapter fails, so they all m
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.

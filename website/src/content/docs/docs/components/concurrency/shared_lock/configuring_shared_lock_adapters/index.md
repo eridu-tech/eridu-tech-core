@@ -237,7 +237,7 @@ The `NoOpSharedLockAdapter` is a no-operation implementation, it performs no act
 
 > [!NOTE]
 >
-> The `NoOpSharedLockAdapter` is useful when you want to mock out or disable your [`SharedLockFactory`](/api/shared-lock/classes/sharedlockfactory/) instance.
+> The `NoOpSharedLockAdapter` is useful when you want to mock out or disable your [`SharedLockFactory`](/api/shared-lock/core/classes/sharedlockfactory/) instance.
 
 ## Removing stored entries
 
@@ -251,4 +251,4 @@ Every adapter implements `removeByPrefix(prefix)` from [`ISharedLockAdapter`](/a
 
 ## Further information
 
-For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/) API docs.
+For further information refer to [`eridu-tech/shared-lock`](/api/shared-lock/core/) API docs.

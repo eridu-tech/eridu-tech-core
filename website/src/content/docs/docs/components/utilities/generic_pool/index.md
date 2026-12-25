@@ -36,7 +36,7 @@ The pool is configured with settings for the maximum number of resources and the
 
 > [!NOTE]
 >
-> See the [`QueuePoolSettings`](/api/generic-pool/type-aliases/queuepoolsettings/) API docs for the settings type signature, fields, and defaults.
+> See the [`QueuePoolSettings`](/api/generic-pool/core/type-aliases/queuepoolsettings/) API docs for the settings type signature, fields, and defaults.
 
 ```ts file=./samples/queue-pool-settings.ts
 
@@ -94,4 +94,4 @@ The FTP and SFTP clients in `eridu-tech/infra/ftp-pool` and `eridu-tech/infra/sf
 
 ## Further information
 
-For further information refer to [`eridu-tech/generic-pool`](/api/generic-pool/) API docs.
+For further information refer to [`eridu-tech/generic-pool`](/api/generic-pool/core/) API docs.

@@ -71,4 +71,4 @@ Use `withInvalidation()` to invalidate through the resolver's default adapter (`
 
 ## Further information
 
-For further information refer to [`eridu-tech/cache`](/api/cache/) API docs.
+For further information refer to [`eridu-tech/cache`](/api/cache/core/) API docs.

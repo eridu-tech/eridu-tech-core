@@ -39,7 +39,7 @@ Usage example:
 
 ## Implementing your custom ISemaphoreFactory class
 
-In some cases, you may need to implement a custom [`SemaphoreFactory`](/api/semaphore/classes/semaphorefactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) contract.
+In some cases, you may need to implement a custom [`SemaphoreFactory`](/api/semaphore/core/classes/semaphorefactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) contract.
 
 The `ISemaphoreFactory` contract also requires `clear`, which removes every entry managed by the factory's adapter.
 
@@ -63,4 +63,4 @@ Usage example:
 
 ## Further information
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.

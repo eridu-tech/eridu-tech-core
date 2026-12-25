@@ -243,7 +243,7 @@ The `NoOpSemaphoreAdapter` is a no-operation implementation, it performs no acti
 
 > [!NOTE]
 >
-> The `NoOpSemaphoreAdapter` is useful when you want to mock out or disable your [`SemaphoreFactory`](/api/semaphore/classes/semaphorefactory/) instance.
+> The `NoOpSemaphoreAdapter` is useful when you want to mock out or disable your [`SemaphoreFactory`](/api/semaphore/core/classes/semaphorefactory/) instance.
 
 ## ToSemaphoreAdapter
 
@@ -276,4 +276,4 @@ Every `ISemaphoreAdapter` implements `removeByPrefix(prefix)`, which removes eve
 
 Each adapter is also available as a DI provider function; see [DI integration](/docs/components/concurrency/semaphore/semaphore_di/#provider-functions).
 
-For further information refer to [`eridu-tech/semaphore`](/api/semaphore/) API docs.
+For further information refer to [`eridu-tech/semaphore`](/api/semaphore/core/) API docs.

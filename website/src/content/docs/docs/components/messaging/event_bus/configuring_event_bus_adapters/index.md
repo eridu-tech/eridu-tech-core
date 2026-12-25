@@ -123,7 +123,7 @@ The `NoOpEventBusAdapter` is a no-operation implementation, it performs no actio
 
 > [!NOTE]
 >
-> The `NoOpEventBusAdapter` is useful when you want to mock out or disable your [`EventBus`](/api/event-bus/classes/eventbus/) class.
+> The `NoOpEventBusAdapter` is useful when you want to mock out or disable your [`EventBus`](/api/event-bus/core/classes/eventbus/) class.
 
 ## Execution context propagation
 
@@ -135,4 +135,4 @@ Every built-in adapter accepts an optional `executionContext` setting (defaults 
 
 ## Further information
 
-For further information refer to [`eridu-tech/event-bus`](/api/event-bus/) API docs.
+For further information refer to [`eridu-tech/event-bus`](/api/event-bus/core/) API docs.
