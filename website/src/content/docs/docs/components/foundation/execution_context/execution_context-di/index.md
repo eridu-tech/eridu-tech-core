@@ -51,45 +51,13 @@ Create the container, register the execution context, and wrap it with `ProxyExe
 
 ## Usage
 
+The example below is minimal. For full behavior and validation rules, see the [ExecutionContext usage guide](/docs/components/foundation/execution_context/execution_context_usage/).
+
 ### 1. Running code with context
 
-You can run code within a context boundary through the proxy. The context values are accessible throughout the call chain:
+`run()` resolves the execution context and runs the callback inside its scope. Inside that scope, `put()` stores a value for a context token:
 
 ```ts file=./samples/execution-context-di-run.ts
-
-```
-
-### 2. Reading context values
-
-Read operations are resolved from the container and delegated to the execution context:
-
-```ts file=./samples/execution-context-di-read.ts
-
-```
-
-`getOrFail()` throws a `NotFoundExecutionContextError` when the token is missing. Import it from `eridu-tech/execution-context/contracts` to catch it.
-
-### 3. Mutating values
-
-Each mutating operation resolves the execution context, mutates it in place, and returns `void`. Call mutations sequentially to apply a group of changes:
-
-```ts file=./samples/execution-context-di-chain.ts
-
-```
-
-### 4. Conditional updates
-
-You can conditionally update the context with `when()`:
-
-```ts file=./samples/execution-context-di-conditional.ts
-
-```
-
-### 5. Running streams through the proxy
-
-`runStream()` resolves the execution context and delegates to its `runStream()`, so the stream's own code runs inside that execution context's snapshot:
-
-```ts file=./samples/execution-context-di-stream.ts
 
 ```
 
