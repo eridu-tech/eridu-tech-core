@@ -67,6 +67,18 @@ You can get the semaphore state by using the `getState` method, it returns [`ISe
 
 ```
 
+### Clearing semaphores
+
+You can remove every semaphore entry managed by the factory's adapter with the `clear` method:
+
+```ts file=./samples/semaphore-clear.ts
+
+```
+
+> [!NOTE]
+>
+> `clear` calls the adapter's `removeByPrefix("")`. For selective removal, use the adapter's `removeByPrefix(prefix)` method (see [Configuring adapters](/docs/components/concurrency/semaphore/configuring_semaphore_adapters/#removing-semaphores-by-prefix)).
+
 ## Patterns
 
 ### Refreshing semaphores
@@ -122,7 +134,7 @@ It calls `acquireOrFail` before invoking the function and calls `release` in a f
 > You can provide synchronous or asynchronous [`Invocable<[], TValue | Promise<TValue>>`](/docs/components/utilities/invocable/) as values for the `runOrFail` method.
 
 The `runStream` method keeps a semaphore slot acquired for the whole lifetime of a stream.
-It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireOrFail` when the stream is first read and calls `release` once the stream finishes, whether it is drained, the consumer stops early or the stream throws.
+It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireOrFail` when the stream is first read and calls `release` exactly once when the stream finishes, whether it is drained, the consumer stops early (`break`, `reader.cancel()` or `iterator.return()`) or the stream throws.
 
 ```ts file=./samples/semaphore-run-stream.ts
 
@@ -138,7 +150,11 @@ It takes an `AsyncIterable` and returns a `ReadableStream` that calls `acquireOr
 
 > [!NOTE]
 >
-> Note the stream errors, before yielding any value, when the semaphore cannot be acquired.
+> The stream errors before yielding any value when the semaphore cannot be acquired (`LimitReachedSemaphoreError` or `UnableToAcquireSemaphoreError`), and no release is attempted because nothing was acquired.
+
+> [!NOTE]
+>
+> The release is awaited, so the slot is not returned until stream teardown has finished. `runStream` is part of [`ISemaphore`](/api/semaphore/contracts/type-aliases/isemaphore/), implemented by both `Semaphore` and `ProxySemaphore`.
 
 ### Semaphore instance variables
 
@@ -244,7 +260,7 @@ The library includes 2 additional contracts:
 
 - [`ISemaphore`](/api/semaphore/contracts/type-aliases/isemaphore/) - Allows only for manipulating of the semaphore.
 
-- [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) - Allows only for creation of semaphores.
+- [`ISemaphoreFactory`](/api/semaphore/contracts/type-aliases/isemaphorefactory/) - Allows only for creation and clearing of semaphores.
 
 ## Further information
 

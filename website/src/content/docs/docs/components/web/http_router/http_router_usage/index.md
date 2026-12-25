@@ -146,9 +146,9 @@ You can group routes under a common prefix using the `group` method. The callbac
 
 ```
 
-Routes defined inside the group are automatically prefixed. For example, `/users` becomes `/api/users`.
+Routes defined inside the group are automatically prefixed. For example, `/users` becomes `/api/users`. Both the `group(callback)` and `group(prefix, callback)` overloads register on the same router instance.
 
-Groups can also be nested. Nesting accumulates prefixes, and middleware registered inside a group stays inside it:
+Groups can also be nested. Nesting accumulates prefixes, and middleware registered with `use()` inside a group inherits the middleware registered before the group while staying confined to that group: it does not run for routes registered afterwards on the parent router or for later sibling groups.
 
 ```ts file=./samples/nested-group.ts
 
@@ -165,6 +165,10 @@ The `req` object provides access to all request data:
 ```ts file=./samples/handler-req-access.ts
 
 ```
+
+Body readers (`text()`, `json()`, `arrayBuffer()`, `bytes()`, `blob()`, `files()`, `fields()` and `formData()`) memoize their result, so calling the same reader more than once resolves with the same value, and with the same `Blob`, `ArrayBuffer`, or `Uint8Array` instance where applicable.
+
+`req.formData()` returns the raw, unparsed form data as `RawFormData`, mapping each field to a single `string` or `IHttpFile`, or an array of them when the field name repeats. It resolves with `{}` when the request has no form body.
 
 #### `req.context`
 
@@ -271,7 +275,7 @@ You can remove all cookies or a specific cookie from the response:
 
 ### Middleware
 
-Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler.
+Middleware receives `{ req, next }`. Calling `next()` passes control to the next middleware or the handler. A middleware can be a function or an invocable object (`IHttpMiddlewareObject`) — see [invocable objects](#using-invocable-objects-as-handlers-and-middleware).
 
 #### Shared middleware
 
@@ -309,7 +313,7 @@ Uploaded files are accessed through the `files()` method. It returns an [`IHttpR
 
 ```
 
-An `IHttpFileCollection` handles zero, one, or many files with the same API.
+An `IHttpFileCollection` handles zero, one, or many files with the same API. `IHttpReqFiles.get(field)` returns `null` when the field has no uploads and `getOrFail(field)` throws `NotFoundFileHttpError`. `IHttpFileCollection.get(index)` and `first()` return `null` when out of bounds or empty, while `getOrFail(index)` and `firstOrFail()` throw `IndexOutOfBoundFileHttpError`.
 
 > [!NOTE]
 >
@@ -320,6 +324,10 @@ Files are represented by [`IHttpFile`](/api/http-router/contracts/type-aliases/i
 > [!NOTE]
 >
 > Here is a complete list of methods and properties for the [`IHttpFile`](/api/http-router/contracts/type-aliases/ihttpfile/) type.
+
+> [!TIP]
+>
+> For large uploads, the `withTempFileStorage` middleware from `eridu-tech/http-router/middlewares` parses multipart requests into an `ITempFileStorageAdapter` (such as `ToTempFileStorageAdapter`) and exposes file parts as `LazyFile` values, so uploads are not buffered in memory. See the [middleware docs](/docs/components/web/http_router/middlewares/).
 
 ### Validating request data
 
@@ -359,9 +367,20 @@ Each field accepts a `FileDef`: a `StaticFileDef` (rules known ahead of time) or
 
 ```
 
+A `StaticFileDef` supports:
+
+- `contentType` — a MIME type string, `RegExp`, or `FileStringValidator`.
+- `name` — a `RegExp` or `FileStringValidator`.
+- `maxFileSize` — an `IFileSize` limit; `null` means no limit.
+- `optional` — defaults to `false`.
+- `min` — defaults to `1` (`0` when `optional` is `true`).
+- `max` — defaults to `1`.
+
+A `FileStringValidator` receives the string value and returns a `FileValidationResult` (an error message or `null`). A `DynamicFileDef` receives the uploaded `IHttpFileCollection`, or `null` when there are no uploads, and returns an error message or `null`.
+
 > [!NOTE]
 >
-> Validation failures throw `ValidationFileHttpError` (with per-field messages in `results`), `NotFoundFileHttpError`, or `IndexOutOfBoundFileHttpError`. The router converts each into a `400 HttpError`, carrying the field results in `details` for validation failures.
+> Validation failures throw `ValidationFileHttpError` (with per-field messages in `results`), `NotFoundFileHttpError` (with `fieldName`), or `IndexOutOfBoundFileHttpError` (with `fieldName` and `index`). The router converts each into a `400 HttpError`, carrying the field results in `details` for validation failures.
 
 ### Error handling
 
@@ -385,7 +404,7 @@ You can also use `HttpReq.test()` to build a request through a chainable, immuta
 
 ```
 
-The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers, cookies and context, plus `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. Call `build()` to get the `IHttpReq`. Every builder method returns a new builder, so partial setups can be shared safely.
+The builder starts as a `GET` request to the given path and offers `set*`, `add*` and `remove*` methods for the HTTP method, hostname, path params, search params, headers and cookies, plus `updateContext` for the request context and `setJson`, `setFormUrlEncoded`, `setFormData` and `setBody` for the body variants. It encodes the body, sets the matching `Content-Type`, builds the URL from the hostname and search params, and serializes cookies. Call `build()` to get the `IHttpReq`. `HttpReq.test(url)` returns a `TestHttpReqBuilder` whose hostname defaults to `https://test.local`. Every builder method returns a new builder, so partial setups can be shared safely.
 
 #### JSON body
 
@@ -445,6 +464,8 @@ Both handlers and middleware can be invocable objects (classes with an `invoke` 
 
 ```
 
+Winter TC middleware objects are invocable as well: `IWinterTcMiddlewareObject` exposes `invoke(request, next)` and can be passed to the `use()` helper and the router's `middlewares` setting alongside plain functions.
+
 > [!NOTE]
 >
 > For further information about invocable objects, refer to the [`Invocable`](/docs/components/utilities/invocable/) documentation.
@@ -461,8 +482,10 @@ The method internally passes `req.webReq` (the underlying Web API `Request`) to 
 
 ### Resolving the request through a proxy
 
-`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access. It is useful when the request is stored in a container or an execution context:
+`ProxyHttpReq` is an `IHttpReq` implementation that resolves the underlying request through a `get` callback on every access, forwarding every property, method and async iteration to the resolved request. Its `ProxyHttpReqSettings` builds on the reusable `ProxyResolverSettings<IHttpReq>` type, so any resolver works — such as a container or an execution context:
 
 ```ts file=./samples/proxy-http-req.ts
 
 ```
+
+Pair it with `ProxyHttpRouter` to resolve the router the same way; see [DI integration](/docs/components/web/http_router/http_router-di/).

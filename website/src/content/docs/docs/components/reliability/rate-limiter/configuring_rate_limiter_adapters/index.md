@@ -27,6 +27,10 @@ seo:
         - "NoOp"
 ---
 
+Every rate-limiter adapter implements `removeByPrefix(prefix)`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry. The memory, MongoDB, Redis, Kysely and no-op adapters all implement it.
+
+Adapters that accept policies default to the `FIXED_WINDOW` rate-limiter policy and the `EXPONENTIAL` backoff policy.
+
 ## RedisRateLimiterAdapter
 
 To use the `RedisRateLimiterAdapter`, you'll need to:
@@ -49,9 +53,13 @@ Create the adapter:
 
 ```
 
-The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation.
+The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation. Calling `init()` more than once is a no-op.
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so `user` is stored as `{user}` and keys with the same name share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain key; a key that already contains a hash tag is not wrapped again.
+
+Redis expiry is relative to the Redis server's clock, so a Redis server clock ahead of the application clock no longer drops stored attempts and resets the limiter. The exponential, linear and polynomial backoff delays evaluated in Redis match their in-process counterparts.
+
+`removeByPrefix()` delegates to `removeRedisKeysByPrefix` and respects `useShardingKey`.
 
 ### Configuring backoff policy
 
@@ -62,6 +70,8 @@ The `type` field is the only required field. All other fields are optional.
 ```
 
 The settings are the same as [backoff policies](/docs/components/utilities/backoff_policies/) settings.
+
+Import backoff helpers and `BACKOFFS` from `eridu-tech/backoff-policies`. Contract types such as `BackoffPolicy` are exported from `eridu-tech/backoff-policies/contracts`.
 
 ### Configuring RateLimiter policy
 
@@ -85,7 +95,9 @@ The `MemoryRateLimiterAdapter` owns its storage, so it needs no external depende
 >
 > `MemoryRateLimiterAdapter` lets you test your app without external dependencies like `Redis`, ideal for local development, unit tests, integration tests and fast E2E test for the backend application.
 
-The adapter implements `IDeinitizable` and `IPrunable`: `deInit()` clears the stored state and `removeAllExpired()` removes expired records synchronously. State lives in the current process, so it is shared neither between processes nor across restarts.
+The adapter implements `IDeinitizable` and `IPrunable`: `deInit()` clears the stored state and `removeAllExpired(): void` removes expired records synchronously. State lives in the current process, so it is shared neither between processes nor across restarts.
+
+`MemoryRateLimiterAdapterSettings` only accepts the optional `backoffPolicy` and `rateLimiterPolicy` settings, so no storage wiring is needed. `IPrunable` (synchronous pruning) and `IAsyncPrunable` (asynchronous pruning) are exported from `eridu-tech/utilities/contracts`.
 
 ### Configuring policies
 
@@ -126,7 +138,9 @@ Connect to MongoDB and wrap the `Db` instance in a [`TransactionContext`](/docs/
 
 ```
 
-The adapter stores its state in the `rateLimiter` collection, change it with `collectionName`. Every operation is a single MongoDB call, and the adapter joins the ambient transaction of the given `database` instead of starting one.
+`MongodbRateLimiterSettings` takes a transaction-aware `database`, optional `collectionName`, optional `collectionSettings`, optional `backoffPolicy` and optional `rateLimiterPolicy`. The adapter stores its state in the `rateLimiter` collection; change it with `collectionName` and pass MongoDB collection options with `collectionSettings`. Every operation is a single MongoDB call, and the adapter joins the ambient transaction of the given `database` instead of starting one.
+
+The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`. `init()` creates the unique `key` index and the TTL `expiration` index. MongoDB's `createIndex` is idempotent, so repeated calls are safe, while real failures (missing permissions, authentication errors or an existing index with conflicting options) reject the returned promise. `deInit()` drops only the collection, which also removes its indexes, and resolves even if the collection was never created.
 
 ## KyselyRateLimiterAdapter {#kysely_rate_limiter_adapter}
 
@@ -143,9 +157,9 @@ To use the `KyselyRateLimiterAdapter`, you'll need to:
 
 > [!NOTE]
 >
-> The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
+> In `KyselyRateLimiterAdapterSettings`, the `database` setting takes either a `Kysely` instance or an `ITransactionContext`, alongside optional `backoffPolicy` and `rateLimiterPolicy` settings. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
 
-The adapter implements `IAsyncInitizable`, `IAsyncDeinitizable` and `IAsyncPrunable`: call `init()` once to create the `rateLimiter` table and its expiration index, `deInit()` to drop them, and `removeAllExpired()` to delete expired entries.
+The adapter implements `IAsyncInitizable`, `IAsyncDeinitizable` and `IAsyncPrunable`: call `init()` once to create the `rateLimiter` table and its expiration index, `deInit()` to drop them, and `removeAllExpired(): Promise<void>` to delete expired entries. The schema DDL uses `IF NOT EXISTS` / `IF EXISTS`, so repeated `init()` and `deInit()` calls are no-ops, while real failures such as insufficient permissions or an unreachable database reject the returned promise.
 
 ### With Sqlite
 
@@ -163,7 +177,7 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 
 ```
 
-Type the database with `KyselyRateLimiterTables` from `eridu-tech/rate-limiter/kysely-rate-limiter-adapter` to get full type safety on the `rateLimiter` table.
+Type the database with `KyselyRateLimiterTables` (or the row type `KyselyRateLimiterEntryTable`) from `eridu-tech/rate-limiter/kysely-rate-limiter-adapter` to get full type safety on the `rateLimiter` table. Its `data` column stores JSON (`jsonb` on Postgres, `json` on SQLite).
 
 ### Removing expired records
 

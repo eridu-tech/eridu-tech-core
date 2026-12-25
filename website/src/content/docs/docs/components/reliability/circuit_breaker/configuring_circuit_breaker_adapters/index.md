@@ -27,6 +27,8 @@ seo:
         - "NoOp"
 ---
 
+Each adapter also provides a DI provider function; see [DI integration](/docs/components/reliability/circuit_breaker/circuit_breaker-di/#provider_functions). Every adapter implements `removeByPrefix(prefix)`; the Redis adapter respects `useShardingKey` when matching keys.
+
 ## RedisCircuitBreakerAdapter
 
 To use the `RedisCircuitBreakerAdapter`, you'll need to:
@@ -49,7 +51,7 @@ Create the adapter:
 
 ```
 
-The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation.
+The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation. Calling `init()` more than once is a no-op.
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so `user` is stored as `{user}` and keys with the same name share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain key; a key that already contains a hash tag is not wrapped again.
 
@@ -61,7 +63,7 @@ The `type` field is the only required field. All other fields are optional.
 
 ```
 
-The settings are the same as [backoff policies](/docs/components/utilities/backoff_policies/) settings.
+The settings are the same as [backoff policies](/docs/components/utilities/backoff_policies/) settings. Exponential, linear and polynomial backoff delays evaluated in Redis match their in-process counterparts.
 
 ### Configuring CircuitBreaker policy
 
@@ -85,7 +87,7 @@ The `MemoryCircuitBreakerAdapter` owns its storage, so it needs no external depe
 >
 > `MemoryCircuitBreakerAdapter` lets you test your app without external dependencies like `Redis`, ideal for local development, unit tests, integration tests and fast E2E test for the backend application.
 
-The adapter implements `IDeinitizable`: call `deInit()` to clear the stored state. State lives in the current process, so it is shared neither between processes nor across restarts.
+`MemoryCircuitBreakerAdapterSettings` only takes `backoffPolicy` and `circuitBreakerPolicy`, so no storage wiring is needed. The adapter implements `IDeinitizable`: call the synchronous `deInit()` to clear the stored state. State lives in the current process, so it is shared neither between processes nor across restarts.
 
 ### Configuring policies
 
@@ -118,7 +120,9 @@ Connect to MongoDB and wrap the `Db` instance in a [`TransactionContext`](/docs/
 
 ```
 
-The adapter stores its state in the `circuitBreaker` collection, change it with `collectionName`. Every operation is a single MongoDB call, and the adapter joins the ambient transaction of the given `database` instead of starting one.
+The adapter stores its state in the `circuitBreaker` collection; change it with `collectionName` and pass `collectionSettings` to forward MongoDB collection options. It applies the configured `backoffPolicy` and `circuitBreakerPolicy` internally. The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the unique `key` index, and `deInit()` to drop the collection.
+
+`init()` is idempotent because `createIndex` is a no-op when the same index exists, while permission, authentication and conflicting-index failures reject the returned promise. `deInit()` drops only the collection, resolves when the collection was never created, and rejects on real failures. Every operation is a single MongoDB call, and the adapter joins the ambient transaction of the given `database` instead of starting one.
 
 ## KyselyCircuitBreakerAdapter {#kysely_circuit_breaker_adapter}
 
@@ -137,7 +141,7 @@ To use the `KyselyCircuitBreakerAdapter`, you'll need to:
 >
 > The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
 
-The adapter implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the `circuitBreaker` table, and `deInit()` to remove it.
+The adapter applies the configured `backoffPolicy` and `circuitBreakerPolicy` internally. It implements `IAsyncInitizable` and `IAsyncDeinitizable`: call `init()` once to create the `circuitBreaker` table, and `deInit()` to remove it. The schema DDL uses `IF NOT EXISTS` / `IF EXISTS`, so repeated `init()` and `deInit()` calls are no-ops, while real failures such as insufficient permissions, an unreachable database or invalid column types reject the returned promise. Every operation is a single `insert ... on conflict ... returning` statement and never starts a transaction of its own; it joins the ambient transaction of the given `database`. The adapter has been tested with `sqlite` and `postgres`.
 
 ### With Sqlite
 

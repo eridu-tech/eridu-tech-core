@@ -7,7 +7,7 @@ const withSyncMetadata = withSyncMetadataFactory<"console" | "no-op">(logResolve
 
 const parseConfig = (raw: string): string => raw.trim();
 
-// Scopes filePath, class and function metadata and uses the default transport
+// Scopes filePath, class and function metadata and uses the default adapter
 const wrappedParseConfig = use(
     parseConfig,
     withSyncMetadata({
@@ -20,7 +20,7 @@ const wrappedParseConfig = use(
     }),
 );
 
-// Bound to a specific transport (`no-op`)
+// Bound to a specific adapter (`no-op`)
 const wrappedParseConfigSilently = use(
     parseConfig,
     withSyncMetadata.use("no-op")({ className: "ConfigService" }),

@@ -28,7 +28,7 @@ The Lock prefix plugin intercepts calls to a lock adapter and transparently pref
 
 ### How it works
 
-The `withLockPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a lock key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withLockPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a lock key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method. `removeByPrefix` is enhanced too, so the configured prefix is prepended to its prefix argument as well.
 
 ### Usage
 

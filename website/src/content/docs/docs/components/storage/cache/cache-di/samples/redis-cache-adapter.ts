@@ -11,3 +11,5 @@ export const redisCacheAdapter = new RedisCacheAdapter({
     database,
     serde: new SuperJsonSerde(),
 });
+
+redisCacheAdapter.init();

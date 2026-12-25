@@ -28,7 +28,7 @@ The Semaphore prefix plugin intercepts calls to a semaphore adapter and transpar
 
 ### How it works
 
-The `withSemaphorePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a semaphore key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withSemaphorePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a semaphore key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method. This includes `removeByPrefix`, so prefix removal calls are scoped with the same configured prefix.
 
 ### Usage
 

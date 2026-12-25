@@ -43,7 +43,7 @@ Instead of `run()`, you can borrow a client manually. Always release it when you
 
 ```
 
-`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The returned `ReadableStream` yields the same chunks as the stream you pass in:
+`run()` releases the client when the callback returns, which is too early for a stream that the caller keeps reading. `runStream()` keeps the client until the stream ends, whether it was read to the end, stopped early or failed, and releases it exactly once. The release is awaited after the wrapped stream has closed, so the client is never handed back midway through teardown. The returned `ReadableStream` yields the same chunks as the stream you pass in:
 
 ```ts file=./samples/queue-pool-run-stream.ts
 
@@ -65,7 +65,7 @@ Closing the pool ends all idle connections and rejects every waiting caller. Con
 
 ## NoOpPool
 
-`NoOpPool` gives the same client to every caller and ignores releases. Use it when the connection is already exclusive, for example when your application opens one connection itself:
+`NoOpPool` gives the same client to every caller and ignores releases. Its `runStream()` returns `ReadableStream.from(stream)` without releasing the client. Use it when the connection is already exclusive, for example when your application opens one connection itself:
 
 ```ts file=./samples/no-op-pool.ts
 

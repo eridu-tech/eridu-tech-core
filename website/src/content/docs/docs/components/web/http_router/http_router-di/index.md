@@ -49,6 +49,20 @@ Then define the controller and register it in the container:
 
 ```
 
+## Provider functions
+
+`eridu-tech/http-router` exports provider functions that register the router and a request-bound request in a container:
+
+| Provider function    | Registered tokens       | Notes                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `httpRouterProvider` | `httpRouter`            | Registers an `HttpRouter`. `executionContext` is a DI token; the remaining settings match `HttpRouterSettings`.                                                                                                                                                                                                                                                    |
+| `httpReqProvider`    | `httpReq`               | Registers a `ProxyHttpReq` that reads the active request from the execution context on each access. After container init it registers middleware on the router that stores each incoming request in the execution context; reading the proxy while no request is active throws `NotFoundExecutionContextError`. `executionContext` and `httpRouter` are DI tokens. |
+| `httpBundleProvider` | `httpRouter`, `httpReq` | Registers both providers and wires the router token into the request provider.                                                                                                                                                                                                                                                                                     |
+
+```ts file=./samples/http-providers.ts
+
+```
+
 ## Usage
 
 ### Registering endpoints
@@ -106,6 +120,8 @@ Or to the `middlewares` of a single endpoint:
 ```ts file=./samples/proxy-http-router.ts
 
 ```
+
+`ProxyHttpRouterSettings` builds on the reusable `ProxyResolverSettings<IHttpRouter>` type from `eridu-tech/utilities/contracts`, and `get` is a plain function called on every operation. Registration methods apply to the router resolved at that moment and return the proxy for chaining, while `fetch` resolves the router at request time. Because `get` runs on every operation, register the router service with a singleton lifetime when possible. `ProxyHttpReqSettings` builds on the same `ProxyResolverSettings<IHttpReq>` type for the request proxy exposed by `httpReqProvider` and `httpBundleProvider`.
 
 ## Further information
 

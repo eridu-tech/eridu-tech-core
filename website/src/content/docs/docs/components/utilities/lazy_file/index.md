@@ -43,7 +43,7 @@ Instead of a list of parts, both `LazyBlob` and `LazyFile` accept a lazy content
 
 ```
 
-Nothing is read until the content is consumed through `bytes()`, `arrayBuffer()`, `text()`, `stream()`, or a slice of the blob/file.
+Nothing is read until the content is consumed through `bytes()`, `arrayBuffer()`, `text()`, `stream()`, or a slice of the blob/file. The lazy content shape is exported as `LazyFileContent`, and the accepted content union is exported as `LazyableFileContent`, both from `eridu-tech/lazy-file`.
 
 > [!WARNING]
 >
@@ -66,10 +66,12 @@ It also accepts lazy content:
 ## Reading content
 
 - `size` - the declared byte length of the content.
+- `type` - the MIME type from the options bag.
 - `bytes()` - resolves to a `Uint8Array<ArrayBuffer>`.
 - `arrayBuffer()` - resolves to an `ArrayBuffer`.
 - `text()` - resolves to the content decoded as UTF-8.
 - `stream()` - returns a `ReadableStream<Uint8Array<ArrayBuffer>>`.
+- `name` and `lastModified` - exposed by `LazyFile` in addition to the `Blob` members.
 
 ```ts file=./samples/reading-bytes.ts
 

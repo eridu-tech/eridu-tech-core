@@ -55,9 +55,13 @@ You can run an invocable inside a transaction scope with `run()`. It takes a set
 
 ```
 
+`run()` accepts `TransactionRunSettings` and `runStream()` accepts `TransactionStreamSettings`; both extend `TransactionSettings`, which provides `propagation`, `beforeStart` and `afterStart`. `TransactionContext` implements the `ITransactionRunner` contract exported from `eridu-tech/transaction-context/contracts`.
+
 ### Start hooks
 
 `run()` and `runStream()` accept `beforeStart` and `afterStart` hooks. They run only when `REQUIRED` propagation starts a new transaction; when an active transaction is reused, or another propagation mode is used, they are skipped. For `runStream()`, they run when the stream is consumed and starts its own transaction.
+
+Each `beforeStart` and `afterStart` setting accepts one or more `TransactionHook` values (`TransactionHooksInput`): a plain invocable or an `ITransactionHookObject` (`{ hook, runIfNoTransaction? }`).
 
 ```ts file=./samples/transaction-context-before-start.ts
 
@@ -193,19 +197,39 @@ The iterable runs while the stream is read, so it resolves the transaction throu
 >
 > Here is a complete list of propagation modes for the [`TRANSACTION_PROPAGATION`](/api/transaction-context/contracts/variables/transaction_propagation/) constant.
 
-### After commit hooks
+### Lifecycle hooks
 
-You can register an invocable that only runs once the active transaction commits. This is useful for side effects that must not happen when the transaction is rolled back, such as sending emails or publishing events:
+`TransactionContext` implements `ITransactionHooks`, exposing `beforeCommit()`, `afterCommit()`, `beforeAbort()` and `afterAbort()`. Each method registers an invocable to run at that phase and accepts optional `TransactionHookSettings`. Hooks registered for the same phase run in registration order, and they are attached to the transaction scope they were registered in.
+
+On the commit path, hooks run in the order `beforeStart -> afterStart -> beforeCommit -> afterCommit`. On the abort path, they run in the order `beforeStart -> afterStart -> beforeAbort -> afterAbort`. Hooks are attached to the transaction scope they were registered in, so commit hooks are discarded when it aborts and abort hooks are discarded when it commits.
+
+`afterCommit()` is useful for side effects that must not happen when the transaction is rolled back, such as sending emails or publishing events:
 
 ```ts file=./samples/transaction-context-after-commit.ts
 
 ```
 
-Hooks are attached to the transaction scope they were registered in, so they are discarded when that transaction aborts. When several hooks are registered, they run in registration order.
+`beforeCommit()` runs before the active transaction commits:
+
+```ts file=./samples/transaction-context-before-commit.ts
+
+```
+
+`beforeAbort()` runs before the active transaction aborts:
+
+```ts file=./samples/transaction-context-before-abort.ts
+
+```
+
+`afterAbort()` runs after the active transaction aborts:
+
+```ts file=./samples/transaction-context-after-abort.ts
+
+```
 
 ### Hooks without a transaction
 
-When no transaction is active, `afterCommit()` decides what to do based on the `runIfNoTransaction` setting:
+When no transaction is active, every hook method decides what to do based on the `runIfNoTransaction` setting, which defaults to `true`:
 
 ```ts file=./samples/transaction-context-after-commit-no-transaction.ts
 
@@ -221,11 +245,11 @@ You can create a context that never uses transactions with `TransactionContext.n
 
 > [!NOTE]
 >
-> With a no-op context, `run()` invokes its invocable directly and `runStream()` yields the values of the iterable without a transaction, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`.
+> With a no-op context, `run()` invokes its invocable directly and `runStream()` yields the values of the iterable without a transaction, `isInTransaction` is always `false`, `transaction` is always `null`, and `getTransactionOrFail()` always throws a `MandatoryPropagationError`. Hook methods follow the no-transaction behaviour: they run immediately unless `runIfNoTransaction` is `false`.
 
 ### Multiple databases
 
-You can fan out after-commit hooks to several transaction contexts with `MultiTransactionHooks`, so a single consumer stays transaction-aware across every database a project uses, for example PostgreSQL and SQLite at the same time:
+The transaction context resolver implements `ITransactionHooks` and uses `MultiTransactionHooks` to fan out `beforeCommit()`, `afterCommit()`, `beforeAbort()` and `afterAbort()` hooks to every configured transaction context, so a single consumer stays transaction-aware across every database a project uses, for example PostgreSQL and SQLite at the same time:
 
 ```ts file=./samples/multi-transaction-hooks.ts
 
@@ -233,7 +257,7 @@ You can fan out after-commit hooks to several transaction contexts with `MultiTr
 
 > [!NOTE]
 >
-> The hook is registered on every wrapped context that currently has an active transaction, and therefore runs once per transaction that commits. When none of the wrapped contexts is in a transaction, the hook runs immediately unless `runIfNoTransaction` is `false`.
+> The hook is registered on every wrapped context that currently has an active transaction, and therefore runs once per transaction that reaches the requested phase. When none of the wrapped contexts is in a transaction, the hook runs immediately unless `runIfNoTransaction` is `false`.
 
 ## Further information
 

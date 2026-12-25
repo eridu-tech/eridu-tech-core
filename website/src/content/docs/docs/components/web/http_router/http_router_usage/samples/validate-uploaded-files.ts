@@ -2,13 +2,16 @@ import { FileSize } from "eridu-tech/file-size";
 import { HttpRes } from "eridu-tech/http-router";
 import { router } from "./http-router-initial-config.js";
 
-import type { FileInputs } from "eridu-tech/http-router/contracts";
+import type { FileInputs, FileStringValidator } from "eridu-tech/http-router/contracts";
+
+const endsWithPng: FileStringValidator = (name) =>
+    name.endsWith(".png") ? null : `Expected a ".png" file but received "${name}".`;
 
 const fileInputs = {
     avatar: {
-        contentType: "image/png",
+        contentType: /^image\/(png|jpeg)$/,
         maxFileSize: FileSize.fromMegaBytes(5),
-        name: /\.png$/,
+        name: endsWithPng,
         max: 1,
         optional: false,
     },

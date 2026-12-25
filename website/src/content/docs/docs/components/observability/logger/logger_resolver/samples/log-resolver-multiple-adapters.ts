@@ -12,15 +12,15 @@ export const logResolver = new LogResolver({
         console: new ConsoleLogAdapter(),
         memory: memoryAdapter,
     },
-    // One or more aliases: every listed transport receives each entry
+    // One or more aliases: every listed adapter receives each entry
     defaultAdapter: ["console", "memory"],
     executionContext,
 });
 
 logResolver.init();
 
-// Writes to both the console and the memory transport
-logResolver.use().info(["Written to every default transport"]);
+// Writes to both the console and the memory adapter
+logResolver.use().info(["Written to every default adapter"]);
 
-// A list is also accepted when transports are selected explicitly
+// A list is also accepted when adapters are selected explicitly
 logResolver.use(["console", "memory"]).info(["Composed log"]);

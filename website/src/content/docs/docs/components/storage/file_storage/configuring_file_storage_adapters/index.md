@@ -173,7 +173,7 @@ You can build the pool yourself, for example to change the pool size or to share
 
 > [!NOTE]
 >
-> Set `secure` to `true` for explicit FTPS over TLS, or to `"implicit"` for legacy implicit FTPS. `FtpFactory` opens and logs in a `Client` in `create`, checks idle connections with `pwd()` in `validate`, and closes them in `destroy`, which resolves only after the control socket has emitted `close`, so a connection is fully shut down before the pool reuses its slot. Any `IGenericPoolBase<Client>` can be passed as the `pool` setting.
+> Set `secure` to `true` for explicit FTPS over TLS, or to `"implicit"` for legacy implicit FTPS. `FtpFactory` opens and logs in a `Client` in `create`, checks idle connections with `pwd()` in `validate`, and closes them in `destroy`. `FtpFactory.destroy(client)` returns a `Promise<void>` that resolves only after the control socket has emitted `close`, so a connection is fully shut down before the pool frees its slot and hands out another one. Any `IGenericPoolBase<Client>` can be passed as the `pool` setting.
 
 > [!WARNING]
 >
@@ -182,7 +182,7 @@ You can build the pool yourself, for example to change the pool size or to share
 
 ### Reading files
 
-`getStream` resolves as soon as the existence check completes and does not wait for the download to finish. Stopping early, for example with `break`, is a normal end of the read and leaves no unhandled rejection behind, a failed download throws from `for await` instead of handing back a truncated file, and the pooled client is returned exactly once after the stream ends.
+`getStream` resolves as soon as the existence check completes and does not wait for the download to finish. Stopping a download early, for example with `break`, is treated as a normal end of the read and leaves no unhandled rejection behind, so it cannot crash the server. When a download fails for any other reason, the consumer's `for await` throws instead of handing back a truncated file. The pooled client is returned exactly once when the stream ends, and the return completes before the read is reported as finished.
 
 ## WebdavFileStorageAdapter
 

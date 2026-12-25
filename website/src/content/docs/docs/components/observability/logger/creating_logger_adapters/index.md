@@ -7,12 +7,11 @@ sidebar:
 tags:
     - "logger"
     - "creating-adapters"
-    - "transports"
 seo:
     keywords:
         - "Logger"
         - "Creating adapters"
-        - "Transports"
+        - "Adapters"
         - "ILogAdapter"
         - "LogData"
 ---
@@ -25,9 +24,9 @@ In order to create an adapter you need to implement the [`ILogAdapter`](/api/log
 >
 > Each entry is a [`LogData`](/api/log/contracts/type-aliases/logdata/) record. See the [API docs](/api/log/contracts/type-aliases/logdata/) for the complete list of fields.
 
-Transports may throw. When `log` fails, the `Log` wraps the error in `UnableToLogError`, preserving the original error as the `cause`.
+Adapters may throw. When `log` fails, the `Log` wraps the error in `UnableToLogError`, preserving the original error as the `cause`.
 
-```ts file=./samples/custom-log-transport.ts
+```ts file=./samples/custom-log-adapter.ts
 
 ```
 

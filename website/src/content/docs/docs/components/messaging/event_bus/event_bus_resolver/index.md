@@ -15,6 +15,8 @@ seo:
 
 The `EventBusResolver` class creates an event bus for each configured adapter. Use it to dispatch through a default adapter or select a specific adapter at runtime.
 
+`EventBusResolver<TAdapters>` implements `IEventBusResolver<TAdapters>`, which picks `addListener` from `IEventListenable` and returns an `IEventDispatcher` from `use()`. For DI container integration, see [DI integration](/docs/components/messaging/event_bus/event_bus-di/).
+
 ## Initial configuration
 
 Configure the named adapters in the constructor, then call `init()` before registering listeners or selecting an event bus. Initialization creates an event bus for each configured adapter.
@@ -27,7 +29,7 @@ Configure the named adapters in the constructor, then call `init()` before regis
 
 ### Registering listeners
 
-Register listeners during application setup. The resolver adds each listener to every configured adapter, so it can handle events regardless of which adapter is used to dispatch them.
+Register listeners during application setup. `addListener` accepts a single `EventToken` or an event-name-to-token map, and the resolver adds each listener to every configured adapter, so it can handle events regardless of which adapter is used to dispatch them.
 
 ### 1. Using the default adapter
 

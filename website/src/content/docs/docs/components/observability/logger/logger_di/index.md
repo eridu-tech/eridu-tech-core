@@ -1,6 +1,6 @@
 ---
 title: "DI Integration"
-description: "The ProxyLogResolver class creates an ILogResolver and ILog whose underlying resolver is resolved from a DI container."
+description: "The ProxyLogResolver class creates an ILogResolver and ILog whose underlying resolver is resolved from a DI container through a get callback."
 sidebar:
     label: "DI integration"
     order: 6
@@ -16,14 +16,14 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyLogResolver` class creates an [`ILogResolver`](/docs/components/observability/logger/logger_resolver/) and [`ILog`](/docs/components/observability/logger/logger_usage/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/).
+The `ProxyLogResolver` class creates an [`ILogResolver`](/docs/components/observability/logger/logger_resolver/) and [`ILog`](/docs/components/observability/logger/logger_usage/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/). It is exported from `eridu-tech/log` alongside `LogResolver` and `logResolverProvider`.
 
-The returned proxy implements both `ILogResolver` and `ILog`:
+The returned proxy implements `ILogResolver`, which extends `ILog`:
 
-- `use(transportName)` selects a transport alias on the resolved `LogResolver`.
-- The `ILog` methods such as `info`, `error`, `run` and `putMetadata` delegate to the log of the default transport.
+- `use(adapterName)` selects an adapter alias on the resolved `LogResolver`.
+- The `ILog` methods such as `info`, `error`, `run` and `putMetadata` delegate to the log of the default adapter.
 
-The resolver is resolved through the proxy's `get` callback on every operation, so every `LIFETIME` is supported. Prefer `SINGLETON` or `SCOPED`: a `TRANSIENT` resolver creates new logs per operation, so `run` scopes do not carry across operations.
+The proxy is container-agnostic: its settings accept only a `get` callback, typed as `InvocableFn<[], ILogResolver<TAdapters>>` (only plain functions are accepted), and built on the shared `ProxyResolverSettings<TResolver>` type exported from `eridu-tech/utilities/contracts`. The resolver is resolved through `get` on every operation, so every `LIFETIME` is supported. Prefer `SINGLETON` or `SCOPED`: a `TRANSIENT` resolver creates new logs per operation, so `run` scopes do not carry across operations.
 
 ## Initial configuration
 
@@ -33,15 +33,19 @@ The resolver is resolved through the proxy's `get` callback on every operation, 
 
 ```
 
-#### 2. Set up the log transports
+The required execution context is registered with `executionContextProvider` from `eridu-tech/execution-context`.
 
-```ts file=./samples/log-transports.ts
+#### 2. Set up the log adapters
+
+```ts file=./samples/log-adapters.ts
 
 ```
 
+Each adapter also has a DI provider; see [configuring adapters](/docs/components/observability/logger/configuring_logger_transports/) for the provider functions and their tokens.
+
 #### 3. Register and initialize the log resolver
 
-Create the resolver, call its `init()`, and register it on the container before the proxy is used:
+`logResolverProvider` resolves the adapters and the execution context from the container, registers a `logResolver` token, and calls `init()` automatically after container initialization. Its settings take `adapters` (a `LogAdapterTokens<TAdapters>` map of adapter aliases to DI tokens), `executionContext` (the execution context token), and the optional `defaultAdapter`, `throwWhenAllFail` and `enhance` settings:
 
 ```ts file=./samples/proxy-log-resolver.ts
 
@@ -49,15 +53,15 @@ Create the resolver, call its `init()`, and register it on the container before 
 
 ## Usage
 
-### 1. Using the default transport
+### 1. Using the default adapter
 
-```ts file=./samples/proxy-log-resolver-default-transport.ts
+```ts file=./samples/proxy-log-resolver-default-adapter.ts
 
 ```
 
-### 2. Specifying a transport explicitly
+### 2. Specifying an adapter explicitly
 
-```ts file=./samples/proxy-log-resolver-specific-transport.ts
+```ts file=./samples/proxy-log-resolver-specific-adapter.ts
 
 ```
 

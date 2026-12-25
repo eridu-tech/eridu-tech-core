@@ -1,6 +1,6 @@
 import { ProxyLogResolver, logResolverProvider } from "eridu-tech/log";
 import { container, executionContext } from "./container.js";
-import { consoleLogAdapter, noOpLogAdapter } from "./log-transports.js";
+import { consoleLogAdapter, noOpLogAdapter } from "./log-adapters.js";
 
 type Adapters = "console" | "no-op";
 

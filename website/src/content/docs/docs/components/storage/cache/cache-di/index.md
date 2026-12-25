@@ -23,6 +23,8 @@ The returned proxy implements both `ICacheResolver` and `ICache`:
 - `use(adapterName)` selects an adapter on the resolved `CacheResolver`.
 - The `ICache` methods such as `get`, `put` and `getOrPut` delegate to the resolver's default adapter.
 
+The `get` setting is a container-agnostic, plain function (`InvocableFn<[], ICacheResolver<TAdapters>>`) called on every operation. `ProxyCacheResolverSettings<TAdapters>` builds on the reusable `ProxyResolverSettings<ICacheResolver<TAdapters>>` type from `eridu-tech/utilities/contracts`. `ProxyCacheResolver` is exported from `eridu-tech/cache`.
+
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or a cache method before the container is initialized throws an error.
 
 ## Initial configuration
@@ -50,6 +52,23 @@ Set up the memory and Redis cache adapters, create the container, then register 
 #### 4. Register and initialize the cache resolver
 
 ```ts file=./samples/cache-resolver-di-factory.ts
+
+```
+
+## Provider functions
+
+Every cache implementation has a provider function exported from its module entrypoint, so no dedicated provider subpath is needed:
+
+| Provider function       | Entrypoint                               | Registered token | Notes                                                                                                                                                                                    |
+| ----------------------- | ---------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cacheResolverProvider` | `eridu-tech/cache`                       | `cacheResolver`  | Registers a `CacheResolver`; resolved adapter tokens from `adapters` plus `defaultAdapter`, lock settings and `enhance` are accepted. Initializes the resolver after `container.init()`. |
+| `memoryCacheProvider`   | `eridu-tech/cache/memory-cache-adapter`  | `memoryCache`    | Accepts `map` and `enhance`; clears the map on container de-init.                                                                                                                        |
+| `noOpCacheProvider`     | `eridu-tech/cache/no-op-cache-adapter`   | `noOpCache`      | Registers a no-op adapter.                                                                                                                                                               |
+| `redisCacheProvider`    | `eridu-tech/cache/redis-cache-adapter`   | `redisCache`     | `database` and `serde` are DI tokens; calls `init()` after `container.init()`.                                                                                                           |
+| `kyselyCacheProvider`   | `eridu-tech/cache/kysely-cache-adapter`  | `kyselyCache`    | `database` and `serde` are DI tokens; calls `init()` after `container.init()`.                                                                                                           |
+| `mongodbCacheProvider`  | `eridu-tech/cache/mongodb-cache-adapter` | `mongodbCache`   | `database` and `serde` are DI tokens; calls `init()` after `container.init()`.                                                                                                           |
+
+```ts file=./samples/cache-providers.ts
 
 ```
 

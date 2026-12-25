@@ -12,9 +12,9 @@ export const logResolver = new LogResolver({
         "no-op": new NoOpLogAdapter(),
     },
     defaultAdapter: ["console", "no-op"],
-    // With `false` an `UnableToLogError` is thrown as soon as one transport
+    // With `false` an `UnableToLogError` is thrown as soon as one adapter
     // fails. The default (`true`) collects the failures and throws only when
-    // every transport fails.
+    // every adapter fails.
     throwWhenAllFail: false,
     executionContext,
 });

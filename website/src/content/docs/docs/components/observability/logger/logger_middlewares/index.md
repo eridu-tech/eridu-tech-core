@@ -23,7 +23,7 @@ To begin using the log middlewares, you'll need to create and configure a `LogRe
 
 ```
 
-Every factory accepts an `ILogResolver`. Calling the returned factory uses the resolver's default transport, while `use(transportName)` returns the same middleware bound to the selected transport.
+Every factory accepts an `ILogResolver`. Calling the returned factory uses the resolver's default adapter, while `use(adapterName)` returns the same middleware bound to the selected adapter.
 
 ## withLogSpanFactory middleware {#with_log_span_factory_middleware}
 

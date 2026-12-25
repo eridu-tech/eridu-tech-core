@@ -15,7 +15,7 @@ seo:
         - "Usage"
         - "Schema"
         - "Validation"
-        - "eventMapSchema"
+        - "eventToken"
 ---
 
 The `eridu-tech/event-bus` component provides a way for dispatching and listening to events independent of underlying technology.
@@ -31,6 +31,16 @@ To begin using the `EventBus` class, you'll need to create and configure an inst
 > [!NOTE]
 >
 > Here is a complete list of settings for the [`EventBus`](/api/event-bus/type-aliases/eventbussettings/) class.
+
+## Event tokens
+
+Events are identified by typed tokens created with `eventToken<TEvent>(eventName, settings?)` from `eridu-tech/event-bus/contracts`. A token carries the event name, the event payload type, and an optional `schema` used for validation.
+
+- `EventToken<TEvent>` — typed event token accepted by `dispatch`, `listenOnce`, `asPromise`, `subscribeOnce`, and the single-event listener methods.
+- `EventTokenSettings<TEvent>` — optional `schema` used when creating a token.
+- `Events` — event name to payload map type.
+- `ToEventTokenDeps<TEvents>` — maps an event map to its token map. `addListener`, `removeListener`, and `subscribe` accept either a single `EventToken` or this token map.
+- `InferEvents<TEvents>` — union of the payloads in a token map, each tagged with its map key as `type`. Map listeners receive `InferEvents<TEvents>`, while single-token listeners receive the raw event payload.
 
 ## Event handling basics
 
@@ -54,7 +64,7 @@ To properly remove a listener, you must use a named function:
 
 ### Compile time type safety
 
-An event map can be used to strictly type the events:
+Event tokens strictly type both dispatch payloads and listener payloads:
 
 ```ts file=./samples/event-bus-type-safety.ts hide-suppressions
 
@@ -62,24 +72,16 @@ An event map can be used to strictly type the events:
 
 ### Runtime type safety
 
-You can validate event data against standard-schema-compliant schemas by providing the `eventMapSchema` setting on the `EventBus`. This works with any library that implements the `StandardSchemaV1` specification, such as Zod, ArkType and Valibot.
+You can validate event data against standard-schema-compliant schemas by passing `schema` in the `eventToken` settings. This works with any library that implements the `StandardSchemaV1` specification, such as Zod, ArkType and Valibot.
 
-When a schema map is provided, event data is validated:
+When a token defines a schema, event data is validated:
 
-- **On dispatch** — event data is validated against the schema for the event name before it is dispatched.
-- **On listener delivery** — when `shouldValidateListeners` is `true` (the default), event data is validated before it is delivered to listeners. This ensures listeners only receive data that conforms to the schema.
+- **On dispatch** — event data is validated against the token's schema before it is dispatched.
+- **Before listener callbacks** — event data is validated against the token's schema before it is delivered to the listener.
 
-If no schema is defined for a particular event name, that event is passed through without validation. If validation fails, a `ValidationError` is thrown.
+If the token has no schema, the event is passed through without validation. If validation fails, a `ValidationError` is thrown. When listening through a token map, each token's schema validates its own event before the `type` map key is added.
 
 ```ts file=./samples/event-bus-runtime-validation.ts hide-suppressions
-
-```
-
-#### Disabling listener validation
-
-If you only want to validate event data on dispatch and skip validation when delivering to listeners, set `shouldValidateListeners` to `false`:
-
-```ts file=./samples/event-bus-disable-listener-validation.ts
 
 ```
 
@@ -121,7 +123,7 @@ Wait for events using promises:
 
 ### Listening to multiple events
 
-The `addListener`, `removeListener`, and `subscribe` methods all accept either a single event name or an array of event names, allowing you to register one listener for multiple events at once:
+The `addListener`, `removeListener`, and `subscribe` methods all accept either a single `EventToken` or an event-name-to-token map, allowing you to register one listener for multiple events at once. Map listeners receive each payload tagged with its map key as `type`:
 
 ```ts file=./samples/event-bus-multi-events.ts
 
@@ -141,7 +143,7 @@ The library includes two additional contracts:
 
 - [`IEventListenable`](/api/event-bus/contracts/type-aliases/ieventlistenable/) - Allows only for event listening.
 
-This separation makes it easy to visually distinguish the two contracts, making it immediately obvious that they serve different purposes.
+`IEventBus` is the non-generic intersection of `IEventListenable` and `IEventDispatcher`. This separation makes it easy to visually distinguish the two contracts, making it immediately obvious that they serve different purposes.
 
 ```ts file=./samples/event-bus-contracts.ts
 

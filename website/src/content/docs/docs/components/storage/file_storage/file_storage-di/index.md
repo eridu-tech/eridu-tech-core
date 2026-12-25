@@ -18,12 +18,14 @@ seo:
 
 The `ProxyFileStorageResolver` class creates an [`IFileStorageResolver`](/docs/components/storage/file_storage/file_storage_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-The returned proxy implements both `IFileStorageResolver` and `IFileStorage`:
+`ProxyFileStorageResolverSettings<TAdapters>` builds on the reusable `ProxyResolverSettings<IFileStorageResolver<TAdapters>>` type from `eridu-tech/utilities/contracts`. Its `get` setting is typed as `InvocableFn<[], IFileStorageResolver<TAdapters>>`, so it must be a plain function. The proxy is container-agnostic and calls `get` whenever a storage operation runs, so creating the proxy does not touch the container; operations fail until `get` can resolve the resolver. `ProxyFileStorageResolver` and `fileStorageResolverProvider` are exported from `eridu-tech/file-storage`.
+
+The proxy implements `IFileStorageResolver`, which extends `IFileStorage`:
 
 - `use(adapterName)` selects an adapter on the resolved `FileStorageResolver`.
-- `create(key)` creates a file through the resolver's default adapter; `clear()` and `removeMany()` delegate as well.
+- `create(key)` and the flat key-based methods (`getText`, `getBytes`, `put`, `putStream`, `copy`, `move`, `clear`, `removeMany`, the URL methods and the rest) delegate through the resolver to its default adapter.
 
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+The proxy can be created before `container.init()` as long as `get` resolves the resolver by the time a storage operation runs; calling an operation before the container can resolve it fails.
 
 ## Initial configuration
 
@@ -50,6 +52,26 @@ Set up the memory and filesystem file-storage adapters, create the container, th
 #### 4. Register and initialize the file-storage resolver
 
 ```ts file=./samples/file-storage-resolver-di-factory.ts
+
+```
+
+## Provider functions
+
+Every file-storage implementation exposes a DI provider function from its module entrypoint:
+
+- `fsFileStorageProvider` — `eridu-tech/file-storage/fs-file-storage-adapter`; registers the `fsFileStorage` token.
+- `ftpFileStorageProvider` — `eridu-tech/file-storage/ftp-file-storage-adapter`; requires a `pool` DI token and registers the `ftpFileStorage` token.
+- `memoryFileStorageProvider` — `eridu-tech/file-storage/memory-file-storage-adapter`; accepts an optional `map` and registers the `memoryFileStorage` token, clearing stored files when the container deinitializes.
+- `noOpFileStorageProvider` — `eridu-tech/file-storage/no-op-file-storage-adapter`; registers the `noOpFileStorage` token.
+- `s3FileStorageProvider` — `eridu-tech/file-storage/s3-file-storage-adapter`; requires a `client` DI token and registers the `s3FileStorage` token.
+- `sftpFileStorageProvider` — `eridu-tech/file-storage/sftp-file-storage-adapter`; requires a `pool` DI token and registers the `sftpFileStorage` token.
+- `signedFileStorageProvider` — `eridu-tech/file-storage/signed-file-storage-adapter`; requires an `adapter` DI token plus `urlAdapter` and registers the `signedFileStorage` token.
+- `webdavFileStorageProvider` — `eridu-tech/file-storage/webdav-file-storage-adapter`; requires a `client` DI token and registers the `webdavFileStorage` token.
+- `fileStorageResolverProvider` — `eridu-tech/file-storage`; registers the `fileStorageResolver` token. Its `adapters` setting maps adapter aliases to DI tokens, `defaultAdapter` optionally selects one, and the resolver is initialized automatically after `container.init()`.
+
+The adapter providers accept the `enhance` setting where the adapter supports plugins. `fileStorageResolverProvider` expects its adapter tokens to resolve to [`ISignedFileStorageAdapter`](/api/file-storage/contracts/type-aliases/isignedfilestorageadapter/) values, so `signedFileStorageProvider` is typically used to wrap a file-storage adapter provider before registering it as a resolver adapter:
+
+```ts file=./samples/file-storage-providers.ts
 
 ```
 

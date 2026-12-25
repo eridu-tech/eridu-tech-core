@@ -16,12 +16,15 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyLockFactoryResolver` class creates an [`ILockFactoryResolver`](/docs/components/concurrency/lock/lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
+The `ProxyLockFactoryResolver` class creates an [`ILockFactoryResolver`](/docs/components/concurrency/lock/lock_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback. Import it from `eridu-tech/lock`.
 
-The returned proxy implements both `ILockFactoryResolver` and `ILockFactory`:
+Its settings accept `get`, a plain callback typed as `InvocableFn<[], ILockFactoryResolver<TAdapters>>`, as well as the optional `defaultTtl` and `createLockId` settings; `ProxyLockFactoryResolverSettings` builds on `ProxyResolverSettings` from `eridu-tech/utilities/contracts`.
 
-- `use(adapterName)` selects an adapter on the resolved `LockFactoryResolver`.
+The returned proxy implements `ILockFactoryResolver`, which extends `ILockFactory`:
+
+- `use(adapterName)` selects an adapter on the resolved `LockFactoryResolver` and returns a lightweight lock factory whose locks implement `ILock` (including `runStream`).
 - `create(key, settings)` creates a lock through the resolver's default adapter.
+- `clear()` removes every lock entry managed by the resolver's default adapter.
 
 The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
 
@@ -74,6 +77,20 @@ Because the proxy implements `ILockFactoryResolver`, it can be passed straight t
 ```ts file=./samples/lock-factory-resolver-di-factory-with-middleware.ts
 
 ```
+
+## Provider functions
+
+Every lock implementation ships with a DI provider function. Resolver providers are exported from `eridu-tech/lock` and adapter providers are exported from the adapter module entry points.
+
+- `lockFactoryResolverProvider` — `eridu-tech/lock` — registers a `LockFactoryResolver` exposed as `lockFactoryResolver`. `adapters` maps names to adapter DI tokens, `defaultAdapter` is optional, and the resolver is initialized after `container.init()`.
+- `memoryLockProvider` — `eridu-tech/lock/memory-lock-adapter` — registers a `MemoryLockAdapter` exposed as `memoryLock`. Accepts an optional `map` and clears the adapter state when the container is deinitialized.
+- `mongodbLockProvider` — `eridu-tech/lock/mongodb-lock-adapter` — registers a `MongodbLockAdapter` exposed as `mongodbLock`. The `database` setting is a DI token and `init()` runs after `container.init()`.
+- `redisLockProvider` — `eridu-tech/lock/redis-lock-adapter` — registers a `RedisLockAdapter` exposed as `redisLock`. The `database` setting is a DI token and `init()` runs after `container.init()`.
+- `kyselyLockProvider` — `eridu-tech/lock/kysely-lock-adapter` — registers a `KyselyLockAdapter` exposed as `kyselyLock`. The `database` setting is a DI token and the schema is created (`init()`) after `container.init()`.
+- `noOpLockProvider` — `eridu-tech/lock/no-op-lock-adapter` — registers a `NoOpLockAdapter` exposed as `noOpLock`.
+- `toLockProvider` — `eridu-tech/lock/to-lock-adapter` — registers a `ToLockAdapter` exposed as `toLock`. The `sharedLockAdapter` setting is a DI token resolving the wrapped `ISharedLockAdapter`.
+
+The providers that accept settings also support the `enhance` setting for applying middleware and plugins.
 
 ## Further information
 

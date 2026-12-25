@@ -18,14 +18,20 @@ seo:
 
 The `ProxyExecutionContext` class provides an [`IExecutionContext`](/docs/components/foundation/execution_context/execution_context_usage/) whose underlying execution context is resolved from a [DI container](/docs/components/foundation/di/).
 
+The proxy is container-agnostic. Its `ProxyExecutionContextSettings` only requires a `get` callback (a plain function typed as `InvocableFn<[], IExecutionContext>`, using the reusable `ProxyResolverSettings<IExecutionContext>` type from `eridu-tech/utilities/contracts`) that returns the execution context to delegate to. `get` is called on every operation. `ProxyExecutionContext` is exported from `eridu-tech/execution-context`.
+
 The proxy supports the `IExecutionContext` operations:
 
-- `run(invocable)` resolves the execution context and runs the invocable inside its context.
-- `runStream(iterable)` resolves the execution context and wraps the iterable so its own code runs inside that context's snapshot.
-- Reads such as `get`, `exists`, `missing`, `contains`, `getOr` and `getOrFail` resolve the execution context for each operation.
-- Mutations such as `put`, `add`, `update`, `remove` and `when` return an `IContext`. A chain of mutations reuses a single resolution, so chained mutations are applied to the same execution context.
+- `run(invocable)` and `bind(fn)` resolve the execution context and delegate to it.
+- `runStream(iterable)` resolves the execution context and wraps the `Iterable` or `AsyncIterable` so its own code runs inside that context's snapshot.
+- `isInScope()`, reads such as `get`, `exists`, `missing`, `contains`, `getOr` and `getOrFail`, and iteration through `keys()`, `values()` and `[Symbol.iterator]()` resolve the execution context for each operation.
+- Mutations such as `add`, `put`, `update`, `remove`, `clear`, the increment/decrement/push helpers and `when()` resolve the execution context for each operation, mutate it in place, and return `void`.
 
-The proxy resolves the execution context lazily, so it supports the container's configured lifetimes. Scoped registrations must be used inside `container.run()`, while singleton and transient registrations can be used once `container.init()` has been awaited. Create the proxy **before** calling `init()`.
+Because `get` is invoked lazily for every operation, the container must be initialized before any proxy method is called. The examples create the proxy before `container.init()`; it can be created before or after initialization.
+
+## Provider function
+
+`executionContextProvider` registers an `ExecutionContext` in the container. It accepts an `adapter` and an optional `enhance` callback, and returns an `executionContext` token. Import it from `eridu-tech/execution-context/execution-context-provider` (it is also re-exported from `eridu-tech/execution-context`). The provider registers a value, so all resolutions return the same execution context instance.
 
 ## Initial configuration
 
@@ -63,15 +69,13 @@ Read operations are resolved from the container and delegated to the execution c
 
 `getOrFail()` throws a `NotFoundExecutionContextError` when the token is missing. Import it from `eridu-tech/execution-context/contracts` to catch it.
 
-### 3. Chaining mutations
+### 3. Mutating values
 
-Mutating operations return an `IContext`, so a group of mutations can be chained:
+Each mutating operation resolves the execution context, mutates it in place, and returns `void`. Call mutations sequentially to apply a group of changes:
 
 ```ts file=./samples/execution-context-di-chain.ts
 
 ```
-
-The chain keeps the resolution of the execution context, so every mutation in it targets the same instance.
 
 ### 4. Conditional updates
 
@@ -81,15 +85,13 @@ You can conditionally update the context with `when()`:
 
 ```
 
-### 5. Scoped lifetime
+### 5. Running streams through the proxy
 
-A scoped registration is resolved for each operation, so the proxy has to be used inside `container.run()`:
+`runStream()` resolves the execution context and delegates to its `runStream()`, so the stream's own code runs inside that execution context's snapshot:
 
-```ts file=./samples/execution-context-di-scoped.ts
+```ts file=./samples/execution-context-di-stream.ts
 
 ```
-
-Resolving the proxy outside of a scope throws an error.
 
 ## Further information
 

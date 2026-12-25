@@ -6,8 +6,8 @@ const withSyncLogSpan = withSyncLogSpanFactory<"console" | "no-op">(logResolver)
 
 const parseConfig = (raw: string): string => raw.trim();
 
-// Wrap with a span using the default transport (`console`)
+// Wrap with a span using the default adapter (`console`)
 const wrappedParseConfig = use(parseConfig, withSyncLogSpan("config.parse"));
 
-// Wrap with a span using a specific transport (`no-op`)
+// Wrap with a span using a specific adapter (`no-op`)
 const wrappedParseConfigSilently = use(parseConfig, withSyncLogSpan.use("no-op")("config.parse"));

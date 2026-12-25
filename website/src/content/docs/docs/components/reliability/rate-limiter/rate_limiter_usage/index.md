@@ -71,6 +71,16 @@ You can reset rate-limiter state to the allowed state manually.
 
 ```
 
+### Clearing all rate-limiters
+
+`RateLimiterFactory.clear()` removes every rate-limiter entry managed by its adapter:
+
+```ts file=./samples/rate-limiter-clear.ts
+
+```
+
+`clear()` delegates to the adapter's `removeByPrefix("")`, so every key becomes fresh.
+
 ### Checking rate-limiter state
 
 You can get the rate-limiter state by using the `getState` method, it returns [`RateLimiterState`](/api/rate-limiter/contracts/type-aliases/ratelimiterstate/).
@@ -121,7 +131,7 @@ The library includes 2 additional contracts:
 
 - [`IRateLimiter`](/api/rate-limiter/contracts/type-aliases/iratelimiter/) - Allows only for manipulating of the rate-limiter.
 
-- [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) - Allows only for creation of rate-limiters.
+- [`IRateLimiterFactory`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactory/) - Allows only for creation and clearing of rate-limiters.
 
 ## Further information
 

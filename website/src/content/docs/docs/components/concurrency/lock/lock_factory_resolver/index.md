@@ -15,6 +15,8 @@ seo:
 
 The `LockFactoryResolver` class provides a flexible way to configure and switch between different lock adapters at runtime.
 
+`ILockFactoryResolver` extends [`ILockFactory`](/api/lock/contracts/type-aliases/ilockfactory/), so a resolver can be used directly as a lock factory. Its `create()` and `clear()` methods delegate to the default adapter selected by `use()`.
+
 ## Initial configuration
 
 To begin using the `ILockFactoryResolver`, you will need to register all required adapters during initialization.
@@ -44,6 +46,14 @@ To begin using the `ILockFactoryResolver`, you will need to register all require
 > [!CAUTION]
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
+
+### 3. Creating and clearing locks directly
+
+Because the resolver extends `ILockFactory`, you can call `create` and `clear` directly on it. Both use the default adapter:
+
+```ts file=./samples/lock-factory-resolver-create.ts
+
+```
 
 ## Further information
 

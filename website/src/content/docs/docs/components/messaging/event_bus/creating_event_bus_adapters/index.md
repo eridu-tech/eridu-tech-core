@@ -31,6 +31,12 @@ Usage example:
 
 ```
 
+Adapters that propagate execution context can also verify serialization and restoration with the `eventBusAdapterExecutionContextTestSuite` function. Pass the adapter's `executionContext` and `serde`; the suite checks that serializable entries reach listeners and non-serializable entries are not propagated:
+
+```ts file=./samples/event-bus-adapter-execution-context-test-suite.ts
+
+```
+
 ## Implementing your custom IEventBus class
 
 In some cases, you may need to implement a custom [`EventBus`](/api/event-bus/) class to optimize performance for your specific technology stack. You can then directly implement the [`IEventBus`](/api/event-bus/contracts/type-aliases/ieventbus/) contract.

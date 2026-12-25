@@ -18,12 +18,15 @@ seo:
 
 The `ProxyCircuitBreakerFactoryResolver` class creates an [`ICircuitBreakerFactoryResolver`](/docs/components/reliability/circuit_breaker/circuit_breaker_factory_resolver/) whose underlying resolver is resolved from a [DI container](/docs/components/foundation/di/) through its `get` callback.
 
-The returned proxy implements both `ICircuitBreakerFactoryResolver` and `ICircuitBreakerFactory`:
+The returned proxy implements `ICircuitBreakerFactoryResolver`, which extends `ICircuitBreakerFactory`:
 
 - `use(adapterName)` selects an adapter on the resolved `CircuitBreakerFactoryResolver`.
 - `create(key, settings)` creates a circuit breaker through the resolver's default adapter.
+- `clear()` removes every entry managed by the resolver's default adapter.
 
-The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()` or `create()` before the container is initialized throws an error.
+`ProxyCircuitBreakerFactoryResolverSettings` builds on `ProxyResolverSettings<ICircuitBreakerFactoryResolver<TAdapters>>` from `eridu-tech/utilities/contracts`, so `get` is an `InvocableFn<[], TResolver>` and only plain functions are accepted.
+
+The proxy is wired to the container during `container.init()`. Create it **before** calling `init()`; calling `use()`, `create()` or `clear()` before the container is initialized throws an error.
 
 ## Initial configuration
 
@@ -74,6 +77,23 @@ Because the proxy implements `ICircuitBreakerFactoryResolver`, it can be passed 
 ```ts file=./samples/circuit-breaker-factory-resolver-di-factory-with-middleware.ts
 
 ```
+
+## Provider functions {#provider_functions}
+
+Adapter providers and the resolver provider are exported from their module entrypoints. Each `database` setting and each entry of `adapters` is a DI token resolved from the container.
+
+- `memoryCircuitBreakerProvider(settings?)` — `eridu-tech/circuit-breaker/memory-circuit-breaker-adapter`; registers `memoryCircuitBreaker` and calls the adapter's synchronous `deInit()` when the container is deinitialized.
+- `redisCircuitBreakerProvider({ database, ...settings })` — `eridu-tech/circuit-breaker/redis-circuit-breaker-adapter`; registers `redisCircuitBreaker` and calls `init()` after container initialization.
+- `mongodbCircuitBreakerProvider({ database, ...settings })` — `eridu-tech/circuit-breaker/mongodb-circuit-breaker-adapter`; registers `mongodbCircuitBreaker` and calls `init()` after container initialization.
+- `kyselyCircuitBreakerProvider({ database, ...settings })` — `eridu-tech/circuit-breaker/kysely-circuit-breaker-adapter`; registers `kyselyCircuitBreaker` and calls `init()` after container initialization.
+- `noOpCircuitBreakerProvider()` — `eridu-tech/circuit-breaker/no-op-circuit-breaker-adapter`; registers `noOpCircuitBreaker`.
+- `circuitBreakerFactoryResolverProvider({ adapters, defaultAdapter?, ...settings })` — `eridu-tech/circuit-breaker`; registers `circuitBreakerFactoryResolver` and calls `init()` on the resolver after container initialization.
+
+The provider settings accept the same adapter or resolver options as their constructors, except `database` (adapter providers) and `adapters` (resolver provider) take DI tokens.
+
+> [!NOTE]
+>
+> The Redis, MongoDB and Kysely providers run `init()` automatically after `container.init()`. The memory provider clears its state before deinitialization; the MongoDB and Kysely providers do not drop their schema on container deinitialization, so call `deInit()` on the resolved adapter when you need to remove it.
 
 ## Further information
 

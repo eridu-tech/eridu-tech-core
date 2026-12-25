@@ -22,11 +22,13 @@ await cache.put(validUserToken, {
     age: 30,
 });
 
+// `put` does not validate, so the invalid value is stored as given
 await cache.put(invalidUserToken, {
     name: "Jane",
     email: "not-an-email",
     age: 25,
 });
 
-// Throws a ValidationError because the email is not valid
+// Reading through the token validates the value and throws a ValidationError
+// because the email is not valid
 await cache.get(invalidUserToken);

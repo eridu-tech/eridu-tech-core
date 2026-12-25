@@ -20,7 +20,9 @@ seo:
 `eridu-tech/http-router/middlewares` exports standalone middleware for the
 [Winter TC](https://wintertc.org/) fetch standard. A middleware is a plain
 function with the signature
-`(request: Request, next: WinterTcRequestHandler) => Promise<Response>`, and the
+`(request: Request, next: WinterTcRequestHandler) => Promise<Response>`, or an
+invocable object (`IWinterTcMiddlewareObject`) exposing the same signature as
+`invoke(request, next)`; `WinterTcMiddleware` accepts either form. The
 combinators return standard `(request: Request) => Promise<Response>` handlers.
 
 Because everything is expressed with the standard `Request` and `Response`
@@ -59,13 +61,16 @@ middleware runs around it:
 `withTempFileStorage({ adapter, multipartSettings, createFileId })` parses
 `multipart/form-data` requests before the next handler runs. File parts are
 written through an `ITempFileStorageAdapter` and exposed as `LazyFile` values,
-so reading them does not buffer the whole upload in memory.
+so reading them does not buffer the whole upload in memory. The request passed
+to `next` is a `ParsedMultipartRequest` whose `formData()` returns the
+already-parsed fields.
 
 ```ts file=./samples/with-temp-file-storage.ts
 
 ```
 
-- `ToTempFileStorageAdapter` reuses any `IFileStorageAdapter` as temp storage:
+- `ITempFileStorageAdapter` exposes `putStream`, `getStream`, and `clear`, and
+  `ToTempFileStorageAdapter` reuses any `IFileStorageAdapter` as temp storage:
   the S3 bucket in the examples above, or the file system, FTP, SFTP, or WebDAV.
 - The bucket must already exist, or be created once with
   `await s3FileStorageAdapter.init()`.
@@ -73,10 +78,13 @@ so reading them does not buffer the whole upload in memory.
   `maxFileSize`, and `maxTotalSize` plus `maxParts`. Defaults match the
   underlying parser: an 8 KB header, 2 MB per part, 1000 parts, and
   `maxFileSize × 20 + 1 MB` in total.
+- `createFileId` creates unique ids for stored files and for parts without a
+  field name. It accepts a function or an invocable object and defaults to
+  UUID v4.
 - Non-multipart requests are passed through unchanged.
-- An unparsable body throws `MultipartParsingError` with the parser error on
+- An unparsable body throws `MultipartParsingHttpError` with the parser error on
   `cause`, and a stored part that has disappeared throws
-  `TempFileNotFoundError`.
+  `TempFileNotFoundHttpError`.
 - The middleware only writes temp files; it never deletes them. Call
   `adapter.clear()` on an interval to remove unused data, for example from the
   job scheduler of your choice or a `setInterval` timer.

@@ -17,11 +17,11 @@ seo:
         - "Dependency Injection"
 ---
 
-The `eridu-tech/di` component provides an Inversion of Control (IoC) container for managing service registrations, dependency resolution, and object lifetimes.
+The `eridu-tech/di` component provides an Inversion of Control (IoC) container for managing service registrations and dependency resolution.
 
 ### Initial Configuration
 
-To begin using the DI container, create a `Container` instance and provide an [`IExecutionContext`](/docs/components/foundation/execution_context/execution_context_usage/):
+To begin using the DI container, create a `Container` instance and provide an `IContainerAdapter`. The initial configuration below uses the eager adapter and registers the [`ExecutionContext`](/docs/components/foundation/execution_context/execution_context_usage/) through `executionContextProvider`:
 
 ```ts file=./samples/container.ts
 
@@ -35,41 +35,39 @@ The container follows a strict lifecycle.
 
 #### Register Services and Container Hooks
 
-Register your services by defining their lifespans, dependencies, and service factories. Register hooks that will run after container initialization or de-initialization. All registrations must occur before initialization. The following methods are used to register services: [`registerFactory`](#register_factory), [`registerValue`](#register_value), [`registerDynamic`](#dynamic), [`registerAlias`](#register_alias). The following are used to register container hooks: [`onAfterInit`](#container_hooks) and [`onBeforeDeInit`](#container_hooks).
+Register your services by defining their dependencies and service factories or values. Register hooks that will run after container initialization or before de-initialization. All registrations must occur before initialization. The following methods are used to register services: [`registerFactory`](#register_factory), [`registerValue`](#register_value), [`alias`](#register_alias), and [`registerProvider`](#providers). The following are used to register container hooks: [`onAfterInit`](#container_hooks) and [`onBeforeDeInit`](#container_hooks).
 
 > [!NOTE]
 >
-> Services and hooks can only be registered before the container is initialized. Once the container is initialized, registering new services or hooks will throw [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+> Container hooks and `fork()` must be called before the container is initialized. Calling `onAfterInit()`, `onBeforeDeInit()`, or `fork()` after `init()` throws [`LateRegistrationDiError`](#late_registration_di_error).
 
 #### Initialize and Activate the Container
 
-Call `init()` to prepare the container. The method `init()` executes all registered initialization hooks.
+Call `init()` to prepare the container. The method `init()` builds all registered services and awaits all registered initialization hooks.
 
 > [!NOTE]
 >
-> The current implementation of `IContainer` is _**eager**_. The container will instantiate all services ahead of time rather than lazily upon first resolution. The current implementation also validates the dependency graph when `init()` is called.
+> The current implementation of `IContainer` is _**eager**_. The container instantiates all services ahead of time rather than lazily upon first resolution, and it validates the dependency graph when `init()` is called.
 
 #### Use the Container
 
-Resolve service instances and run scoped executions. The following methods are used to resolve services: [`resolve`](#resolve), [`resolveOr`](#resolve_or), [`resolveOrFail`](#resolve_or_fail). The following method is used to check if a service is resolvable: [`has`](#has). The following method is used to run scoped executions: [`run`](#scoped).
+Resolve service instances. The following methods are used to resolve services: [`resolve`](#resolve), [`resolveOr`](#resolve_or), [`resolveOrFail`](#resolve_or_fail). The following method is used to check if a service is resolvable: [`has`](#has).
 
 > [!NOTE]
 >
-> Services can only be resolved while the container is in an active state (after initialization and before de-initialization). Resolving services before initialization or after de-initialization will throw [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+> Resolve services after `container.init()` has completed and before `container.deInit()`. `resolve()` returns `null` for a service that has not been built or is not registered.
 
 #### De-Initialize the Container
 
-Call `deInit()` to tear down the container. The method `deInit()` executes all registered de-initialization hooks.
+Call `deInit()` to tear down the container. The method `deInit()` awaits all registered de-initialization hooks and clears all registrations and built services.
 
 ### Tokens
 
-A **token** is the key that identifies a service in the container. It is used both to **register** a service and to **resolve** it later. A token can be either a _**class constructor**_ or a _**generic token**_ created via `genericToken()`.
+A **token** is the key that identifies a service in the container. It is used both to **register** a service and to **resolve** it later. Create a token with `diToken<TService>(label)`. The label is used in error messages, and the type parameter is used only for static inference. Use `optionalDiToken(token)` to create an optional dependency token that may resolve to `null`.
 
-To create a token using `genericToken()`, pass a string describing the service and an optional phantom type parameter. The phantom type exists purely for static type checking. It holds no runtime value and is used by TypeScript to infer the correct service type upon resolution.
+#### Typed tokens
 
-#### Generic token
-
-Example of a generic token created with the `genericToken` method:
+Example of a token created with `diToken`:
 
 ```ts file=./samples/generic-token.ts
 
@@ -81,9 +79,9 @@ The `Database` service interface:
 
 ```
 
-#### Class constructor token
+#### Class-typed tokens
 
-Example of a class constructor used as a token:
+A class can be used as the type parameter of a token:
 
 ```ts file=./samples/class-constructor-token.ts
 
@@ -95,40 +93,34 @@ The `Database` class:
 
 ```
 
-### Lifetime
+### Service lifetime
 
-When registering a service, you also define its lifetime. There are four different service lifetimes:
-
-- **Singleton** — The container creates a single instance of the service for its entire lifetime and shares it across every resolve call and scope.
-
-- **Scoped** — The container creates one instance of the service per [`run()`](#scoped) scope and shares it whenever you resolve the service within that scope. For more details, see the [scoped execution](#scoped) section.
-
-- **Transient** — The container creates a new instance of the service every time you resolve the service and never shares it.
-
-- **Dynamic** — The service is declared but has no service factory registered with it. The service factory will be provided dynamically within a [`run()`](#scoped) scope before it can be resolved. For more details, see the [dynamic registration](#dynamic) section.
+Every service registered in the container has a **singleton** lifetime. The eager adapter builds every registered service during `init()` and returns the same instance from every resolve call. Services are discarded when `deInit()` clears the container.
 
 ### Registration
 
-The container provides four registration methods:
+The container provides the following registration methods:
 
-- **`registerFactory`** — Registers a service using a factory function that creates the instance. Use it to register **Singleton**, **Scoped**, or **Transient** services with full control over how the instance is constructed.
-- **`registerValue`** — Registers a pre-constructed value or constant. Values are always resolved as singletons.
-- **`registerDynamic`** — Registers a token whose value is not known at registration time and is provided later at runtime, per [`run()`](#scoped) scope.
-- **`registerAlias`** — Registers an additional token for an existing service, so both tokens resolve the same instance.
+- **`registerFactory`** — Registers a service using a factory function or object that builds the instance.
+- **`registerValue`** — Registers a pre-constructed value or constant.
+- **`alias`** — Registers an additional token for an existing service, so both tokens resolve the same instance.
+- **`registerProvider`** — Registers the services of a provider factory or provider function and returns their tokens.
 
 #### `registerFactory` {#register_factory}
 
-Use `registerFactory()` to register a **Singleton**, **Scoped**, or **Transient** service using a service factory function. It takes the following arguments:
+Use `registerFactory()` to register a service using a factory. It takes the following arguments:
 
-- **`token`** — The key that identifies the service.
+- **`label`** — Human-readable name for the service, used in error messages.
 
-- **`deps`** — The dependencies required by the service, defined as a record where each value is a **token** identifying a dependency. Pass an empty object literal `{}` if the service has no dependencies.
+- **`deps`** — The dependencies required by the service, defined as a record where each value is a **token** identifying a dependency. This setting is optional and defaults to `{}`.
 
-- **`factory`** — [`invocable`](/docs/components/utilities/invocable/) (function or object with `invoke` method) that creates and returns the service instance. It receives a record of resolved dependencies as its first argument and the [`execution context`](/docs/components/foundation/execution_context/execution_context_usage/) as its second argument. The factory can also be `async` and return a `Promise`.
+- **`factory`** — [`invocable`](/docs/components/utilities/invocable/) (function or object with `invoke` method) that creates and returns the service instance. It receives a record of resolved dependencies as its argument. The factory may return any value, including a `Promise`; container lifecycle listeners await promise-valued dependencies before receiving them. To use the [`execution context`](/docs/components/foundation/execution_context/execution_context_usage/), inject its token as a dependency.
 
-- **`lifetime`** — The lifetime of the service. Must be either `LIFETIME.SINGLETON`, `LIFETIME.TRANSIENT` or `LIFETIME.SCOPED`.
+- **`enhance`** — Optional synchronous callback that receives the instance the registration produces and returns the instance that replaces it. Hooks and injected dependencies see the enhanced instance. The curried `withPlugin(plugins)` and `use(middlewares)` forms both return the `(instance) => instance` shape that `enhance` expects.
 
-- **`enhance`** — Optional synchronous callback that receives the instance the registration produces and returns the instance that replaces it. It runs each time an instance is produced: once for a singleton, once per scope, and on every transient resolution. Hooks and injected dependencies see the enhanced instance.
+- **`onAfterInit`** / **`onBeforeDeInit`** — Optional service lifecycle listeners (one callback or an array) that receive the resolved singleton instance. `onAfterInit` runs after container initialization and `onBeforeDeInit` runs before de-initialization.
+
+`registerFactory()` returns the new `DiToken` for the service.
 
 Here is a simple example of `registerFactory()` with no dependencies:
 
@@ -154,7 +146,7 @@ The `REQUEST_ID` token:
 
 ```
 
-Here is an example of `registerFactory()` that reads a value from the `executionContext`:
+Here is an example of a service that injects the `executionContext` and reads a value from it when used:
 
 ```ts file=./samples/register-factory-execution-context.ts
 
@@ -186,15 +178,7 @@ Use `registerValue()` to register values as singletons.
 
 ```
 
-A value registration also accepts an optional `enhance` callback, which runs when the value is produced:
-
-```ts
-container.registerValue({
-    token: CONFIG,
-    value: rawConfig,
-    enhance: withPlugin(withConfigDefaults()),
-});
-```
+`registerValue()` accepts a `label`, the `value`, optional service lifecycle listeners, and the optional `enhance` callback. The `enhance` setting is shared with `registerFactory()` through `RegisterValueSettings` and `RegisterFactorySettings`.
 
 #### Grouping Registrations {#grouping_registrations}
 
@@ -212,25 +196,33 @@ The `Log` services:
 
 > [!TIP]
 >
-> Grouping registrations is the recommended way to organize your registrations. Keep each group focused on a single concern.
+> Grouping registrations into dedicated functions or provider factories keeps each group focused on a single concern.
 
-#### `registerAlias` {#register_alias}
+#### Provider functions and provider factories {#providers}
 
-Use `registerAlias()` to expose an existing service under an additional token. Resolving the alias resolves the same instance as its target.
+A **provider factory** registers related services and returns their tokens. It is a function (or object with an `invoke` method) that receives a `ProviderFactoryRegister` and returns a record of tokens. `ProviderFactoryRegister` combines service registration, nested provider registration, and container listener registration, so providers can register services, further providers, and lifecycle hooks.
 
-- **`target`** — The token of the already-registered service to alias.
-- **`alias`** — The new token that resolves the same service as `target`.
-- **`enhance`** — Optional synchronous callback that enhances the alias resolution only; the target service resolves unchanged.
+Use `defineProviderFactory(factory)` from `eridu-tech/di/contracts` to type inline provider factories while preserving their exported token types. Call `container.registerProvider(provider)` to run a provider and receive the tokens it returns.
 
-Aliases are registered as **Singleton** services that depend on their target, so the target must be a registered **Singleton** — a value registered with [`registerValue()`](#register_value) qualifies.
+Provider functions are exported for all built-in implementations from their module entrypoints. Examples relevant to these foundation components:
+
+- `executionContextProvider` — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
+- `superJsonSerdeProvider` — from `eridu-tech/serde/super-json-serde`; registers a `SuperJsonSerde` under the `superJsonSerde` token.
+- `noOpSerdeProvider` — from `eridu-tech/serde/no-op-serde`; registers a `NoOpSerde` under the `noOpSerde` token.
+
+Provider settings usually accept the tokens a provider depends on and an optional `enhance` callback. Resolver providers (for example `cacheResolverProvider`) register resolver contracts that extend their target contract, such as `ICacheResolver` extending `ICache`; resolver classes implement the target contract methods by delegating to `use()`, so a resolved resolver can be used directly as the resolved cache, factory, log, or file storage.
+
+```ts file=./samples/provider-function.ts
+
+```
+
+#### `alias` {#register_alias}
+
+Use `alias()` to expose an existing service under an additional token. It takes a `label` for the alias and the `service` token of the already-registered service, and returns the new alias token. Resolving the alias resolves the same instance as its target, so `enhance` applied to the target is reflected through the alias:
 
 ```ts file=./samples/register-alias.ts
 
 ```
-
-#### Registering a Service as Dynamic
-
-Registering a service as dynamic is covered in its own section. For details on how to register and use dynamic services, see the [Dynamic Registration](#dynamic) section.
 
 ### Resolving a Service
 
@@ -250,7 +242,7 @@ Returns the service if found, `null` otherwise:
 
 #### `resolveOr` {#resolve_or}
 
-Returns the service if found, otherwise returns the provided default value:
+Returns the service if found, otherwise returns the provided default value. The default may be a value or a lazy factory function:
 
 ```ts file=./samples/resolve-or.ts
 
@@ -258,7 +250,7 @@ Returns the service if found, otherwise returns the provided default value:
 
 #### `resolveOrFail` {#resolve_or_fail}
 
-Returns the service if found, otherwise throws `CanNotResolveServiceDiError`:
+Returns the service if found, otherwise throws `ServiceNotFoundDiError`:
 
 ```ts file=./samples/resolve-or-fail.ts
 
@@ -274,33 +266,11 @@ Returns `true` if the token can be resolved, or `false` otherwise.
 
 > [!NOTE]
 >
-> The method `has()` checks whether a service **can be resolved**, not whether it is registered.
+> The method `has()` checks whether a service **can be resolved**, not whether a token is registered.
 
-> [!WARNING]
->
-> Calling `has()` may invoke service factories as a side effect.
+### Execution context values in services
 
-### Scoped
-
-The `run()` method creates an isolated scope where scoped services are resolved once and then discarded.
-
-```ts file=./samples/scoped-execution.ts
-
-```
-
-> [!NOTE]
->
-> Before calling `run()`, the container **must be initialized** by calling and awaiting `init()`.
-
-### Dynamic
-
-Use `registerDynamic()` when a token's value is not known at registration time and must be provided later at runtime — for example, values derived from an incoming request:
-
-```ts file=./samples/register-dynamic.ts
-
-```
-
-Dynamic values are set at runtime using the `IDynamicServiceRegister` interface, inside a scoped [`run()`](#scoped) execution.
+Services can inject the `executionContext` token registered by `executionContextProvider` and read per-request values from it when the service is used. Because services are singletons built during `init()`, set request-scoped values inside `executionContext.run()` and read them at call time:
 
 ```ts file=./samples/dynamic-value-set.ts
 
@@ -312,80 +282,41 @@ The `RequestHandler`:
 
 ```
 
-`IDynamicServiceRegister` exposes `get()`, `getOrFail()` and `has()` to retrieve values from the execution context, alongside `set` which stores a value in it.
+### Dependency graph
 
-For example, `CORRELATION_ID` is another dynamic token (registered with `registerDynamic()`) whose value may already be present in the execution context:
+The container resolves a service's `deps` tokens before building the service. During `init()`, the eager adapter builds services in dependency order and throws `ValidationDiError` when a cycle is detected. A missing required dependency fails initialization.
 
-```ts file=./samples/dynamic-value-callback.ts
+Use `optionalDiToken(token)` to make a dependency optional. The returned token keeps the same `contextKey` and resolves `null` when no service is registered for it, while accepting the registered value when one exists:
 
-```
-
-`IDynamicServiceRegister` also provide following methods: `getOrFail()` throws `CanNotResolveServiceDiError` when no value is available, and `has()` lets you check for a value without reading it.
-
-The methods `get()`, `has()` and `getOrFail()` only consider a token as existing when it is **registered as dynamic** **and** has a value in the execution context. if the token is not registered as dynamic, or it is registered as dynamic but has no value in the execution context it will not considered as existing.
-
-> [!WARNING]
->
-> `set()` writes the value **directly to the execution context**. If the token already has a value in the execution context, that value is **implicitly overwritten**. If the token does not exist in the execution context yet, the value is stored with the token as key.
-
-> [!NOTE]
->
-> Dynamic values are **saved to and retrieved from the execution context**. `set()` stores the value in the execution context, while `get()`, `has()` and `getOrFail` read it from there.
-
-### Lifetime Relationship
-
-The container validates the lifetime relationships between a service and its declared dependencies, enforcing the rules described below. Any relationship not listed above throws `InvalidGraphDiError`.
-
-- **Singleton** can depend on **Singleton**
-- **Scoped** can depend on **Singleton**, **Scoped** or **Dynamic**
-- **Transient** can depend on **Singleton**, **Scoped**
-- **Dynamic** cannot depend on any other service lifetime
-
-> [!NOTE]
->
-> The current implementation of `IContainer` will validate the dependency graph at `init()` or when a service is overridden with [`overrideFactory()`](#overriding_registrations).
-> If any invalid relationship is found, `InvalidGraphDiError` will be thrown.
-
-> [!NOTE]
->
-> Only a **Scoped** service can depend on a **Dynamic** service. A **Transient** service cannot depend directly on a **Dynamic** service.
-> A **Dynamic** service cannot depend on others, even on other **Dynamic** services.
-
-Example of a valid relationship — a transient service depending on a singleton service:
-
-```ts file=./samples/valid-relationship-transient-singleton.ts
-
-```
-
-The dependency chain used below:
-
-```ts file=./samples/dependency-chain.ts
-
-```
-
-Example of an invalid relationship — a singleton service depending on a transient service:
-
-```ts file=./samples/invalid-relationship-singleton-transient.ts
+```ts file=./samples/optional-dependency.ts
 
 ```
 
 ### Container Hooks {#container_hooks}
 
-You can register multiple initialization hooks by calling `onAfterInit()` multiple times, and multiple de-initialization hooks by calling `onBeforeDeInit()` multiple times. Initialization hooks run when `container.init()` is called, while de-initialization hooks run when `container.deInit()` is called.
+You can register multiple initialization hooks by calling `onAfterInit()` multiple times, and multiple de-initialization hooks by calling `onBeforeDeInit()` multiple times. Initialization hooks run when `container.init()` is called, while de-initialization hooks run when `container.deInit()` is called. Each method accepts one listener or an array of listeners, and listeners may be async.
 
-Both `onAfterInit()` and `onBeforeDeInit()` accept an optional record that maps argument names to **tokens**. The container resolves those tokens before the listener runs and passes the resolved values to it. When no record is passed, the listener receives no arguments.
+Both `onAfterInit()` and `onBeforeDeInit()` accept an optional record that maps argument names to **tokens**. The container resolves those tokens (awaiting promise values) before the listener runs and passes the resolved values to it. When no record is passed, the listener receives no arguments.
 
 > [!NOTE]
 >
-> Hooks must be registered before `container.init()` is called. Calling `onAfterInit()` or `onBeforeDeInit()` after `container.init()` throws [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+> Hooks must be registered before `container.init()` is called. Calling `onAfterInit()` or `onBeforeDeInit()` after `container.init()` throws [`LateRegistrationDiError`](#late_registration_di_error).
 
 ```ts file=./samples/container-hooks.ts
 
 ```
 
+#### Service lifecycle hooks {#service_hooks}
+
+`registerFactory()` and `registerValue()` settings also accept optional `onAfterInit` and `onBeforeDeInit` listeners (one callback or an array). They receive the resolved service instance; `onAfterInit` runs after container initialization and `onBeforeDeInit` runs before de-initialization. Hooks see the instance produced by a registration's `enhance` callback.
+
+```ts file=./samples/service-hooks.ts
+
+```
+
 ### Overriding Registrations {#overriding_registrations}
 
-To override a registered service factory, use `overrideFactory()`; to override a registered singleton value, use `overrideValue()`. A service can only be overridden once. If the token is not registered, is registered as dynamic, or has already been overridden, a [`CanNotOverrideServiceDiError`](#can_not_override_service_di_error) is thrown.
+To replace a registered service factory, use `overrideFactory()`; to replace a registered value, use `overrideValue()`. Both accept the `token` of the target registration plus the same factory or value settings, including `deps`, `enhance`, `onAfterInit`, and `onBeforeDeInit`.
 
 > [!TIP]
 >
@@ -393,15 +324,23 @@ To override a registered service factory, use `overrideFactory()`; to override a
 
 > [!NOTE]
 >
-> Overriding a registration is **forbidden after the container is initialized**. Calling `overrideFactory()` or `overrideValue()` after `container.init()` throws [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+> Call `overrideFactory()` or `overrideValue()` before `container.init()` so the eager container builds the overridden registration.
 
 ```ts file=./samples/override-registrations.ts
 
 ```
 
+### Forbidding Tokens {#forbidding_tokens}
+
+`forbid(tokens)` marks one or more tokens as forbidden. Resolving a forbidden token or building a service that depends on one throws `ForbiddenDepDiError`, and lifecycle listeners whose dependencies include a forbidden token are skipped. This is test tooling for asserting that code does not use or depend on specific services.
+
+```ts file=./samples/error-can-not-register-service.ts
+
+```
+
 ### Forking a Container {#forking_a_container}
 
-The `fork()` method creates a child container that inherits all registrations and overrides from the parent at the moment of forking. After that, the two containers are fully isolated: registering or overriding services in the child does not affect the parent, and registering or overriding services in the parent does not affect the child.
+The `fork()` method creates a child container that inherits all registrations, overrides, lifecycle listeners, and forbidden tokens from the parent at the moment of forking. After that, the two containers are fully isolated: registering or overriding services in the child does not affect the parent, and registering or overriding services in the parent does not affect the child.
 
 > [!TIP]
 >
@@ -409,7 +348,7 @@ The `fork()` method creates a child container that inherits all registrations an
 
 > [!NOTE]
 >
-> Forking is forbidden after the container is initialized. Calling `fork()` after `container.init()` throws [`InvalidMethodCallDiError`](#invalid_method_call_di_error).
+> Forking is forbidden after the container is initialized. Calling `fork()` after `container.init()` throws [`LateRegistrationDiError`](#late_registration_di_error).
 
 ```ts file=./samples/fork-container.ts
 
@@ -417,85 +356,44 @@ The `fork()` method creates a child container that inherits all registrations an
 
 ### Errors
 
-Most errors expose an error flag via the `flag` class field, along with detailed context via the `info` class field.
+DI errors are exported from `eridu-tech/di/contracts`. Use `isDiError(value)` to check whether a value is one of them; `DI_ERRORS` and `AllDiErrors` expose the error set.
 
-- [`CanNotResolveServiceDiError`](#can_not_resolve_service_di_error) — thrown when a service cannot be resolved.
-- [`InvalidGraphDiError`](#invalid_graph_di_error) — thrown when the service graph is invalid.
-- [`CanNotRegisterServiceDiError`](#can_not_register_service_di_error) — thrown when a service cannot be registered.
-- [`CanNotOverrideServiceDiError`](#can_not_override_service_di_error) — thrown when a registration cannot be overridden.
-- [`InvalidMethodCallDiError`](#invalid_method_call_di_error) — thrown when a container method is called at an invalid time or context.
+- [`ServiceNotFoundDiError`](#service_not_found_di_error) — thrown when a service is not registered.
+- [`LateRegistrationDiError`](#late_registration_di_error) — thrown when lifecycle listener registration or `fork()` is called after initialization.
+- [`ForbiddenDepDiError`](#forbidden_dep_di_error) — thrown when a forbidden token is resolved or depended on.
+- [`ValidationDiError`](#validation_di_error) — thrown when validation fails, such as a dependency cycle during `init()`.
 
-#### `CanNotRegisterServiceDiError` {#can_not_register_service_di_error}
+#### `ServiceNotFoundDiError` {#service_not_found_di_error}
 
-Thrown when a service cannot be registered. It has the following flags:
+Thrown when a required service is not registered, for example by `resolveOrFail()` or when resolving a listener dependency. It exposes the unresolved `token`.
 
-- `ALREADY_REGISTERED` — thrown when the token already has a registration.
-- `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_IS_NOT_DYNAMIC` — thrown when the token provided to a dynamic service provider is not a dynamic token.
-- `DYNAMIC_SERVICE_PROVIDER_REGISTRATION_TOKEN_DO_NOT_EXIST` — thrown when the token provided to a dynamic service provider does not exist.
-
-Here is an example where `CanNotRegisterServiceDiError` is thrown.
-
-```ts file=./samples/error-can-not-register-service.ts
-
-```
-
-#### `InvalidGraphDiError` {#invalid_graph_di_error}
-
-Thrown when the service graph is invalid. It has the following flags:
-
-- `INVALID_EDGE_RELATIONSHIP` — thrown when a service depends on another service with an incompatible lifetime.
-- `CYCLE_DEPENDENCY` — thrown when there is a dependency cycle among services.
-- `UNDECLARED_DEPENDENCIES` — thrown when a declared dependency is not registered.
-
-Here is an example where `InvalidGraphDiError` is thrown.
-
-```ts file=./samples/error-invalid-graph.ts
-
-```
-
-#### `CanNotResolveServiceDiError` {#can_not_resolve_service_di_error}
-
-Thrown when a service cannot be resolved. It has the following flags:
-
-- `NOT_REGISTERED_TOKEN` — thrown when the token is not registered.
-- `SCOPED_SERVICE_OUTSIDE_RUN` — thrown when a scoped service is resolved outside a [`run()`](#scoped) scope.
-- `DYNAMIC_SERVICE_OUTSIDE_RUN` — thrown when a dynamic service is resolved outside a [`run()`](#scoped) scope.
-- `TRANSIENT_SERVICE_DEPEND_ON_SCOPED_WHO_CALLED_OUTSIDE_RUN` — thrown when a transient service depends on a scoped service and is resolved outside a [`run()`](#scoped) scope.
-- `RESOLVED_VALUE_IS_NULL` — thrown when the resolved value is `null`.
-- `NO_DYNAMIC_VALUE_SET_FOR_TOKENS` — thrown when a dynamic token has no value set.
-- `DYNAMIC_SERVICE_PROVIDER_NOT_DYNAMIC_TOKEN` — thrown when the token provided to a dynamic service provider is not a dynamic token.
+Here is an example where `ServiceNotFoundDiError` is thrown.
 
 ```ts file=./samples/error-can-not-resolve-service.ts
 
 ```
 
-#### `CanNotOverrideServiceDiError` {#can_not_override_service_di_error}
+#### `LateRegistrationDiError` {#late_registration_di_error}
 
-Thrown when a registration cannot be overridden. It has the following flags:
+Thrown when lifecycle listener registration (`onAfterInit()`, `onBeforeDeInit()`) or `fork()` is called after the container has been initialized. It exposes the `method` that was called too late.
 
-- `TOKEN_NOT_REGISTERED` — thrown when the token is not registered.
-- `DYNAMIC_TOKEN` — thrown when the token is registered as dynamic and cannot be overridden.
-- `ALREADY_OVERRIDDEN` — thrown when the service has already been overridden.
-
-Here is an example where `CanNotOverrideServiceDiError` is thrown.
+Here is an example where `LateRegistrationDiError` is thrown.
 
 ```ts file=./samples/error-can-not-override-service.ts
 
 ```
 
-#### `InvalidMethodCallDiError` {#invalid_method_call_di_error}
+#### `ForbiddenDepDiError` {#forbidden_dep_di_error}
 
-Thrown when a container method is called at an invalid time or context. It has the following flags:
+Thrown when resolving a token marked with `forbid()` or when creating a service that depends on a forbidden token. It exposes the forbidden `token`.
 
-- `NOT_ACTIVE` — thrown when a method is called while the container is not active (not initialized).
-- `ALREADY_INITIALIZED` — thrown when a registration method is called after the container was initialized.
-- `INSIDE_RUN` — thrown when a method is called inside a [`run()`](#scoped) scope where it is not allowed.
-- `INSIDE_DYNAMIC_REGISTRATION` — thrown when a method is called inside the dynamic `registration` callback.
-- `OUTSIDE_RUN` — thrown when a method is called outside a [`run()`](#scoped) scope where a scope is required.
+#### `ValidationDiError` {#validation_di_error}
 
-Here is an example where `InvalidMethodCallDiError` is thrown.
+Thrown when container validation fails, for example when the eager adapter detects a dependency cycle while building services during `init()`.
 
-```ts file=./samples/error-invalid-method-call.ts
+Here is an example where `ValidationDiError` is thrown.
+
+```ts file=./samples/error-invalid-graph.ts
 
 ```
 
@@ -505,21 +403,23 @@ Here is an example where `InvalidMethodCallDiError` is thrown.
 
 The container exposes several contracts that separate concerns for different use cases:
 
-- `IServiceRegister` — for **registering** services ([`registerFactory`](#register_factory), [`registerValue`](#register_value), [`registerDynamic`](#dynamic), [`registerAlias`](#register_alias)) and registering container lifecycle hooks.
+- `IServiceRegister` — for **registering** services ([`registerFactory`](#register_factory), [`registerValue`](#register_value), [`alias`](#register_alias)).
+- `IProviderRegister` — for **registering** provider factories and provider functions ([`registerProvider`](#providers)).
 - `IServiceResolver` — for **resolving** services ([`resolve`](#resolve), [`resolveOr`](#resolve_or), [`resolveOrFail`](#resolve_or_fail), [`has`](#has)).
-- `IServiceOverrider` — for **overriding** existing registrations ([`overrideFactory`](#overriding_registrations), [`overrideValue`](#overriding_registrations)), useful for testing.
-- `IContainerScope` — for running scoped container executions ([`run`](#scoped)).
+- `IServiceOverrider` — for **overriding** registrations and forbidding tokens ([`overrideFactory`](#overriding_registrations), [`overrideValue`](#overriding_registrations), [`forbid`](#forbidding_tokens)), useful for testing.
+- `IContainerListeners` — for **container lifecycle listeners** ([`onAfterInit`](#container_hooks), [`onBeforeDeInit`](#container_hooks)).
 - `IContainerFork` — for **forking** a child container ([`fork`](#forking_a_container)), useful for testing.
-- `IDynamicServiceRegister` — for setting dynamic values at runtime ([`set`](#dynamic)).
+- `IContainer` — combines all of the above with asynchronous `init()` and `deInit()`.
 
 #### `IServiceRegister`
 
 - [`registerFactory(settings)`](#register_factory)
 - [`registerValue(settings)`](#register_value)
-- [`registerDynamic(token)`](#dynamic)
-- [`registerAlias(settings)`](#register_alias)
-- [`onAfterInit(handler)`](#container_hooks)
-- [`onBeforeDeInit(handler)`](#container_hooks)
+- [`alias(label, service)`](#register_alias)
+
+#### `IProviderRegister`
+
+- [`registerProvider(provider)`](#providers)
 
 #### `IServiceResolver`
 
@@ -530,16 +430,29 @@ The container exposes several contracts that separate concerns for different use
 
 #### `IServiceOverrider`
 
+- [`forbid(tokens)`](#forbidding_tokens)
 - [`overrideFactory(settings)`](#overriding_registrations)
 - [`overrideValue(settings)`](#overriding_registrations)
 
-#### `IContainerScope`
+#### `IContainerListeners`
 
-- [`run(settings)`](#scoped)
+- [`onAfterInit(listeners)`](#container_hooks)
+- [`onAfterInit(deps, listeners)`](#container_hooks)
+- [`onBeforeDeInit(listeners)`](#container_hooks)
+- [`onBeforeDeInit(deps, listeners)`](#container_hooks)
 
 #### `IContainerFork`
 
 - [`fork()`](#forking_a_container)
+
+### Related contracts and types
+
+- `DiToken`, `diToken()`, `optionalDiToken()` — typed service tokens and optional dependency tokens.
+- `ServiceFactory`, `IServiceFactoryObject`, `ServiceFactoryFn` — function and object service factories.
+- `ProviderFactory`, `ProviderFactoryFn`, `IProviderFactoryObject`, `ProviderFactoryRegister`, `defineProviderFactory()` — provider factories and their registration API.
+- `ServiceEnhancer`, `EnhancerSetting` — the `enhance` callback shape accepted by registrations and providers.
+- `ServiceListeners`, `ServiceListener` — service-level `onAfterInit` and `onBeforeDeInit` listeners.
+- `IContainerAdapter`, `IServiceRegisterAdapter`, `IServiceResolverAdapter`, `RegisterFactoryAdapterSettings` — the adapter contract used by `Container`.
 
 ## Further information
 

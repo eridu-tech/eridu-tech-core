@@ -7,7 +7,7 @@ const withMetadata = withMetadataFactory<"console" | "no-op">(logResolver);
 
 const loadUser = async (userId: string): Promise<string> => `user-${userId}`;
 
-// Scopes filePath, class and function metadata and uses the default transport
+// Scopes filePath, class and function metadata and uses the default adapter
 const wrappedLoadUser = use(
     loadUser,
     withMetadata({
@@ -20,7 +20,7 @@ const wrappedLoadUser = use(
     }),
 );
 
-// Bound to a specific transport (`no-op`)
+// Bound to a specific adapter (`no-op`)
 const wrappedLoadUserSilently = use(
     loadUser,
     withMetadata.use("no-op")({ className: "UserService" }),

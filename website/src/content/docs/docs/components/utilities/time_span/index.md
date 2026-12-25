@@ -264,7 +264,7 @@ The `ITimeSpan` contract requires you to implement the `TO_MILLISECONDS` method 
 
 ### Narrowing ITimeSpan with `isTimeSpan`
 
-Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an `instanceof` check:
+Use the `isTimeSpan` guard to narrow an unknown value to `ITimeSpan` without an `instanceof` check. It returns `true` for a `TimeSpan` instance or any object that implements `ITimeSpan` with a `TO_MILLISECONDS` method. The guard is exported from `eridu-tech/time-span`.
 
 ```ts file=./samples/type-guard-is-time-span.ts
 

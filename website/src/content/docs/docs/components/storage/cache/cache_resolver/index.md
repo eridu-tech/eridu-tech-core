@@ -17,7 +17,7 @@ The `CacheResolver` class provides a flexible way to configure and switch betwee
 
 ## Initial configuration
 
-To begin using the `CacheResolver`, you will need to register all required adapters during initialization.
+To begin using the `CacheResolver`, you will need to register all required adapters during initialization. `init()` creates one [`Cache`](/api/cache/classes/cache/) per registered adapter. The resolver also accepts the shared `CacheSettingsBase` options (`defaultTtl`, `defaultLockTtl` and `lockFactory`), which are passed to every cache it creates. Every created cache supports `cacheToken` typed keys and per-key Standard Schema validation.
 
 ```ts file=./samples/cache-resolver-initial-config.ts
 
@@ -44,6 +44,16 @@ To begin using the `CacheResolver`, you will need to register all required adapt
 > [!CAUTION]
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
+
+### 3. Calling cache methods directly
+
+[`ICacheResolver`](/api/cache/contracts/type-aliases/icacheresolver/) extends `ICache`, so `CacheResolver` exposes every cache method (`get`, `put`, `getOrPut`, `getAndRemove`, `removeMany`, `clear`, ...) directly. These methods delegate to the default adapter:
+
+```ts file=./samples/cache-resolver-direct-cache-methods.ts
+
+```
+
+`ProxyCacheResolver` also implements `ICacheResolver`, resolving the underlying resolver through its `get` callback on each operation.
 
 ## Further information
 

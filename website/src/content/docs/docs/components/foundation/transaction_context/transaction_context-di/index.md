@@ -16,14 +16,14 @@ seo:
         - "Dependency injection"
 ---
 
-The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is obtained through a caller-provided `get` callback.
+The `ProxyTransactionContextResolver` class provides an [`ITransactionContextResolver`](/docs/components/foundation/transaction_context/transaction_context_resolver/) whose underlying resolver is obtained through a caller-provided `get` callback. It is exported from `eridu-tech/transaction-context`, and its settings use `ProxyResolverSettings` (`{ get }`) from `eridu-tech/utilities/contracts`, so any container or resolution mechanism can supply the resolver.
 
-The proxy supports the `ITransactionContextResolver` operations:
+The proxy supports the `ITransactionContextResolver` and `ITransactionHooks` operations:
 
 - `use(adapterName)` returns a transaction runner that resolves the resolver through the `get` callback for each operation.
-- `run(...)` delegates to the default adapter's transaction runner.
-- `runStream(...)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
-- `afterCommit(asyncInvocable, settings)` resolves the resolver through the `get` callback and delegates to it.
+- `run(settings)` delegates to the default adapter's transaction runner.
+- `runStream(settings)` delegates to the default adapter's transaction runner and returns the resulting `ReadableStream`.
+- `beforeCommit(asyncInvocable, settings)`, `afterCommit(asyncInvocable, settings)`, `beforeAbort(asyncInvocable, settings)` and `afterAbort(asyncInvocable, settings)` resolve the resolver through the `get` callback and delegate the call to it.
 
 The proxy resolves the resolver lazily on each operation, so initialize the resolver before using it.
 
@@ -80,6 +80,20 @@ Set up the MongoDB and SQLite databases and transaction adapters. Create the con
 ```ts file=./samples/transaction-context-resolver-di-specific-adapter.ts
 
 ```
+
+## Provider functions
+
+The transaction-context component exports DI provider functions for the resolver and each adapter:
+
+- `transactionContextResolverProvider` — exported from `eridu-tech/transaction-context`; registers the `transactionContextResolver` token and initializes the resolver after the container initializes.
+- `kyselyTransactionProvider` — exported from `eridu-tech/transaction-context/kysely-transaction-adapter`; registers the `kyselyTransaction` token.
+- `mongodbTransactionProvider` — exported from `eridu-tech/transaction-context/mongodb-transaction-adapter`; registers the `mongodbTransaction` token.
+- `mongodbTransactionBundleProvider` — exported from `eridu-tech/transaction-context/mongodb-transaction-bundle-provider`; registers the `mongodbDb` and `mongodbTransaction` tokens.
+- `noOpTransactionProvider` — exported from `eridu-tech/transaction-context/no-op-transaction-adapter`; registers the `noOpTransaction` token.
+- `postgresTransactionBundleProvider` — exported from `eridu-tech/transaction-context/postgres-transaction-bundle-provider`; registers the `postgresKysley` and `kyselyTransaction` tokens.
+- `sqliteTransactionBundleProvider` — exported from `eridu-tech/transaction-context/sqlite-transaction-bundle-provider`; registers the `sqliteKysley` and `kyselyTransaction` tokens.
+
+Provider settings take DI tokens for dependent services, such as the execution context, adapters, databases and clients.
 
 ## Further information
 

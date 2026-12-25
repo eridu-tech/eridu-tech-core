@@ -51,6 +51,8 @@ Set up the SQLite and MongoDB databases and their transaction adapters, then reg
 
 ## Usage
 
+`use()` returns an `ITransactionRunner` exposing `run()` and `runStream()`.
+
 ### 1. Using the default adapter
 
 ```ts file=./samples/transaction-context-resolver-default-adapter.ts
@@ -71,9 +73,11 @@ Set up the SQLite and MongoDB databases and their transaction adapters, then reg
 >
 > If you specify an adapter that is not configured, an error is thrown. Call `init()` before `use()`; otherwise, no configured adapter is available yet.
 
-### Registering after-commit hooks
+### Registering hooks
 
-The resolver's `afterCommit()` registers a callback with the configured transaction contexts. If none has an active transaction, the callback runs immediately by default. Otherwise, it is scheduled with each active transaction context and runs after that context commits. Use `runIfNoTransaction: false` to discard the callback when no transaction is active.
+The resolver implements `ITransactionHooks`, so `beforeCommit()`, `afterCommit()`, `beforeAbort()` and `afterAbort()` are available directly on it. Each method accepts an invocable and optional `TransactionHookSettings`.
+
+If none of the configured transaction contexts has an active transaction, the hook runs immediately by default. Otherwise, it is scheduled with each active transaction context and runs at the requested phase for that transaction. Use `runIfNoTransaction: false` to discard the hook when no transaction is active. Call `init()` before registering hooks so the resolver has created its transaction contexts.
 
 ## Further information
 

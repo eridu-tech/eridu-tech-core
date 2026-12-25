@@ -17,13 +17,15 @@ seo:
 
 In order to create an adapter you need to implement the [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/) contract.
 
+The contract requires `removeByPrefix(prefix: string): Promise<void>`, which removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry.
+
 ## Testing your custom ISharedLockAdapter
 
 We provide a complete test suite to test your shared-lock adapter implementation. Simply use the [`sharedLockAdapterTestSuite`](/api/shared-lock/test-utilities/functions/sharedlockadaptertestsuite/) function:
 
 The suite provides preconfigured Vitest test cases with common edge
 case coverage and standardized shared-lock adapter contract conformance
-testing.
+testing, including `removeByPrefix`.
 
 Usage example:
 
@@ -35,13 +37,15 @@ Usage example:
 
 In some cases, you may need to implement a custom [`SharedLockFactory`](/api/shared-lock/classes/sharedlockfactory/) class to optimize performance for your specific technology stack. You can then directly implement the [`ISharedLockFactory`](/api/shared-lock/contracts/type-aliases/isharedlockfactory/) contract.
 
+The contract requires `clear(): Promise<void>`, which removes every entry managed by the factory's adapter.
+
 ## Testing your custom ISharedLockFactory class
 
 We provide a complete test suite to verify your custom shared-lock factory class implementation. Simply use the [`sharedLockFactoryTestSuite`](/api/shared-lock/test-utilities/functions/sharedlockfactorytestsuite/) function:
 
 The suite provides preconfigured Vitest test cases with common edge
 case coverage and standardized shared-lock factory contract conformance
-testing.
+testing, including `clear`.
 
 Usage example:
 

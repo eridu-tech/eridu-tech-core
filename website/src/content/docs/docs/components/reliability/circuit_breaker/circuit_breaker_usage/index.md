@@ -120,6 +120,18 @@ You can manually hold circuit-breaker in open state until reseted.
 
 ```
 
+### Clearing the circuit-breaker
+
+`clear()` removes every circuit-breaker entry managed by the factory's adapter.
+
+```ts file=./samples/circuit-breaker-clear.ts
+
+```
+
+> [!NOTE]
+>
+> To remove only entries whose key starts with a given prefix, call `removeByPrefix(prefix)` on the adapter. An empty prefix removes every entry.
+
 ### Checking circuit-breaker state
 
 You can get the circuit-breaker state by using the `getState` method, it returns [`CircuitBreakerState`](/api/circuit-breaker/contracts/type-aliases/circuitbreakerstate/).

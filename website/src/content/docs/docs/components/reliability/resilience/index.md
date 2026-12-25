@@ -80,6 +80,8 @@ By default, a `RetryResilienceError` is thrown when the time window expires. Thi
 
 You can use custom [`BackoffPolicy`](/docs/components/utilities/backoff_policies/):
 
+Import backoff helpers and `BACKOFFS` from `eridu-tech/backoff-policies`. The backoff contract types `BackoffPolicy` and `DynamicBackoffPolicy` are exported from `eridu-tech/backoff-policies/contracts`.
+
 ```ts file=./samples/retry-backoff-policy.ts
 
 ```

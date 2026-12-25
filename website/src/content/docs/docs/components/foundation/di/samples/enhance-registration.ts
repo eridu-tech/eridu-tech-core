@@ -6,9 +6,10 @@ import { container } from "./container.js";
 
 import type { ICacheAdapter } from "eridu-tech/cache/contracts";
 
-const adapterToken = container.registerValue({
+export const adapterToken = container.registerFactory({
     label: "CacheAdapter",
-    value: new MemoryCacheAdapter() as ICacheAdapter,
+    deps: {},
+    factory: () => new MemoryCacheAdapter() as ICacheAdapter,
     // Applied by the container; consumers receive the enhanced instance
     enhance: withPlugin<ICacheAdapter>(withCachePrefix("app:")),
 });

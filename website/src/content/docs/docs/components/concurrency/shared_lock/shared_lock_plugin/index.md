@@ -28,7 +28,9 @@ The SharedLock prefix plugin intercepts calls to a shared-lock adapter and trans
 
 ### How it works
 
-The `withSharedLockPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a shared-lock key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withSharedLockPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a shared-lock key, as well as `removeByPrefix`. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument (for `removeByPrefix`, to its prefix argument), and forwards the modified arguments to the original method.
+
+Because `SharedLockFactory.clear()` delegates to `removeByPrefix("")`, clearing through a prefixed adapter removes every entry under the configured prefix.
 
 ### Usage
 

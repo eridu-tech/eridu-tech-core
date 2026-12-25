@@ -17,6 +17,8 @@ seo:
 
 The `RateLimiterFactoryResolver` class provides a flexible way to configure and switch between different rate-limiter adapters at runtime.
 
+The [`IRateLimiterFactoryResolver`](/api/rate-limiter/contracts/type-aliases/iratelimiterfactoryresolver/) contract extends `IRateLimiterFactory` with `use(adapterName?)`, so a resolver can be used directly as a factory. `RateLimiterFactoryResolver` implements `create(key, settings)` and `clear()` by delegating to `use()`, so direct calls use the registered default adapter.
+
 ### Initial configuration
 
 To begin using the `RateLimiterFactoryResolver`, You will need to register all required adapters during initialization.
@@ -46,6 +48,14 @@ To begin using the `RateLimiterFactoryResolver`, You will need to register all r
 > [!CAUTION]
 >
 > Note that if you specify a non-existent adapter, an error will be thrown.
+
+#### 3. Using the resolver directly as a factory
+
+`create()` and `clear()` delegate to `use()`, so they use the default adapter:
+
+```ts file=./samples/rate-limiter-factory-resolver-direct-factory.ts
+
+```
 
 ## Further information
 

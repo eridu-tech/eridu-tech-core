@@ -52,7 +52,7 @@ You can also provide an `Map` that will be used for storing the data in memory:
 
 ### Settings
 
-To clean up expired shared-lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
+`MemorySharedLockAdapter` implements `IAsyncPrunable` (from `eridu-tech/utilities/contracts`). To clean up expired shared-lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
 
 ```ts file=./samples/memory-shared-lock-remove-all-expired.ts
 
@@ -102,9 +102,13 @@ You can change the collection settings:
 
 ```
 
+`removeByPrefix(prefix)` removes every shared-lock document whose key starts with `prefix`.
+
 > [!NOTE]
 >
-> To remove the shared-lock collection and all stored shared-lock data, use `deInit` method:
+> `init()` creates the collection indexes and is idempotent. Real schema failures (missing permissions, authentication errors, conflicting index options) reject the returned promise instead of being ignored.
+>
+> To remove the shared-lock collection and all stored shared-lock data, use `deInit` method. It only drops the collection (which also removes its indexes) and still resolves when the collection was never created:
 >
 > ```ts file=./samples/mongodb-shared-lock-adapter-deinit.ts
 >
@@ -136,9 +140,13 @@ Create the adapter:
 
 ```
 
-The adapter implements `IInitizable`: call `init()` once to register its Redis commands before the first operation.
+`RedisSharedLockAdapter` takes `RedisSharedLockAdapterSettings`, with the client passed as `database`. It implements `IInitizable`: call `init()` once to register its Redis commands before the first operation; calling `init()` more than once is a no-op.
 
 The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cluster` client. Keys are wrapped in a Redis hash tag by default, so the state is stored in `{key}__writer`, `{key}__reader` and `{key}__reader__limit` and all keys share one hash slot in a cluster. Pass `useShardingKey: false` to store the plain keys; a key that already contains a hash tag is not wrapped again.
+
+The writer lock stores `{ owner, expiration }` as JSON. Expirations are unix timestamps in milliseconds paired with relative Redis key TTLs, so clock drift between the application and Redis does not expire state early. Reader semaphore keys receive a TTL, an expired writer lock no longer blocks readers, and expired-only reader slots no longer block writers, matching `MemorySharedLockAdapter`.
+
+`removeByPrefix(prefix)` respects `useShardingKey` when removing keys.
 
 > [!CAUTION]
 >
@@ -148,12 +156,12 @@ The adapter accepts either a standalone ioredis `Redis` client or an ioredis `Cl
 
 To use the `KyselySharedLockAdapter`, you'll need to:
 
-1. Use database provider that has support for transactions.
+1. Use a database supported by `Kysely` (the adapter has been tested with `sqlite` and `postgres`).
 2. Install the required dependency: [`kysely`](https://www.npmjs.com/package/kysely) package.
 
 ### Setup
 
-Create a function that creates the [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
+`KyselySharedLockAdapterSettings` takes a transaction-aware `database` setting that accepts either a `Kysely` instance or an `ITransactionContext`. Passing a plain `Kysely` instance wraps it in a no-op transaction context. To make the adapter transaction aware, create a [`TransactionContext`](/docs/components/foundation/transaction_context/transaction_context_usage/) by wrapping a `Kysely` instance in a [`KyselyTransactionAdapter`](/docs/components/foundation/transaction_context/configuring_transaction_context_adapters/#kysely_transaction_adapter):
 
 ```ts file=./samples/kysely-shared-lock-adapter-setup.ts
 
@@ -161,7 +169,7 @@ Create a function that creates the [`TransactionContext`](/docs/components/found
 
 > [!NOTE]
 >
-> The `database` setting takes either a `Kysely` instance or an `ITransactionContext`. A plain `Kysely` instance is wrapped in a no-op transaction context, and passing a `TransactionContext` makes the adapter join its active transaction.
+> When passing a `TransactionContext`, adapters given the same instance share the same transaction when available.
 
 ### With Sqlite
 
@@ -183,7 +191,7 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 
 ```
 
-`init()` creates a single `sharedLock` table: `key`, a JSON `writerLock` column (`{ owner, expiration }` or null), a JSON `readerSemaphore` column (`{ limit, slots }` or null) and an `expiration` column that lets `removeAllExpired` work from an index instead of inspecting the JSON columns. Writer and reader acquisitions serialize on the same row, so every operation is a single SQL statement.
+`init()` creates a single `sharedLock` table, which is the only key in `KyselySharedLockTables`: `key`, a JSON `writerLock` column (`KyselyWriterLockEntry`, `{ owner, expiration }` or null), a JSON `readerSemaphore` column (`KyselyReaderSemaphoreEntry`, `{ limit, slots }` using `KyselyReaderSemaphoreSlotEntry`) and an `expiration` column (`double precision` on `postgres`, `real` on `sqlite`, or null). The `expiration` column holds the writer expiration while a writer holds the lock, the latest unexpired reader slot expiration while readers hold it, a past timestamp when no slot is held anymore and `null` when the state never expires. Releasing a writer or forcing a release deletes the row. Writer and reader acquisitions serialize on the same row, so every operation is a single SQL statement.
 
 > [!CAUTION]
 >
@@ -191,7 +199,7 @@ You will need to install [`pg`](https://www.npmjs.com/package/pg) package:
 
 ### Settings
 
-To clean up expired shared-lock keys, call `removeAllExpired` at a regular interval (for example, using a cron job):
+`KyselySharedLockAdapter` implements `IAsyncPrunable` (from `eridu-tech/utilities/contracts`). `removeAllExpired()` deletes the rows whose `expiration` is in the past using the `sharedLock_expiration` index instead of inspecting the JSON columns. Call it at a regular interval (for example, using a cron job):
 
 ```ts file=./samples/kysely-shared-lock-remove-all-expired.ts
 
@@ -202,6 +210,10 @@ To remove the shared-lock table and all stored shared-lock data, use `deInit` me
 ```ts file=./samples/kysely-shared-lock-adapter-deinit.ts
 
 ```
+
+> [!NOTE]
+>
+> `init()` and `deInit()` create and drop the table and index with `IF NOT EXISTS` / `IF EXISTS`, so repeated calls are no-ops while real failures (insufficient permissions, unreachable database, invalid column types) reject the returned promise. On `sqlite` and `postgres`, `deInit()` drops the `sharedLock_expiration` index without the MySQL-only `ON` clause.
 
 ## NoOpSharedLockAdapter
 
@@ -214,6 +226,16 @@ The `NoOpSharedLockAdapter` is a no-operation implementation, it performs no act
 > [!NOTE]
 >
 > The `NoOpSharedLockAdapter` is useful when you want to mock out or disable your [`SharedLockFactory`](/api/shared-lock/classes/sharedlockfactory/) instance.
+
+## Removing stored entries
+
+Every adapter implements `removeByPrefix(prefix)` from [`ISharedLockAdapter`](/api/shared-lock/contracts/type-aliases/isharedlockadapter/). It removes every entry whose key starts with the literal `prefix`; an empty prefix removes every entry. `RedisSharedLockAdapter` respects `useShardingKey` when removing keys.
+
+```ts file=./samples/shared-lock-remove-by-prefix.ts
+
+```
+
+`SharedLockFactory.clear()` delegates to `removeByPrefix("")` to remove every entry managed by its adapter.
 
 ## Further information
 

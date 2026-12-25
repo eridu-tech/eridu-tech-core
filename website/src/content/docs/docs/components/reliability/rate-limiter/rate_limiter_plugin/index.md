@@ -28,7 +28,7 @@ The RateLimiter prefix plugin intercepts calls to a rate-limiter adapter and tra
 
 ### How it works
 
-The `withRateLimiterPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a rate-limiter key. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method.
+The `withRateLimiterPrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that calls `enhance` on each adapter method that accepts a rate-limiter key (`getState`, `reset`, `updateState` and `removeByPrefix`). When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument, and forwards the modified arguments to the original method. `removeByPrefix` calls therefore also receive the configured prefix.
 
 ### Usage
 
