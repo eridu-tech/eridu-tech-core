@@ -10,8 +10,13 @@ export default defineConfig({
             },
             {
                 name: "eridu-contracts",
-                description: "Scaffold contracts files in an eridu-tech module",
+                description: "Scaffold contract files in an eridu-tech module",
                 template: "./generators/eridu-contracts",
+            },
+            {
+                name: "eridu-errors",
+                description: "Scaffold error files in an eridu-tech module",
+                template: "./generators/eridu-errors",
             },
             {
                 name: "eridu-core",

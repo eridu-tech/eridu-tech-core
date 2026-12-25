@@ -9,15 +9,16 @@ The generators are registered in `create.templates` in the root `vite.config.ts`
 
 ## Generators
 
-| Command              | Scaffolds                                                                  |
-| -------------------- | -------------------------------------------------------------------------- |
-| `eridu-module`       | New module: `contracts/` and `impl/core/<component>/` with its exports     |
-| `eridu-contracts`    | `<name>.contract.ts`, `<name>.type.ts`, `<name>.errors.ts` in `contracts/` |
-| `eridu-core`         | New `impl/core/<name>/` component                                          |
-| `eridu-adapter`      | New `impl/adapters/<name>-adapter/` adapter                                |
-| `eridu-middleware`   | New `impl/middlewares/<name>/` middleware                                  |
-| `eridu-plugin`       | New `impl/plugins/<name>/` plugin                                          |
-| `eridu-test-utility` | New `impl/test-utilities/<name>.test-suite.ts`                             |
+| Command              | Scaffolds                                                              |
+| -------------------- | ---------------------------------------------------------------------- |
+| `eridu-module`       | New module: `contracts/` and `impl/core/<component>/` with its exports |
+| `eridu-contracts`    | `<name>.contract.ts`, `<name>.type.ts` in `contracts/`                 |
+| `eridu-errors`       | `<name>.errors.ts` in `contracts/`                                     |
+| `eridu-core`         | New `impl/core/<name>/` component                                      |
+| `eridu-adapter`      | New `impl/adapters/<name>-adapter/` adapter                            |
+| `eridu-middleware`   | New `impl/middlewares/<name>/` middleware                              |
+| `eridu-plugin`       | New `impl/plugins/<name>/` plugin                                      |
+| `eridu-test-utility` | New `impl/test-utilities/<name>.test-suite.ts`                         |
 
 ## Usage
 
@@ -36,6 +37,7 @@ Or pass options after `--` for non-interactive runs:
 ```sh
 vp create eridu-module --no-interactive -- --module payments
 vp create eridu-contracts --no-interactive -- --module payments --name payment-refund
+vp create eridu-errors --no-interactive -- --module payments --name payment-refund
 vp create eridu-core --no-interactive -- --module payments --name payment-ledger
 vp create eridu-adapter --no-interactive -- --module payments --name redis
 vp create eridu-middleware --no-interactive -- --module payments --name with-payment-prefix

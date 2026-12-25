@@ -276,15 +276,26 @@ function buildContractsScaffold(moduleName: string, name: string): ScaffoldOutpu
         newFiles: {
             [`${contractsDir}/${name}.contract.ts`]: contractContents(moduleName, name),
             [`${contractsDir}/${name}.type.ts`]: contractTypeContents(name),
-            [`${contractsDir}/${name}.errors.ts`]: errorsContents(name),
         },
         groupExport: {
             path: `${contractsDir}/_module-exports.ts`,
             lines: [
                 `export type * from "@/${moduleName}/contracts/${name}.contract.js";`,
                 `export type * from "@/${moduleName}/contracts/${name}.type.js";`,
-                `export * from "@/${moduleName}/contracts/${name}.errors.js";`,
             ],
+        },
+    };
+}
+
+function buildErrorsScaffold(moduleName: string, name: string): ScaffoldOutput {
+    const contractsDir = `src/${moduleName}/contracts`;
+    return {
+        newFiles: {
+            [`${contractsDir}/${name}.errors.ts`]: errorsContents(name),
+        },
+        groupExport: {
+            path: `${contractsDir}/_module-exports.ts`,
+            lines: [`export * from "@/${moduleName}/contracts/${name}.errors.js";`],
         },
     };
 }
@@ -369,6 +380,8 @@ export function buildScaffold(
                 return buildModuleScaffold(moduleName, componentName);
             case "contracts":
                 return buildContractsScaffold(moduleName, componentName);
+            case "errors":
+                return buildErrorsScaffold(moduleName, componentName);
             case "core":
                 return buildCoreScaffold(moduleName, componentName);
             case "adapter":
@@ -396,6 +409,7 @@ export function buildPackageExports(
                 [`./${moduleName}/contracts`]: `${moduleName}/contracts/_module-exports`,
             };
         case "contracts":
+        case "errors":
             return {
                 [`./${moduleName}/contracts`]: `${moduleName}/contracts/_module-exports`,
             };

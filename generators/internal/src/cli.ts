@@ -62,7 +62,9 @@ function kindLabel(kind: GeneratorKind): string {
         case "module":
             return "a new module (contracts and impl/core)";
         case "contracts":
-            return "contract files";
+            return "contract files (contract and type)";
+        case "errors":
+            return "error files";
         case "core":
             return "an impl/core component";
         case "adapter":
@@ -107,6 +109,8 @@ function componentNamePrompt(kind: GeneratorKind, moduleName: string): string {
             return `Core component name (default "${moduleName}")`;
         case "contracts":
             return `Contract name (default "${moduleName}")`;
+        case "errors":
+            return `Error name (default "${moduleName}")`;
         case "core":
             return `Core component name (default "${moduleName}")`;
         case "adapter":
@@ -190,6 +194,7 @@ function getGroupExportsPath(
     const moduleDir = getModuleDir(packageDir, moduleName);
     switch (kind) {
         case "contracts":
+        case "errors":
             return path.join(moduleDir, "contracts", "_module-exports.ts");
         case "core":
             return path.join(moduleDir, "impl", "core", "_module-exports.ts");
@@ -215,7 +220,7 @@ function validateTarget(
     if (kind === "module") {
         if (fs.existsSync(moduleDir)) {
             throw new Error(
-                `Module "${moduleName}" already exists at packages/eridu-tech/src/${moduleName}. Use eridu-contracts, eridu-core, eridu-adapter, eridu-middleware, eridu-plugin, or eridu-test-utility to add components to it.`,
+                `Module "${moduleName}" already exists at packages/eridu-tech/src/${moduleName}. Use eridu-contracts, eridu-errors, eridu-core, eridu-adapter, eridu-middleware, eridu-plugin, or eridu-test-utility to add components to it.`,
             );
         }
         return;
@@ -235,9 +240,12 @@ function validateTarget(
 
     switch (kind) {
         case "contracts":
-            for (const suffix of ["contract", "type", "errors"]) {
+            for (const suffix of ["contract", "type"]) {
                 ensureMissing(path.join(moduleDir, "contracts", `${componentName}.${suffix}.ts`));
             }
+            break;
+        case "errors":
+            ensureMissing(path.join(moduleDir, "contracts", `${componentName}.errors.ts`));
             break;
         case "core":
             ensureMissing(path.join(moduleDir, "impl", "core", componentName));

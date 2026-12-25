@@ -1,6 +1,7 @@
 export const GENERATOR_KINDS = [
     "module",
     "contracts",
+    "errors",
     "core",
     "adapter",
     "middleware",
