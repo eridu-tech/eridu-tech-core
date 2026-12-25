@@ -46,7 +46,7 @@ export type ILockBase = {
      * Throws an error if the lock cannot be acquired.
      *
      * @template TValue - The return type of the async function
-     * @param asyncFn - The function to execute under lock
+     * @param asyncInvocable - The function to execute under lock
      * @returns The return value of the function
      * @throws {FailedAcquireLockError} If the lock is already held by a different owner
      * @throws {UnableToAcquireLockError} If the lock adapter fails with an unexpected error while acquiring the lock

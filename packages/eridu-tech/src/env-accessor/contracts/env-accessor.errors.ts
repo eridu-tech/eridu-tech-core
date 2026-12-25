@@ -7,9 +7,8 @@
  */
 export class UninitializedEnvAccessorError extends Error {
     /**
-     * Create a new UninitializedEnvAccessorError for a specific field.
+     * Create a new UninitializedEnvAccessorError.
      *
-     * @param field The missing field name or index.
      * @returns The error instance.
      */
     static create(): UninitializedEnvAccessorError {

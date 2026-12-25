@@ -51,7 +51,7 @@ export type ISemaphoreBase = {
      * Throws an error if a slot cannot be acquired.
      *
      * @template TValue - The return type of the async function
-     * @param asyncFn - The function to execute under semaphore protection
+     * @param asyncInvocable - The function to execute under semaphore protection
      * @returns The return value of the function
      * @throws {LimitReachedSemaphoreError} If all slots are already acquired
      * @throws {UnableToAcquireSemaphoreError} If the semaphore adapter fails with an unexpected error while acquiring a slot

@@ -126,7 +126,7 @@ export type WithSharedLockResolver<TAdapters extends string = string> = {
     /**
      * Selects the adapter the returned middleware factory uses.
      *
-     * @param adapter - The adapter to use. Defaults to the resolver's default
+     * @param adapterName - The adapter to use. Defaults to the resolver's default
      * adapter.
      * @returns A {@link WithSharedLock} bound to the selected adapter.
      */
