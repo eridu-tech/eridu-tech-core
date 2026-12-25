@@ -66,7 +66,7 @@ function getTypesTarget(target) {
  * @returns {string}
  */
 function getModuleName(subpath, packageName) {
-    return subpath === "." ? packageName : subpath.replace(/^\.\//, "");
+    return subpath === "." ? packageName : `${packageName}/${subpath.replace(/^\.\//, "")}`;
 }
 
 /**
@@ -129,9 +129,9 @@ function renameModules(context, moduleNamesBySource) {
 /**
  * TypeDoc plugin entry point.
  *
- * Renames entry-point module reflections to their `package.json` export
- * subpath so the API reference groups modules by public import path instead
- * of internal source paths.
+ * Renames entry-point module reflections to their package-prefixed public
+ * import specifier so the API reference groups modules by public import path
+ * instead of internal source paths.
  *
  * @param {import("typedoc").Application} app
  */
