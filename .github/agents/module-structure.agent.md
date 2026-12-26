@@ -16,6 +16,10 @@ packages/eridu-tech/src/<module>/
 │   ├── <name>.type.ts
 │   ├── <name>.errors.ts
 │   └── _module-exports.ts
+├── generators/                         # optional
+│   ├── <name>.generator.ts
+│   ├── <name>.generator.test.ts
+│   └── _module.ts
 └── impl/                               # required
     ├── core/                           # implementation category
     │   ├── <component>/
@@ -49,6 +53,7 @@ Rules:
 
 - `impl/` is required for every module, and at least one of its allowed subfolders (`core`, `adapters`, `middlewares`, `plugins`, or `test-utilities`) must be defined.
 - Modules with module-owned logic use `impl/core`. Modules whose implementations are exclusively technology-specific integrations may use only `impl/adapters` (for example `codec` and `infra`).
+- `generators/` is optional and contains all Bingo generator code owned by that module. Generators are internal and used by the scaffolding CLI, so they use `generators/_module.ts` and must not be publicly exported.
 - Only the folders shown above are allowed. Do not put source files directly under `<module>/` or directly under `impl/`.
 - Tests live next to the file they test.
 - Every publicly reachable `_module-exports.ts` file must be listed in `packages/eridu-tech/package.json` under `exports`.
@@ -56,7 +61,7 @@ Rules:
 ## `_module.ts` vs `_module-exports.ts`
 
 - `_module.ts` is the **internal** entry file. It marks a module boundary for use inside the package and is not exposed publicly.
-    - Use it for child components inside `impl/core`, `impl/middlewares`, and `impl/plugins`.
+    - Use it for child components inside `impl/core`, `impl/middlewares`, and `impl/plugins`, and for internal `generators/` templates.
     - Do not add `_module.ts` files to `packages/eridu-tech/package.json` `exports`.
     - Examples: `impl/core/cache/_module.ts`, `impl/middlewares/with-logging-factory/_module.ts`.
 - `_module-exports.ts` is the **external/public** entry file. It is the public boundary of a module or adapter.
@@ -84,6 +89,10 @@ Rules:
 ### `/contracts`
 
 Public contracts and shared type definitions for the module: interfaces, contract types, error classes, and constants. Contains no implementation logic. Exposed publicly through `contracts/_module-exports.ts`. Other modules import contracts from this entry point.
+
+### `/generators`
+
+All Bingo generator code for the module lives here. Each generator is a [Bingo](https://www.create.bingo/) template using `createTemplate` and its `produce` function to return generated files. Generator tests use `bingo-testers`. Generators are internal and used for the scaffolding CLI, so they are exposed through `generators/_module.ts` and are never listed in `package.json` `exports`.
 
 ### `/impl/core`
 
