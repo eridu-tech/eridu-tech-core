@@ -1,4 +1,5 @@
 export type * from "@/http-router/contracts/_shared.js";
+export type * from "@/http-router/contracts/file-url-signer.contract.js";
 export type * from "@/http-router/contracts/http-file.contract.js";
 export type * from "@/http-router/contracts/http-file-collection.contract.js";
 export type * from "@/http-router/contracts/http-handler.contract.js";

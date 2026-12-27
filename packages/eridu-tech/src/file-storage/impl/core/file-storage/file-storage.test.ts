@@ -24,6 +24,7 @@ import type {
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"] }, () => {
     fileStorageTestSuite({
@@ -83,19 +84,19 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
                         urlAdapter: {},
                     });
                 }
-                getPublicUrl(key: string): Promise<string> {
+                getPublicUrl(key: string): Promisable<string> {
                     return this.#adapter.getPublicUrl(key);
                 }
                 getSignedDownloadUrl(
                     key: string,
                     settings: FileAdapterSignedDownloadUrlSettings,
-                ): Promise<string> {
+                ): Promisable<string> {
                     return this.#adapter.getSignedDownloadUrl(key, settings);
                 }
                 getSignedUploadUrl(
                     key: string,
                     settings: FileAdapterSignedUploadUrlSettings,
-                ): Promise<string> {
+                ): Promisable<string> {
                     return this.#adapter.getSignedUploadUrl(key, settings);
                 }
                 exists(key: string): Promise<boolean> {
@@ -148,19 +149,19 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
                         urlAdapter: {},
                     });
                 }
-                getPublicUrl(key: string): Promise<string> {
+                getPublicUrl(key: string): Promisable<string> {
                     return this.#adapter.getPublicUrl(key);
                 }
                 getSignedDownloadUrl(
                     key: string,
                     settings: FileAdapterSignedDownloadUrlSettings,
-                ): Promise<string> {
+                ): Promisable<string> {
                     return this.#adapter.getSignedDownloadUrl(key, settings);
                 }
                 getSignedUploadUrl(
                     key: string,
                     settings: FileAdapterSignedUploadUrlSettings,
-                ): Promise<string> {
+                ): Promisable<string> {
                     return this.#adapter.getSignedUploadUrl(key, settings);
                 }
                 exists(key: string): Promise<boolean> {

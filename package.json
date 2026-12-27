@@ -7,7 +7,7 @@
     ],
     "type": "module",
     "scripts": {
-        "check": "vp -C packages/eridu-tech run check && vp -C website run check",
+        "check": "vp -C packages/eridu-tech check && vp -C website run check",
         "commit": "git-cz",
         "prepare": "vp config"
     },
