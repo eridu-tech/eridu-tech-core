@@ -26,10 +26,10 @@ jobs:
                   cache: true
 
             - name: Build eridu-tech package
-              run: vp -C packages/eridu-tech run build
+              run: vp -C packages/eridu-tech pack
 
             - name: Checking
-              run: vp -C packages/eridu-tech run check
+              run: vp -C packages/eridu-tech check
 
             - name: Type checking website
               run: vp -C website run check

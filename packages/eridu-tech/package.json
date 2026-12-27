@@ -1693,8 +1693,6 @@
         "provenance": true
     },
     "scripts": {
-        "build": "vp pack",
-        "check": "vp check",
         "module-exports-files-check": "vpx --tsconfig ./tsconfig.json scripts/module-exports-files-check.ts",
         "package-json-exports-check": "vp pack && publint",
         "code-stats:source": "sloc ./src -e \"\\.test(-suite)?\\.ts$\"",
