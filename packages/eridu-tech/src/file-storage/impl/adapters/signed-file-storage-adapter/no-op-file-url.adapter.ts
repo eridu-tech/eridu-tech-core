@@ -3,26 +3,27 @@ import type {
     FileAdapterSignedUploadUrlSettings,
     IFileUrlAdapter,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * @internal
  */
 export class NoOpFileUrlAdapter implements IFileUrlAdapter {
-    getPublicUrl(_key: string): Promise<string> {
-        return Promise.resolve("");
+    getPublicUrl(_key: string): Promisable<string> {
+        return "";
     }
 
     getSignedDownloadUrl(
         _key: string,
         _settings: FileAdapterSignedDownloadUrlSettings,
-    ): Promise<string> {
-        return Promise.resolve("");
+    ): Promisable<string> {
+        return "";
     }
 
     getSignedUploadUrl(
         _key: string,
         _settings: FileAdapterSignedUploadUrlSettings,
-    ): Promise<string> {
-        return Promise.resolve("");
+    ): Promisable<string> {
+        return "";
     }
 }

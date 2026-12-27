@@ -1,3 +1,5 @@
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
+
 /**
  * Configuration for generating temporary signed download URLs for files.
  * These settings control how the presigned download URL behaves when accessed.
@@ -65,7 +67,7 @@ export type IFileUrlAdapter = {
      * @returns The public URL
      * @throws Error if public URL generation fails or public access is not supported by the adapter
      */
-    getPublicUrl(key: string): Promise<string>;
+    getPublicUrl(key: string): Promisable<string>;
 
     /**
      * Generates a temporary signed URL for downloading a file.
@@ -82,7 +84,7 @@ export type IFileUrlAdapter = {
     getSignedDownloadUrl(
         key: string,
         settings: FileAdapterSignedDownloadUrlSettings,
-    ): Promise<string>;
+    ): Promisable<string>;
 
     /**
      * Generates a temporary signed URL for uploading a file.
@@ -95,7 +97,10 @@ export type IFileUrlAdapter = {
      * @returns The signed upload URL (must always return a valid URL)
      * @throws Error if signed URL generation fails
      */
-    getSignedUploadUrl(key: string, settings: FileAdapterSignedUploadUrlSettings): Promise<string>;
+    getSignedUploadUrl(
+        key: string,
+        settings: FileAdapterSignedUploadUrlSettings,
+    ): Promisable<string>;
 };
 
 /**

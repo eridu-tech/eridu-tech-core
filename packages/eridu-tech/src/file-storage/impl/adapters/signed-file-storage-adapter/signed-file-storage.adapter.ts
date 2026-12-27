@@ -11,6 +11,7 @@ import type {
     WritableFileAdapterContent,
     WritableFileAdapterStream,
 } from "@/file-storage/contracts/_module-exports.js";
+import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
  * Configuration for `SignedFileStorageAdapter`.
@@ -81,18 +82,21 @@ export class SignedFileStorageAdapter implements ISignedFileStorageAdapter {
         return this.#adapter.removeByPrefix(prefix);
     }
 
-    getPublicUrl(key: string): Promise<string> {
+    getPublicUrl(key: string): Promisable<string> {
         return this.#urlAdapter.getPublicUrl(key);
     }
 
     getSignedDownloadUrl(
         key: string,
         settings: FileAdapterSignedDownloadUrlSettings,
-    ): Promise<string> {
+    ): Promisable<string> {
         return this.#urlAdapter.getSignedDownloadUrl(key, settings);
     }
 
-    getSignedUploadUrl(key: string, settings: FileAdapterSignedUploadUrlSettings): Promise<string> {
+    getSignedUploadUrl(
+        key: string,
+        settings: FileAdapterSignedUploadUrlSettings,
+    ): Promisable<string> {
         return this.#urlAdapter.getSignedUploadUrl(key, settings);
     }
 
