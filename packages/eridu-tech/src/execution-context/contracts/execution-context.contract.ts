@@ -1,3 +1,6 @@
+// oxlint-disable-next-line no-unused-vars
+import { NotFoundExecutionContextError } from "@/execution-context/contracts/execution-context.errors.js";
+
 import type {
     Invocable,
     InvocableFn,

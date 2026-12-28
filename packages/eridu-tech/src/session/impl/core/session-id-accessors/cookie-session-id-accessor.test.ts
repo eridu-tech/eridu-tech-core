@@ -1,0 +1,38 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { HttpReq, HttpRes } from "@/http-router/impl/core/_module-exports.js";
+import { CookieSessionIdAccessor } from "@/session/impl/core/session-id-accessors/cookie-session-id-accessor.js";
+
+describe("class: CookieSessionIdAccessor", { tags: ["Middlewares", "Impl", "Session"] }, () => {
+    test("Should read and write the default session id cookie", () => {
+        const accessor = new CookieSessionIdAccessor();
+        const req = HttpReq.test("/").addCookie("sessionId", "session-id").build();
+        const res = HttpRes.create();
+
+        expect(accessor.get(req)).toBe("session-id");
+        expect(accessor.set(res, "new-session-id")).toBe(res);
+        expect(res.getHeader("set-cookie")).toContain("sessionId=new-session-id");
+    });
+
+    test("Should use the configured cookie name and settings", () => {
+        const accessor = new CookieSessionIdAccessor({
+            cookieName: "custom-session",
+            cookieSettings: { httpOnly: true },
+        });
+        const req = HttpReq.test("/").addCookie("custom-session", "custom-id").build();
+        const res = HttpRes.create();
+
+        expect(accessor.get(req)).toBe("custom-id");
+        accessor.set(res, "new-id");
+
+        const setCookie = res.getHeader("set-cookie") ?? "";
+        expect(setCookie).toContain("custom-session=new-id");
+        expect(setCookie).toContain("HttpOnly");
+    });
+
+    test("Should return null when the cookie is missing", () => {
+        const accessor = new CookieSessionIdAccessor();
+
+        expect(accessor.get(HttpReq.test("/").build())).toBeNull();
+    });
+});

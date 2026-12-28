@@ -1686,6 +1686,56 @@
                 "types": "./dist/utilities/contracts/_module-exports.d.cts",
                 "default": "./dist/utilities/contracts/_module-exports.cjs"
             }
+        },
+        "./session": {
+            "import": {
+                "types": "./dist/session/impl/core/_module-exports.d.ts",
+                "default": "./dist/session/impl/core/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/session/impl/core/_module-exports.d.cts",
+                "default": "./dist/session/impl/core/_module-exports.cjs"
+            }
+        },
+        "./session/contracts": {
+            "import": {
+                "types": "./dist/session/contracts/_module-exports.d.ts",
+                "default": "./dist/session/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/session/contracts/_module-exports.d.cts",
+                "default": "./dist/session/contracts/_module-exports.cjs"
+            }
+        },
+        "./session/cache-session-adapter": {
+            "import": {
+                "types": "./dist/session/impl/adapters/cache-session-adapter/_module-exports.d.ts",
+                "default": "./dist/session/impl/adapters/cache-session-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/session/impl/adapters/cache-session-adapter/_module-exports.d.cts",
+                "default": "./dist/session/impl/adapters/cache-session-adapter/_module-exports.cjs"
+            }
+        },
+        "./session/test-utilities": {
+            "import": {
+                "types": "./dist/session/impl/test-utilities/_module-exports.d.ts",
+                "default": "./dist/session/impl/test-utilities/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/session/impl/test-utilities/_module-exports.d.cts",
+                "default": "./dist/session/impl/test-utilities/_module-exports.cjs"
+            }
+        },
+        "./session/middlewares": {
+            "import": {
+                "types": "./dist/session/impl/middlewares/_module-exports.d.ts",
+                "default": "./dist/session/impl/middlewares/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/session/impl/middlewares/_module-exports.d.cts",
+                "default": "./dist/session/impl/middlewares/_module-exports.cjs"
+            }
         }
     },
     "publishConfig": {
