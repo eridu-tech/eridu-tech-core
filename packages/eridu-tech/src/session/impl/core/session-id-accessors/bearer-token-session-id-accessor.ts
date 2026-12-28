@@ -2,10 +2,30 @@ import type { IHttpReq, IHttpRes } from "@/http-router/contracts/_module-exports
 import type { ISessionIdAccessor } from "@/session/contracts/_module-exports.js";
 
 /**
+ * Settings for {@link BearerTokenSessionIdAccessor}.
+ */
+export type BearerTokenSessionIdAccessorSettings = {
+    /**
+     * Writes the session id to the response `Authorization` header when
+     * enabled. Disabled by default to avoid exposing session tokens in
+     * responses.
+     *
+     * @default false
+     */
+    writeToResponse?: boolean;
+};
+
+/**
  * Session id accessor backed by the `Authorization` header using the bearer
  * token scheme.
  */
 export class BearerTokenSessionIdAccessor implements ISessionIdAccessor {
+    readonly #writeToResponse: boolean;
+
+    constructor(settings: BearerTokenSessionIdAccessorSettings = {}) {
+        this.#writeToResponse = settings.writeToResponse ?? false;
+    }
+
     /**
      * Returns the bearer token from the `Authorization` header, or `null` when
      * it is missing or not a bearer token.
@@ -20,10 +40,13 @@ export class BearerTokenSessionIdAccessor implements ISessionIdAccessor {
     }
 
     /**
-     * Sets the bearer token `Authorization` header on `res` and returns the
-     * response.
+     * Returns `res` unchanged unless `writeToResponse` is enabled, in which
+     * case the bearer token `Authorization` header is set.
      */
     set(res: IHttpRes, sessionId: string): IHttpRes {
+        if (!this.#writeToResponse) {
+            return res;
+        }
         return res.setHeader("Authorization", `Bearer ${sessionId}`);
     }
 }

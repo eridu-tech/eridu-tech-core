@@ -21,7 +21,7 @@ import type {
     SessionTokenAware,
     WhenInvocable,
 } from "@/session/contracts/_module-exports.js";
-import type { Lazyable } from "@/utilities/impl/core/_module-exports.js";
+import type { Invocable, Lazyable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
  * Configuration for the {@link CurrentSession} class.
@@ -41,6 +41,18 @@ export type CurrentSessionSettings = {
      * Initial session values.
      */
     map: Map<string, unknown>;
+
+    /**
+     * Creates session ids for `regenerate()` and `invalidate()`.
+     *
+     * @default
+     * ```ts
+     * import { v4 } from "uuid";
+     *
+     * () => v4()
+     * ```
+     */
+    createSessionId?: Invocable<[], string>;
 };
 
 /**
@@ -49,13 +61,15 @@ export type CurrentSessionSettings = {
 export class CurrentSession implements ICurrentSession {
     readonly #map: Map<string, unknown>;
     readonly #session: Pick<ISession, "remove">;
+    readonly #createSessionId: Invocable<[], string>;
     #id: string;
 
     constructor(settings: CurrentSessionSettings) {
-        const { id, session, map } = settings;
+        const { id, session, map, createSessionId = () => v4() } = settings;
         this.#id = id;
         this.#session = session;
         this.#map = map;
+        this.#createSessionId = createSessionId;
     }
 
     get id(): string {
@@ -229,13 +243,13 @@ export class CurrentSession implements ICurrentSession {
 
     async regenerate(): Promise<void> {
         await this.#session.remove(this.#id);
-        this.#id = v4();
+        this.#id = callInvocable(this.#createSessionId);
     }
 
     async invalidate(): Promise<void> {
-        this.clear();
         await this.#session.remove(this.#id);
-        this.#id = v4();
+        this.clear();
+        this.#id = callInvocable(this.#createSessionId);
     }
 
     when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void {

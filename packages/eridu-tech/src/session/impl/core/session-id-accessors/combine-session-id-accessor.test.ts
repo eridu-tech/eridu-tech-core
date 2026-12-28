@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vite-plus/test";
 
 import { HttpReq, HttpRes } from "@/http-router/impl/core/_module-exports.js";
-import { BearerTokenSessionIdAccessor } from "@/session/impl/core/session-id-accessors/bearer-token-session-id-accessor.js";
-import { CombineSessionIdAccessor } from "@/session/impl/core/session-id-accessors/combine-session-id-accessor.js";
-import { CookieSessionIdAccessor } from "@/session/impl/core/session-id-accessors/cookie-session-id-accessor.js";
-import { CustomHeaderSessionIdAccessor } from "@/session/impl/core/session-id-accessors/custom-header-session-id-accessor.js";
+import {
+    BearerTokenSessionIdAccessor,
+    CombineSessionIdAccessor,
+    CookieSessionIdAccessor,
+    CustomHeaderSessionIdAccessor,
+} from "@/session/impl/core/session-id-accessors/_module.js";
 
 describe("class: CombineSessionIdAccessor", { tags: ["Core", "Impl", "Session"] }, () => {
     test("Should return the first session id found in accessor order", () => {
@@ -50,7 +52,7 @@ describe("class: CombineSessionIdAccessor", { tags: ["Core", "Impl", "Session"] 
         const accessor = new CombineSessionIdAccessor({
             accessors: [
                 new CookieSessionIdAccessor(),
-                new BearerTokenSessionIdAccessor(),
+                new BearerTokenSessionIdAccessor({ writeToResponse: true }),
                 new CustomHeaderSessionIdAccessor({ headerName: "X-Session-Id" }),
             ],
         });

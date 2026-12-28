@@ -295,6 +295,19 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
             expect(currentSession.get("a")).toBe(1);
         });
 
+        test("Should use the configured session id generator", async () => {
+            const sessionWithGenerator = new CurrentSession({
+                id: "session-id",
+                session: store,
+                map: new Map(),
+                createSessionId: () => "rotated-id",
+            });
+
+            await sessionWithGenerator.regenerate();
+
+            expect(sessionWithGenerator.id).toBe("rotated-id");
+        });
+
         test("Should keep the id when removing the stored session fails", async () => {
             vi.spyOn(store, "remove").mockRejectedValueOnce(new Error("storage failure"));
 
@@ -314,6 +327,29 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
             expect(currentSession.id).not.toBe("session-id");
             expect(await store.get("session-id")).toBeNull();
             expect(currentSession.get("a")).toBeNull();
+        });
+
+        test("Should use the configured session id generator", async () => {
+            const sessionWithGenerator = new CurrentSession({
+                id: "session-id",
+                session: store,
+                map: new Map(),
+                createSessionId: () => "rotated-id",
+            });
+
+            await sessionWithGenerator.invalidate();
+
+            expect(sessionWithGenerator.id).toBe("rotated-id");
+        });
+
+        test("Should keep values and id when removing the stored session fails", async () => {
+            currentSession.put("a", 1);
+            vi.spyOn(store, "remove").mockRejectedValueOnce(new Error("storage failure"));
+
+            await expect(currentSession.invalidate()).rejects.toThrow("storage failure");
+
+            expect(currentSession.id).toBe("session-id");
+            expect(currentSession.get("a")).toBe(1);
         });
     });
 

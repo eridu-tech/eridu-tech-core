@@ -10,10 +10,11 @@ import type {
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
- * A session token that carries the type of the value stored under it.
+ * A session token that carries a session key, an optional schema, and the
+ * type of the value stored under it.
  *
- * At runtime it is a plain string. The phantom `_type` property lets
- * TypeScript infer the stored value type from the key.
+ * The `sessionKey` property holds the runtime key. The phantom `_type`
+ * property lets TypeScript infer the stored value type from the token.
  *
  * @typeParam TType - The type of the value stored under the token.
  */

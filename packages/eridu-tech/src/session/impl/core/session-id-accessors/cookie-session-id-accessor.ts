@@ -8,34 +8,30 @@ import type { ISessionIdAccessor } from "@/session/contracts/_module-exports.js"
 /**
  * Settings for {@link CookieSessionIdAccessor}.
  */
-export type CookieSessionIdAccessorSettings = {
+export type CookieSessionIdAccessorSettings = CookieSetSettings & {
     /**
      * Name of the cookie holding the session id.
      *
      * @default "sessionId"
      */
     cookieName?: string;
-
-    /**
-     * Attributes applied when writing the session id cookie.
-     *
-     * @default {}
-     */
-    cookieSettings?: CookieSetSettings;
 };
 
 /**
  * Session id accessor backed by a request cookie and response `Set-Cookie`
  * header.
+ *
+ * Cookie expiration is independent from the session store time to live. Set
+ * `expires` or `maxAge` to keep them aligned.
  */
 export class CookieSessionIdAccessor implements ISessionIdAccessor {
     readonly #cookieName: string;
     readonly #cookieSettings: CookieSetSettings;
 
     constructor(settings: CookieSessionIdAccessorSettings = {}) {
-        const { cookieName = "sessionId", cookieSettings = {} } = settings;
+        const { cookieName = "sessionId", ...cookieSettings } = settings;
         this.#cookieName = cookieName;
-        this.#cookieSettings = cookieSettings;
+        this.#cookieSettings = { httpOnly: true, ...cookieSettings };
     }
 
     /**
