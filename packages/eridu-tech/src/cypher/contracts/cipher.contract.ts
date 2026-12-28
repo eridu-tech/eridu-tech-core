@@ -1,5 +1,5 @@
-import type { IDecrypter } from "@/encryption/contracts/decrypter.contract.js";
-import type { IEncrypter } from "@/encryption/contracts/encrypter.contract.js";
+import type { IDecrypter } from "@/cypher/contracts/decrypter.contract.js";
+import type { IEncrypter } from "@/cypher/contracts/encrypter.contract.js";
 
 /**
  * Complete encryption contract combining encryption, decryption, and key

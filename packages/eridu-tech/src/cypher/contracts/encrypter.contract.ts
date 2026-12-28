@@ -9,6 +9,7 @@ export type IEncrypter = {
      *
      * @param value - The plaintext string to encrypt.
      * @returns The encrypted string payload.
+     * @throws {UnableEncryptError} When the payload cannot be encrypted.
      */
     encrypt(value: string): Promisable<string>;
 
@@ -17,6 +18,7 @@ export type IEncrypter = {
      *
      * @param value - The plaintext bytes to encrypt.
      * @returns The encrypted byte payload.
+     * @throws {UnableEncryptError} When the payload cannot be encrypted.
      */
     encrypt(value: Uint8Array): Promisable<Uint8Array>;
 };

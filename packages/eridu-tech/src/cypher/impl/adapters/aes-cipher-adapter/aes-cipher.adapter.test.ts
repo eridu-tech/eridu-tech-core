@@ -1,14 +1,18 @@
-import { describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { UnableDecryptError, UnableEncryptError } from "@/encryption/contracts/_module-exports.js";
-import { AesCipherAdapter } from "@/encryption/impl/adapters/aes-cipher-adapter/_module-exports.js";
+import { UnableDecryptError, UnableEncryptError } from "@/cypher/contracts/_module-exports.js";
+import { AesCipherAdapter } from "@/cypher/impl/adapters/aes-cipher-adapter/_module-exports.js";
 
 const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-describe("class: AesCipherAdapter", { tags: ["Adapters", "Impl", "Encryption"] }, () => {
+describe("class: AesCipherAdapter", { tags: ["Adapters", "Impl", "Cypher"] }, () => {
     const KEY = "a".repeat(32);
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
 
     function encodeBase64(bytes: Uint8Array): string {
         let output = "";
@@ -184,5 +188,28 @@ describe("class: AesCipherAdapter", { tags: ["Adapters", "Impl", "Encryption"] }
         await expect(otherCipher.decrypt(await cipher.encrypt("hello"))).rejects.toThrow(
             UnableDecryptError,
         );
+    });
+
+    test("Should wrap unexpected encrypt errors with UnableEncryptError", async () => {
+        const cipher = new AesCipherAdapter({ key: KEY });
+        const cause = new Error("Unexpected encryption failure");
+        vi.spyOn(crypto.subtle, "encrypt").mockRejectedValueOnce(cause);
+
+        await expect(cipher.encrypt("hello")).rejects.toMatchObject({
+            name: UnableEncryptError.name,
+            cause,
+        });
+    });
+
+    test("Should wrap unexpected decrypt errors with UnableDecryptError", async () => {
+        const cipher = new AesCipherAdapter({ key: KEY });
+        const encrypted = await cipher.encrypt("hello");
+        const cause = new Error("Unexpected decryption failure");
+        vi.spyOn(crypto.subtle, "verify").mockRejectedValueOnce(cause);
+
+        await expect(cipher.decrypt(encrypted)).rejects.toMatchObject({
+            name: UnableDecryptError.name,
+            cause,
+        });
     });
 });

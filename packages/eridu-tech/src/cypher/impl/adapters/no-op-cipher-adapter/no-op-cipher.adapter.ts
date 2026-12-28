@@ -1,4 +1,4 @@
-import type { ICipher } from "@/encryption/contracts/_module-exports.js";
+import type { ICipher } from "@/cypher/contracts/_module-exports.js";
 
 /**
  * Cipher adapter that returns values unchanged.

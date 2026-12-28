@@ -1,7 +1,7 @@
 import { Base64CodecAdapter } from "@/codec/impl/adapters/base-64-codec-adapter/_module-exports.js";
-import { UnableDecryptError, UnableEncryptError } from "@/encryption/contracts/_module-exports.js";
+import { UnableDecryptError, UnableEncryptError } from "@/cypher/contracts/_module-exports.js";
 
-import type { ICipher } from "@/encryption/contracts/_module-exports.js";
+import type { ICipher } from "@/cypher/contracts/_module-exports.js";
 
 /**
  * Settings for {@link AesCipherAdapter}.
@@ -58,25 +58,39 @@ export class AesCipherAdapter implements ICipher {
     encrypt(value: string): Promise<string>;
     encrypt(value: Uint8Array): Promise<Uint8Array>;
     async encrypt(value: string | Uint8Array): Promise<string | Uint8Array> {
-        const plaintext =
-            typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
-        const payload = await this.#encrypt(plaintext);
-        if (typeof value === "string") {
-            return payload;
+        try {
+            const plaintext =
+                typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
+            const payload = await this.#encrypt(plaintext);
+            if (typeof value === "string") {
+                return payload;
+            }
+            return new TextEncoder().encode(payload);
+        } catch (cause: unknown) {
+            if (cause instanceof UnableEncryptError) {
+                throw cause;
+            }
+            throw UnableEncryptError.create("Unable to encrypt payload", cause);
         }
-        return new TextEncoder().encode(payload);
     }
 
     decrypt(payload: string): Promise<string>;
     decrypt(payload: Uint8Array): Promise<Uint8Array>;
     async decrypt(payload: string | Uint8Array): Promise<string | Uint8Array> {
-        const payloadString =
-            typeof payload === "string" ? payload : new TextDecoder().decode(payload);
-        const decrypted = await this.#decrypt(payloadString);
-        if (typeof payload === "string") {
-            return new TextDecoder().decode(decrypted);
+        try {
+            const payloadString =
+                typeof payload === "string" ? payload : new TextDecoder().decode(payload);
+            const decrypted = await this.#decrypt(payloadString);
+            if (typeof payload === "string") {
+                return new TextDecoder().decode(decrypted);
+            }
+            return new Uint8Array(decrypted);
+        } catch (cause: unknown) {
+            if (cause instanceof UnableDecryptError) {
+                throw cause;
+            }
+            throw UnableDecryptError.create("Unable to decrypt payload", cause);
         }
-        return new Uint8Array(decrypted);
     }
 
     async #encrypt(value: Uint8Array<ArrayBuffer>): Promise<string> {

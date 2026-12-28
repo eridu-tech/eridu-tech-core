@@ -207,8 +207,8 @@ export default defineConfig({
                 description: "All session tests",
             },
             {
-                name: "Encryption",
-                description: "All encryption tests",
+                name: "Cypher",
+                description: "All cypher tests",
             },
         ],
     },

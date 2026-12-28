@@ -1737,34 +1737,34 @@
                 "default": "./dist/session/impl/middlewares/_module-exports.cjs"
             }
         },
-        "./encryption/contracts": {
+        "./cypher/contracts": {
             "import": {
-                "types": "./dist/encryption/contracts/_module-exports.d.ts",
-                "default": "./dist/encryption/contracts/_module-exports.js"
+                "types": "./dist/cypher/contracts/_module-exports.d.ts",
+                "default": "./dist/cypher/contracts/_module-exports.js"
             },
             "require": {
-                "types": "./dist/encryption/contracts/_module-exports.d.cts",
-                "default": "./dist/encryption/contracts/_module-exports.cjs"
+                "types": "./dist/cypher/contracts/_module-exports.d.cts",
+                "default": "./dist/cypher/contracts/_module-exports.cjs"
             }
         },
-        "./encryption/no-op-cipher-adapter": {
+        "./cypher/no-op-cipher-adapter": {
             "import": {
-                "types": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.d.ts",
-                "default": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.js"
+                "types": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.d.cts",
-                "default": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.cjs"
+                "types": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.cjs"
             }
         },
-        "./encryption/aes-cipher-adapter": {
+        "./cypher/aes-cipher-adapter": {
             "import": {
-                "types": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.d.ts",
-                "default": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.js"
+                "types": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.d.cts",
-                "default": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.cjs"
+                "types": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.cjs"
             }
         }
     },
