@@ -102,9 +102,10 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
             return response;
         };
 
-        await middleware({ req, next });
+        const res = await middleware({ req, next });
 
         expect(newId).not.toBe("session-id");
+        expect(res.getHeader("set-cookie")).toContain(`sessionId=${newId}`);
         await expect(store.get("session-id")).resolves.toBeNull();
         await expect(store.get(newId)).resolves.toEqual({ userId: "2" });
     });
@@ -119,14 +120,15 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
             return response;
         };
 
-        await middleware({ req, next });
+        const res = await middleware({ req, next });
 
         expect(newId).not.toBe("session-id");
+        expect(res.getHeader("set-cookie")).toContain(`sessionId=${newId}`);
         await expect(store.get("session-id")).resolves.toBeNull();
         await expect(store.get(newId)).resolves.toEqual({});
     });
 
-    test("Should persist session values when the request fails", async () => {
+    test("Should not persist session values when the request fails", async () => {
         next = () => {
             const currentSession = executionContext.getOrFail(CURRENT_SESSION);
             currentSession.put("userId", "1");
@@ -135,7 +137,7 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
 
         await expect(middleware({ req, next })).rejects.toThrow("handler failure");
 
-        await expect(store.get("session-id")).resolves.toEqual({ userId: "1" });
+        await expect(store.get("session-id")).resolves.toBeNull();
         expect(executionContext.get(CURRENT_SESSION)).toBeNull();
     });
 
@@ -202,7 +204,7 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
 
         await middleware({ req, next });
 
-        expect(response.getHeader("authorization")).toBe("Bearer bearer-session-id");
+        expect(response.getHeader("authorization")).toBeNull();
         await expect(store.get("bearer-session-id")).resolves.toEqual({ userId: "1" });
     });
 

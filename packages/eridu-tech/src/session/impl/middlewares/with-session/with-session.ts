@@ -1,7 +1,7 @@
 import { v4 } from "uuid";
 
 import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
-import { currentSessionToData } from "@/session/impl/core/session-id-accessors/current-session-to-data.js";
+import { currentSessionToData } from "@/session/impl/middlewares/with-session/current-session-to-data.js";
 import { sessionDataToMap } from "@/session/impl/middlewares/with-session/session-data-to-map.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
@@ -10,20 +10,14 @@ import type {
     ContextToken,
     IExecutionContext,
 } from "@/execution-context/contracts/_module-exports.js";
-import type { HttpHandlerArgs, HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
+import type { HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type {
     ICurrentSession,
     ISession,
     ISessionIdAccessor,
 } from "@/session/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
-import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
-
-/**
- * Retrieves the existing session id from HTTP handler arguments.
- */
-export type getSessionId = Invocable<[args: HttpHandlerArgs], Promisable<string | null>>;
 
 /**
  * Settings for the {@link withSession} middleware.
@@ -51,7 +45,7 @@ export type WithSessionSettings = {
     sessionIdAccessor: ISessionIdAccessor;
 
     /**
-     * Creates a session id when `sessionIdAccessor.get` returns `null`.
+     * Creates session ids for new sessions and for session rotation.
      *
      * @default
      * ```ts
@@ -76,19 +70,19 @@ export type WithSessionSettings = {
 };
 
 /**
- * Creates HTTP middleware that binds a {@link CurrentSession} to the execution
- * context for each request.
+ * Creates HTTP middleware that exposes a {@link CurrentSession} for each
+ * request through `currentSessionToken`.
  *
- * Resolves the session id through `sessionIdAccessor.get`, loads the stored
- * session data, exposes the current session through `currentSessionToken`, and
- * runs the downstream handler. The response returned by the handler is passed
- * through `sessionIdAccessor.set` before being returned. The current session
- * values are persisted under the final session id whether the handler resolves
- * or throws, so changes made by `regenerate()` and `invalidate()` are
- * respected.
+ * The middleware resolves the session id, loads its data, runs `next`, writes
+ * the final id to the response through `sessionIdAccessor.set`, and persists
+ * the session data.
+ *
+ * Changes made by `regenerate()` and `invalidate()` are reflected in both the
+ * response and persisted session. If `next` throws, the session is not
+ * persisted. Requests sharing a session id use last write wins semantics.
  *
  * @param settings - The middleware settings.
- * @returns HTTP middleware that runs the request with the current session active.
+ * @returns HTTP middleware that runs a request with the current session active.
  */
 export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
     const {
@@ -108,11 +102,13 @@ export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
                 id: sessionId,
                 map: sessionDataToMap(storedData),
                 session,
+                createSessionId,
             });
             executionContext.put(currentSessionToken, currentSession);
-            const res = sessionIdAccessor.set(await next(), sessionId);
+            const response = await next();
+            const updatedResponse = sessionIdAccessor.set(response, currentSession.id);
             await session.put(currentSession.id, currentSessionToData(currentSession), ttl);
-            return res;
+            return updatedResponse;
         });
     };
 }
