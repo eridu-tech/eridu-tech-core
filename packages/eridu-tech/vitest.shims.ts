@@ -48,7 +48,8 @@ type Infra =
     | "TestUtilities"
     | "TimeSpan"
     | "TransactionContext"
-    | "Session";
+    | "Session"
+    | "Encryption";
 
 declare module "vitest" {
     /**

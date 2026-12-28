@@ -1736,6 +1736,36 @@
                 "types": "./dist/session/impl/middlewares/_module-exports.d.cts",
                 "default": "./dist/session/impl/middlewares/_module-exports.cjs"
             }
+        },
+        "./encryption/contracts": {
+            "import": {
+                "types": "./dist/encryption/contracts/_module-exports.d.ts",
+                "default": "./dist/encryption/contracts/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/encryption/contracts/_module-exports.d.cts",
+                "default": "./dist/encryption/contracts/_module-exports.cjs"
+            }
+        },
+        "./encryption/no-op-cipher-adapter": {
+            "import": {
+                "types": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/encryption/impl/adapters/no-op-cipher-adapter/_module-exports.cjs"
+            }
+        },
+        "./encryption/aes-cipher-adapter": {
+            "import": {
+                "types": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/encryption/impl/adapters/aes-cipher-adapter/_module-exports.cjs"
+            }
         }
     },
     "publishConfig": {

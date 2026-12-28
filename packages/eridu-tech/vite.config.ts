@@ -206,6 +206,10 @@ export default defineConfig({
                 name: "Session",
                 description: "All session tests",
             },
+            {
+                name: "Encryption",
+                description: "All encryption tests",
+            },
         ],
     },
 });
