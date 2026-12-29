@@ -6,7 +6,7 @@ import type {
     PutDecrementSettings,
     PutIncrementSettings,
     SessionEntry,
-    SessionTokenAware,
+    SessionToken,
     WhenInvocable,
 } from "@/session/contracts/_module-exports.js";
 import type { ProxyResolverSettings } from "@/utilities/contracts/_module-exports.js";
@@ -43,7 +43,7 @@ export class ProxyCurrentSession implements ICurrentSession {
         yield* this.#resolve();
     }
 
-    *keys(): Iterable<SessionTokenAware> {
+    *keys(): Iterable<SessionToken> {
         yield* this.#resolve().keys();
     }
 
@@ -52,75 +52,72 @@ export class ProxyCurrentSession implements ICurrentSession {
     }
 
     contains<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
+        token: SessionToken<Array<TValue>>,
         matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         return this.#resolve().contains(token, matchValue);
     }
 
-    exists<TValue>(token: SessionTokenAware<TValue>): boolean {
+    exists<TValue>(token: SessionToken<TValue>): boolean {
         return this.#resolve().exists(token);
     }
 
-    missing<TValue>(token: SessionTokenAware<TValue>): boolean {
+    missing<TValue>(token: SessionToken<TValue>): boolean {
         return this.#resolve().missing(token);
     }
 
-    get<TValue>(token: SessionTokenAware<TValue>): TValue | null {
+    get<TValue>(token: SessionToken<TValue>): TValue | null {
         return this.#resolve().get(token);
     }
 
-    getOr<TValue>(token: SessionTokenAware<TValue>, defaultValue: Lazyable<TValue>): TValue {
+    getOr<TValue>(token: SessionToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         return this.#resolve().getOr(token, defaultValue);
     }
 
-    getOrFail<TValue>(token: SessionTokenAware<TValue>): TValue {
+    getOrFail<TValue>(token: SessionToken<TValue>): TValue {
         return this.#resolve().getOrFail(token);
     }
 
-    add<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
+    add<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
         this.#resolve().add(token, value);
     }
 
-    put<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
+    put<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
         this.#resolve().put(token, value);
     }
 
-    putIncrement(token: SessionTokenAware<number>, settings?: PutIncrementSettings): void {
+    putIncrement(token: SessionToken<number>, settings?: PutIncrementSettings): void {
         this.#resolve().putIncrement(token, settings);
     }
 
-    putDecrement(token: SessionTokenAware<number>, settings?: PutDecrementSettings): void {
+    putDecrement(token: SessionToken<number>, settings?: PutDecrementSettings): void {
         this.#resolve().putDecrement(token, settings);
     }
 
-    putPush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(token: SessionToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
         this.#resolve().putPush(token, ...values);
     }
 
-    update<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
+    update<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
         this.#resolve().update(token, value);
     }
 
-    updateIncrement(token: SessionTokenAware<number>, settings?: IncrementSettings): void {
+    updateIncrement(token: SessionToken<number>, settings?: IncrementSettings): void {
         this.#resolve().updateIncrement(token, settings);
     }
 
-    updateDecrement(token: SessionTokenAware<number>, settings?: DecrementSettings): void {
+    updateDecrement(token: SessionToken<number>, settings?: DecrementSettings): void {
         this.#resolve().updateDecrement(token, settings);
     }
 
     updatePush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
+        token: SessionToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
     ): void {
         this.#resolve().updatePush(token, ...values);
     }
 
-    remove<TValue>(token: SessionTokenAware<TValue>): void {
+    remove<TValue>(token: SessionToken<TValue>): void {
         this.#resolve().remove(token);
     }
 

@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 
-import { KeyNotFoundSessionError } from "@/session/contracts/_module-exports.js";
+import { KeyNotFoundSessionError, sessionToken } from "@/session/contracts/_module-exports.js";
 import {
     callInvocable,
     isInvocable,
@@ -18,7 +18,6 @@ import type {
     PutIncrementSettings,
     SessionEntry,
     SessionToken,
-    SessionTokenAware,
     WhenInvocable,
 } from "@/session/contracts/_module-exports.js";
 import type { Invocable, Lazyable } from "@/utilities/impl/core/_module-exports.js";
@@ -60,6 +59,7 @@ export type CurrentSessionSettings = {
  */
 export class CurrentSession implements ICurrentSession {
     readonly #map: Map<string, unknown>;
+    readonly #tokens: Map<string, SessionToken>;
     readonly #session: Pick<ISession, "remove">;
     readonly #createSessionId: Invocable<[], string>;
     #id: string;
@@ -69,6 +69,7 @@ export class CurrentSession implements ICurrentSession {
         this.#id = id;
         this.#session = session;
         this.#map = map;
+        this.#tokens = new Map();
         this.#createSessionId = createSessionId;
     }
 
@@ -77,13 +78,13 @@ export class CurrentSession implements ICurrentSession {
     }
 
     *[Symbol.iterator](): Iterator<SessionEntry> {
-        for (const [key, value] of this.#map) {
-            yield [key, value];
+        for (const [sessionKey, value] of this.#map) {
+            yield [this.#resolveToken(sessionKey), value];
         }
     }
 
-    keys(): Iterable<SessionTokenAware> {
-        return this.#map.keys();
+    keys(): Iterable<SessionToken> {
+        return [...this.#map.keys()].map((sessionKey) => this.#resolveToken(sessionKey));
     }
 
     values(): Iterable<unknown> {
@@ -91,7 +92,7 @@ export class CurrentSession implements ICurrentSession {
     }
 
     contains<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
+        token: SessionToken<Array<TValue>>,
         matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
         const arr = this.get(token);
@@ -113,16 +114,16 @@ export class CurrentSession implements ICurrentSession {
         return false;
     }
 
-    exists<TValue>(token: SessionTokenAware<TValue>): boolean {
-        return this.#map.has(resolveSessionToken(token).sessionKey);
+    exists<TValue>(token: SessionToken<TValue>): boolean {
+        return this.#map.has(token.sessionKey);
     }
 
-    missing<TValue>(token: SessionTokenAware<TValue>): boolean {
+    missing<TValue>(token: SessionToken<TValue>): boolean {
         return !this.exists(token);
     }
 
-    get<TValue>(token: SessionTokenAware<TValue>): TValue | null {
-        const { sessionKey, schema } = resolveSessionToken(token);
+    get<TValue>(token: SessionToken<TValue>): TValue | null {
+        const { sessionKey, schema } = token;
         if (!this.#map.has(sessionKey)) {
             return null;
         }
@@ -133,7 +134,7 @@ export class CurrentSession implements ICurrentSession {
         return validateSync(schema, value as TValue);
     }
 
-    getOr<TValue>(token: SessionTokenAware<TValue>, defaultValue: Lazyable<TValue>): TValue {
+    getOr<TValue>(token: SessionToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
             return resolveLazyable(defaultValue);
@@ -141,28 +142,28 @@ export class CurrentSession implements ICurrentSession {
         return value;
     }
 
-    getOrFail<TValue>(token: SessionTokenAware<TValue>): TValue {
+    getOrFail<TValue>(token: SessionToken<TValue>): TValue {
         const value = this.get(token);
         if (value === null) {
-            const { sessionKey } = resolveSessionToken(token);
-            throw KeyNotFoundSessionError.create(`Session key "${sessionKey}" is not found`);
+            throw KeyNotFoundSessionError.create(`Session key "${token.sessionKey}" is not found`);
         }
         return value;
     }
 
-    add<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
+    add<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
         if (!this.exists(token)) {
             this.put(token, value);
         }
     }
 
-    put<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
-        const { sessionKey, schema } = resolveSessionToken(token);
+    put<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
+        const { sessionKey, schema } = token;
         const validatedValue = schema === undefined ? value : validateSync(schema, value);
         this.#map.set(sessionKey, validatedValue);
+        this.#tokens.set(sessionKey, token);
     }
 
-    putIncrement(token: SessionTokenAware<number>, settings: PutIncrementSettings = {}): void {
+    putIncrement(token: SessionToken<number>, settings: PutIncrementSettings = {}): void {
         const { nbr = 1, max = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -173,7 +174,7 @@ export class CurrentSession implements ICurrentSession {
         this.update(token, max === null ? newValue : Math.min(newValue, max));
     }
 
-    putDecrement(token: SessionTokenAware<number>, settings: PutDecrementSettings = {}): void {
+    putDecrement(token: SessionToken<number>, settings: PutDecrementSettings = {}): void {
         const { nbr = 1, min = null, initialValue = 0 } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -184,10 +185,7 @@ export class CurrentSession implements ICurrentSession {
         this.update(token, min === null ? newValue : Math.max(newValue, min));
     }
 
-    putPush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void {
+    putPush<TValue>(token: SessionToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
         const prevArr = this.get(token);
         if (prevArr === null) {
             this.add(token, values);
@@ -196,13 +194,13 @@ export class CurrentSession implements ICurrentSession {
         this.update(token, [...prevArr, ...values]);
     }
 
-    update<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void {
+    update<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
         if (this.exists(token)) {
             this.put(token, value);
         }
     }
 
-    updateIncrement(token: SessionTokenAware<number>, settings: IncrementSettings = {}): void {
+    updateIncrement(token: SessionToken<number>, settings: IncrementSettings = {}): void {
         const { nbr = 1, max = null } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -212,7 +210,7 @@ export class CurrentSession implements ICurrentSession {
         this.update(token, max === null ? newValue : Math.min(newValue, max));
     }
 
-    updateDecrement(token: SessionTokenAware<number>, settings: DecrementSettings = {}): void {
+    updateDecrement(token: SessionToken<number>, settings: DecrementSettings = {}): void {
         const { nbr = 1, min = null } = settings;
         const value = this.get(token);
         if (value === null) {
@@ -223,7 +221,7 @@ export class CurrentSession implements ICurrentSession {
     }
 
     updatePush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
+        token: SessionToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
     ): void {
         const prevArr = this.get(token);
@@ -233,12 +231,14 @@ export class CurrentSession implements ICurrentSession {
         this.update(token, [...prevArr, ...values]);
     }
 
-    remove<TValue>(token: SessionTokenAware<TValue>): void {
-        this.#map.delete(resolveSessionToken(token).sessionKey);
+    remove<TValue>(token: SessionToken<TValue>): void {
+        this.#map.delete(token.sessionKey);
+        this.#tokens.delete(token.sessionKey);
     }
 
     clear(): void {
         this.#map.clear();
+        this.#tokens.clear();
     }
 
     async regenerate(): Promise<void> {
@@ -259,11 +259,8 @@ export class CurrentSession implements ICurrentSession {
             }
         }
     }
-}
 
-function resolveSessionToken<TType>(token: SessionTokenAware<TType>): SessionToken<TType> {
-    if (typeof token === "string") {
-        return { sessionKey: token };
+    #resolveToken(sessionKey: string): SessionToken {
+        return this.#tokens.get(sessionKey) ?? sessionToken(sessionKey);
     }
-    return token;
 }

@@ -36,29 +36,29 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: [Symbol.iterator]", () => {
         test("Should yield a key and value for each entry", () => {
-            currentSession.put("name", "Ada");
+            currentSession.put(sessionToken("name"), "Ada");
             currentSession.put(sessionToken("age"), 30);
 
             expect([...currentSession]).toEqual([
-                ["name", "Ada"],
-                ["age", 30],
+                [sessionToken("name"), "Ada"],
+                [sessionToken("age"), 30],
             ]);
         });
     });
 
     describe("method: keys", () => {
         test("Should yield keys in insertion order", () => {
-            currentSession.put("name", "Ada");
-            currentSession.put("age", 30);
+            currentSession.put(sessionToken("name"), "Ada");
+            currentSession.put(sessionToken("age"), 30);
 
-            expect([...currentSession.keys()]).toEqual(["name", "age"]);
+            expect([...currentSession.keys()]).toEqual([sessionToken("name"), sessionToken("age")]);
         });
     });
 
     describe("method: values", () => {
         test("Should yield values in insertion order", () => {
-            currentSession.put("name", "Ada");
-            currentSession.put("age", 30);
+            currentSession.put(sessionToken("name"), "Ada");
+            currentSession.put(sessionToken("age"), 30);
 
             expect([...currentSession.values()]).toEqual(["Ada", 30]);
         });
@@ -66,36 +66,41 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: contains", () => {
         test("Should match a value or a predicate", () => {
+            const namesToken = sessionToken<Array<string>>("names");
             const numbersToken = sessionToken<Array<number>>("numbers");
-            currentSession.put("names", ["alice", "bob", "charlie"]);
+            currentSession.put(namesToken, ["alice", "bob", "charlie"]);
             currentSession.put(numbersToken, [1, 2, 3, 4]);
 
-            expect(currentSession.contains("names", "bob")).toBe(true);
-            expect(currentSession.contains("names", "dave")).toBe(false);
+            expect(currentSession.contains(namesToken, "bob")).toBe(true);
+            expect(currentSession.contains(namesToken, "dave")).toBe(false);
             expect(currentSession.contains(numbersToken, (value) => value > 3)).toBe(true);
         });
 
         test("Should return false when the key is missing", () => {
-            expect(currentSession.contains("missing", "value")).toBe(false);
+            const missingToken = sessionToken<Array<string>>("missing");
+
+            expect(currentSession.contains(missingToken, "value")).toBe(false);
         });
     });
 
     describe("method: exists", () => {
         test("Should return whether the key has a value", () => {
-            currentSession.put("key", false);
+            const token = sessionToken("key");
+            currentSession.put(token, false);
 
-            expect(currentSession.exists("key")).toBe(true);
-            expect(currentSession.missing("key")).toBe(false);
-            expect(currentSession.exists("missing")).toBe(false);
+            expect(currentSession.exists(token)).toBe(true);
+            expect(currentSession.missing(token)).toBe(false);
+            expect(currentSession.exists(sessionToken("missing"))).toBe(false);
         });
     });
 
     describe("method: get", () => {
         test("Should return the value when the key exists", () => {
-            currentSession.put("key", "value");
+            const token = sessionToken("key");
+            currentSession.put(token, "value");
 
-            expect(currentSession.get("key")).toBe("value");
-            expect(currentSession.get("missing")).toBeNull();
+            expect(currentSession.get(token)).toBe("value");
+            expect(currentSession.get(sessionToken("missing"))).toBeNull();
         });
 
         test("Should throw ValidationError when the schema rejects the stored value", () => {
@@ -114,24 +119,28 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: getOr", () => {
         test("Should return the default value when the key is missing", () => {
-            expect(currentSession.getOr("missing", "default")).toBe("default");
-            expect(currentSession.getOr("missing", () => "lazy")).toBe("lazy");
+            const missingToken = sessionToken("missing");
+
+            expect(currentSession.getOr(missingToken, "default")).toBe("default");
+            expect(currentSession.getOr(missingToken, () => "lazy")).toBe("lazy");
         });
 
         test("Should return the stored value without resolving the default", () => {
             const lazyDefault = vi.fn<() => string>(() => "lazy");
-            currentSession.put("key", "value");
+            const token = sessionToken("key");
+            currentSession.put(token, "value");
 
-            expect(currentSession.getOr("key", lazyDefault)).toBe("value");
+            expect(currentSession.getOr(token, lazyDefault)).toBe("value");
             expect(lazyDefault).not.toHaveBeenCalled();
         });
     });
 
     describe("method: getOrFail", () => {
         test("Should return the value when the key exists", () => {
-            currentSession.put("key", "value");
+            const token = sessionToken("key");
+            currentSession.put(token, "value");
 
-            expect(currentSession.getOrFail("key")).toBe("value");
+            expect(currentSession.getOrFail(token)).toBe("value");
         });
 
         test("Should throw KeyNotFoundSessionError when the key is missing", () => {
@@ -143,10 +152,11 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: add", () => {
         test("Should add only when the key is missing", () => {
-            currentSession.add("key", "first");
-            currentSession.add("key", "second");
+            const token = sessionToken("key");
+            currentSession.add(token, "first");
+            currentSession.add(token, "second");
 
-            expect(currentSession.get("key")).toBe("first");
+            expect(currentSession.get(token)).toBe("first");
         });
     });
 
@@ -210,13 +220,16 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: update", () => {
         test("Should update only when the key exists", () => {
-            currentSession.update("missing", "value");
-            expect(currentSession.get("missing")).toBeNull();
+            const missingToken = sessionToken("missing");
+            const token = sessionToken("key");
 
-            currentSession.put("key", "existing");
-            currentSession.update("key", "updated");
+            currentSession.update(missingToken, "value");
+            expect(currentSession.get(missingToken)).toBeNull();
 
-            expect(currentSession.get("key")).toBe("updated");
+            currentSession.put(token, "existing");
+            currentSession.update(token, "updated");
+
+            expect(currentSession.get(token)).toBe("updated");
         });
     });
 
@@ -264,18 +277,19 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: remove", () => {
         test("Should remove the stored value", () => {
-            currentSession.put("key", "value");
+            const token = sessionToken("key");
+            currentSession.put(token, "value");
 
-            currentSession.remove("key");
+            currentSession.remove(token);
 
-            expect(currentSession.exists("key")).toBe(false);
+            expect(currentSession.exists(token)).toBe(false);
         });
     });
 
     describe("method: clear", () => {
         test("Should remove all values", () => {
-            currentSession.put("a", 1);
-            currentSession.put("b", 2);
+            currentSession.put(sessionToken("a"), 1);
+            currentSession.put(sessionToken("b"), 2);
 
             currentSession.clear();
 
@@ -285,14 +299,15 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: regenerate", () => {
         test("Should remove the previous stored session and assign a new id", async () => {
+            const token = sessionToken("a");
             await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-            currentSession.put("a", 1);
+            currentSession.put(token, 1);
 
             await currentSession.regenerate();
 
             expect(currentSession.id).not.toBe("session-id");
             expect(await store.get("session-id")).toBeNull();
-            expect(currentSession.get("a")).toBe(1);
+            expect(currentSession.get(token)).toBe(1);
         });
 
         test("Should use the configured session id generator", async () => {
@@ -319,14 +334,15 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: invalidate", () => {
         test("Should clear values, remove the stored session and assign a new id", async () => {
+            const token = sessionToken("a");
             await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-            currentSession.put("a", 1);
+            currentSession.put(token, 1);
 
             await currentSession.invalidate();
 
             expect(currentSession.id).not.toBe("session-id");
             expect(await store.get("session-id")).toBeNull();
-            expect(currentSession.get("a")).toBeNull();
+            expect(currentSession.get(token)).toBeNull();
         });
 
         test("Should use the configured session id generator", async () => {
@@ -343,13 +359,14 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
         });
 
         test("Should keep values and id when removing the stored session fails", async () => {
-            currentSession.put("a", 1);
+            const token = sessionToken("a");
+            currentSession.put(token, 1);
             vi.spyOn(store, "remove").mockRejectedValueOnce(new Error("storage failure"));
 
             await expect(currentSession.invalidate()).rejects.toThrow("storage failure");
 
             expect(currentSession.id).toBe("session-id");
-            expect(currentSession.get("a")).toBe(1);
+            expect(currentSession.get(token)).toBe(1);
         });
     });
 

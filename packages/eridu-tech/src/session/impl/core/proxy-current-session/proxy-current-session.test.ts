@@ -49,8 +49,10 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
     });
 
     test("Should delegate id and iteration methods:", () => {
-        currentSession.put("name", "Ada");
-        currentSession.put(sessionToken("age"), 30);
+        const nameToken = sessionToken("name");
+        const ageToken = sessionToken("age");
+        currentSession.put(nameToken, "Ada");
+        currentSession.put(ageToken, 30);
 
         expect({
             id: currentSession.id,
@@ -60,26 +62,28 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
         }).toStrictEqual({
             id: "session-id",
             entries: [
-                ["name", "Ada"],
-                ["age", 30],
+                [nameToken, "Ada"],
+                [ageToken, 30],
             ],
-            keys: ["name", "age"],
+            keys: [nameToken, ageToken],
             values: ["Ada", 30],
         });
     });
 
     test("Should delegate read methods:", () => {
+        const nameToken = sessionToken<string>("name");
+        const missingToken = sessionToken("missing");
         const numbers = sessionToken<Array<number>>("numbers");
-        currentSession.put("name", "Ada");
+        currentSession.put(nameToken, "Ada");
         currentSession.put(numbers, [1, 2, 3]);
 
         expect({
             contains: currentSession.contains(numbers, (value) => value > 2),
-            exists: currentSession.exists("name"),
-            missing: currentSession.missing("missing"),
-            get: currentSession.get("name"),
-            getOr: currentSession.getOr("missing", "fallback"),
-            getOrFail: currentSession.getOrFail("name"),
+            exists: currentSession.exists(nameToken),
+            missing: currentSession.missing(missingToken),
+            get: currentSession.get(nameToken),
+            getOr: currentSession.getOr(missingToken, "fallback"),
+            getOrFail: currentSession.getOrFail(nameToken),
         }).toStrictEqual({
             contains: true,
             exists: true,
@@ -91,7 +95,9 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
     });
 
     test("Should delegate getOrFail and rethrow errors:", () => {
-        expect(() => currentSession.getOrFail("missing")).toThrow(KeyNotFoundSessionError);
+        expect(() => currentSession.getOrFail(sessionToken("missing"))).toThrow(
+            KeyNotFoundSessionError,
+        );
     });
 
     test("Should delegate every mutation method:", () => {
@@ -133,25 +139,27 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
     });
 
     test("Should delegate regenerate:", async () => {
+        const token = sessionToken("a");
         await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-        currentSession.put("a", 1);
+        currentSession.put(token, 1);
 
         await currentSession.regenerate();
 
         expect(currentSession.id).not.toBe("session-id");
         expect(await store.get("session-id")).toBeNull();
-        expect(currentSession.get("a")).toBe(1);
+        expect(currentSession.get(token)).toBe(1);
     });
 
     test("Should delegate invalidate:", async () => {
+        const token = sessionToken("a");
         await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-        currentSession.put("a", 1);
+        currentSession.put(token, 1);
 
         await currentSession.invalidate();
 
         expect(currentSession.id).not.toBe("session-id");
         expect(await store.get("session-id")).toBeNull();
-        expect(currentSession.get("a")).toBeNull();
+        expect(currentSession.get(token)).toBeNull();
     });
 
     test("Should delegate when:", () => {

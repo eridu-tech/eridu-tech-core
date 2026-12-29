@@ -9,6 +9,7 @@ import {
     HttpRouter,
     defaultHttpRouterAdapter,
 } from "@/http-router/impl/core/http-router/_module.js";
+import { sessionToken } from "@/session/contracts/_module-exports.js";
 import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
 import {
     BearerTokenSessionIdAccessor,
@@ -27,6 +28,8 @@ describe(
     { tags: ["Memory", "Middlewares", "Impl", "Session"] },
     () => {
         const CURRENT_SESSION = contextToken<ICurrentSession>("CURRENT_SESSION");
+        const USER_ID = sessionToken<string>("userId");
+        const COUNT = sessionToken<number>("count");
         const TTL = TimeSpan.fromMinutes(5);
         const URL = "https://example.com/session";
         const UUID_PATTERN =
@@ -82,7 +85,7 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -110,8 +113,8 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        const previous = currentSession.getOr<number>("count", 0);
-                        currentSession.put("count", previous + 1);
+                        const previous = currentSession.getOr<number>(COUNT, 0);
+                        currentSession.put(COUNT, previous + 1);
                         return HttpRes.json({ previous });
                     },
                 });
@@ -148,7 +151,7 @@ describe(
                     handler: async ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
                         await currentSession.regenerate();
-                        currentSession.put("userId", "2");
+                        currentSession.put(USER_ID, "2");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -212,7 +215,7 @@ describe(
                     url: "/session",
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
-                        req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
+                        req.context.getOrFail(CURRENT_SESSION).put(USER_ID, "1");
                         throw new Error("handler failure");
                     }),
                 });
@@ -379,7 +382,7 @@ describe(
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     }),
                 });
@@ -504,7 +507,7 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -532,8 +535,8 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        const previous = currentSession.getOr<number>("count", 0);
-                        currentSession.put("count", previous + 1);
+                        const previous = currentSession.getOr<number>(COUNT, 0);
+                        currentSession.put(COUNT, previous + 1);
                         return HttpRes.json({ previous });
                     },
                 });
@@ -570,7 +573,7 @@ describe(
                     handler: async ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
                         await currentSession.regenerate();
-                        currentSession.put("userId", "2");
+                        currentSession.put(USER_ID, "2");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -634,7 +637,7 @@ describe(
                     url: "/session",
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
-                        req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
+                        req.context.getOrFail(CURRENT_SESSION).put(USER_ID, "1");
                         throw new Error("handler failure");
                     }),
                 });
@@ -822,7 +825,7 @@ describe(
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     }),
                 });
@@ -949,7 +952,7 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -977,8 +980,8 @@ describe(
                     method: ["GET"],
                     handler: ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        const previous = currentSession.getOr<number>("count", 0);
-                        currentSession.put("count", previous + 1);
+                        const previous = currentSession.getOr<number>(COUNT, 0);
+                        currentSession.put(COUNT, previous + 1);
                         return HttpRes.json({ previous });
                     },
                 });
@@ -1017,7 +1020,7 @@ describe(
                     handler: async ({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
                         await currentSession.regenerate();
-                        currentSession.put("userId", "2");
+                        currentSession.put(USER_ID, "2");
                         return HttpRes.json({ id: currentSession.id });
                     },
                 });
@@ -1083,7 +1086,7 @@ describe(
                     url: "/session",
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
-                        req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
+                        req.context.getOrFail(CURRENT_SESSION).put(USER_ID, "1");
                         throw new Error("handler failure");
                     }),
                 });
@@ -1254,7 +1257,7 @@ describe(
                     method: ["GET"],
                     handler: vi.fn<HttpHandlerFn>(({ req }) => {
                         const currentSession = req.context.getOrFail(CURRENT_SESSION);
-                        currentSession.put("userId", "1");
+                        currentSession.put(USER_ID, "1");
                         return HttpRes.json({ id: currentSession.id });
                     }),
                 });

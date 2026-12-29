@@ -6,9 +6,9 @@ import { currentSessionToData } from "@/session/impl/middlewares/with-session-fa
 import type { SessionEntry } from "@/session/contracts/_module-exports.js";
 
 describe("function: currentSessionToData", { tags: ["Middlewares", "Impl", "Session"] }, () => {
-    test("Should convert entries with string keys and tokens to an object", () => {
+    test("Should convert token entries to an object", () => {
         const entries: Array<SessionEntry> = [
-            ["name", "Ada"],
+            [sessionToken("name"), "Ada"],
             [sessionToken("age"), 30],
         ];
 

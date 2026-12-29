@@ -10,8 +10,8 @@ import type {
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
- * A session token that carries a session key, an optional schema, and the
- * type of the value stored under it.
+ * A session token that carries a session key, an optional schema, an
+ * encryption flag, and the type of the value stored under it.
  *
  * The `sessionKey` property holds the runtime key. The phantom `_type`
  * property lets TypeScript infer the stored value type from the token.
@@ -30,6 +30,14 @@ export type SessionToken<TType = unknown> = {
     readonly schema?: StandardSchemaV1<TType>;
 
     /**
+     * Whether values stored under `sessionKey` are encrypted in the session
+     * store.
+     *
+     * @default false
+     */
+    readonly encrypted: boolean;
+
+    /**
      * Phantom type used only for inference. Never set at runtime.
      */
     readonly _type?: TType;
@@ -45,17 +53,17 @@ export type SessionTokenSettings<TType> = {
      * Optional schema used to validate values read from or written to the key.
      */
     schema?: StandardSchemaV1<TType>;
+
+    /**
+     * Whether values stored under the key are encrypted in the session store.
+     *
+     * @default false
+     */
+    encrypted?: boolean;
 };
 
 /**
- * A session key given either as a plain string or as a {@link SessionToken}.
- *
- * @typeParam TType - The type of the value stored under the key.
- */
-export type SessionTokenAware<TType = unknown> = string | SessionToken<TType>;
-
-/**
- * Creates a typed session key for values of type `TType`.
+ * Creates a typed session token for values of type `TType`.
  *
  * @typeParam TType - The type of the value stored under the key.
  * @param key - The session key string.
@@ -66,10 +74,11 @@ export function sessionToken<TType>(
     key: string,
     settings: SessionTokenSettings<TType> = {},
 ): SessionToken<TType> {
-    const { schema } = settings;
+    const { schema, encrypted = false } = settings;
     return {
         sessionKey: key,
         schema,
+        encrypted,
     };
 }
 
@@ -132,7 +141,7 @@ export type PutDecrementSettings = DecrementSettings & {
 /**
  * A `[token, value]` pair yielded when iterating the current session.
  */
-export type SessionEntry = [token: SessionTokenAware, value: unknown];
+export type SessionEntry = [token: SessionToken, value: unknown];
 
 /**
  * Predicate used by `contains()` to test an array item.
@@ -158,33 +167,33 @@ export type IReadableCurrentSession = Iterable<SessionEntry> & {
      * @throws {ValidationError} When the schema rejects the value.
      */
     contains<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
+        token: SessionToken<Array<TValue>>,
         matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean;
 
     /**
      * Returns `true` when `token` has a value.
      */
-    exists<TValue>(token: SessionTokenAware<TValue>): boolean;
+    exists<TValue>(token: SessionToken<TValue>): boolean;
 
     /**
      * Returns `true` when `token` has no value.
      */
-    missing<TValue>(token: SessionTokenAware<TValue>): boolean;
+    missing<TValue>(token: SessionToken<TValue>): boolean;
 
     /**
      * Gets the value for `token`, or `null` when missing.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    get<TValue>(token: SessionTokenAware<TValue>): TValue | null;
+    get<TValue>(token: SessionToken<TValue>): TValue | null;
 
     /**
      * Gets the value for `token`, or resolves `defaultValue` when missing.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TValue>(token: SessionTokenAware<TValue>, defaultValue: Lazyable<TValue>): TValue;
+    getOr<TValue>(token: SessionToken<TValue>, defaultValue: Lazyable<TValue>): TValue;
 
     /**
      * Gets the value for `token`, throwing when missing.
@@ -192,12 +201,12 @@ export type IReadableCurrentSession = Iterable<SessionEntry> & {
      * @throws {KeyNotFoundSessionError} When the value is missing.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOrFail<TValue>(token: SessionTokenAware<TValue>): TValue;
+    getOrFail<TValue>(token: SessionToken<TValue>): TValue;
 
     /**
-     * Iterates over stored session keys.
+     * Iterates over stored session tokens.
      */
-    keys(): Iterable<SessionTokenAware>;
+    keys(): Iterable<SessionToken>;
 
     /**
      * Iterates over stored session values.
@@ -221,14 +230,14 @@ export type IWritableCurrentSession = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    add<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void;
+    add<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Sets `value`, overwriting any existing value.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    put<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void;
+    put<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Increments a numeric value, initializing it with `initialValue` (default `0`)
@@ -236,7 +245,7 @@ export type IWritableCurrentSession = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putIncrement(token: SessionTokenAware<number>, settings?: PutIncrementSettings): void;
+    putIncrement(token: SessionToken<number>, settings?: PutIncrementSettings): void;
 
     /**
      * Decrements a numeric value, initializing it with `initialValue` (default `0`)
@@ -244,53 +253,47 @@ export type IWritableCurrentSession = {
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putDecrement(token: SessionTokenAware<number>, settings?: PutDecrementSettings): void;
+    putDecrement(token: SessionToken<number>, settings?: PutDecrementSettings): void;
 
     /**
      * Pushes values onto an array value, creating it when missing.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    putPush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void;
+    putPush<TValue>(token: SessionToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void;
 
     /**
      * Sets `value` only if `token` already exists.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    update<TValue>(token: SessionTokenAware<TValue>, value: NoInfer<TValue>): void;
+    update<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void;
 
     /**
      * Increments a numeric value if it exists. Respects `max`.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updateIncrement(token: SessionTokenAware<number>, settings?: IncrementSettings): void;
+    updateIncrement(token: SessionToken<number>, settings?: IncrementSettings): void;
 
     /**
      * Decrements a numeric value if it exists. Respects `min`.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updateDecrement(token: SessionTokenAware<number>, settings?: DecrementSettings): void;
+    updateDecrement(token: SessionToken<number>, settings?: DecrementSettings): void;
 
     /**
      * Pushes values onto an existing array value.
      *
      * @throws {ValidationError} When the schema rejects the value.
      */
-    updatePush<TValue>(
-        token: SessionTokenAware<Array<TValue>>,
-        ...values: Array<NoInfer<TValue>>
-    ): void;
+    updatePush<TValue>(token: SessionToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void;
 
     /**
      * Removes the value for `token`.
      */
-    remove<TValue>(token: SessionTokenAware<TValue>): void;
+    remove<TValue>(token: SessionToken<TValue>): void;
 
     /**
      * Removes all values from the current session.
