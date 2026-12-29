@@ -39,8 +39,8 @@ export type WithSessionSettings = {
     currentSessionToken: ContextToken<ICurrentSession>;
 
     /**
-     * Reads the session id from the incoming request and writes the session id
-     * to the outgoing response.
+     * Reads the session id from the incoming request and writes newly created
+     * or changed session ids to the outgoing response.
      */
     sessionIdAccessor: ISessionIdAccessor;
 
@@ -73,13 +73,13 @@ export type WithSessionSettings = {
  * Creates HTTP middleware that exposes a {@link CurrentSession} for each
  * request through `currentSessionToken`.
  *
- * The middleware resolves the session id, loads its data, runs `next`, writes
- * the final id to the response through `sessionIdAccessor.set`, and persists
- * the session data.
+ * The middleware resolves the session id, loads its data, runs `next`, and
+ * persists the session data. It writes the final id to the response through
+ * `sessionIdAccessor.set` only when the request had no session id initially
+ * or the initial id was replaced by `regenerate()` or `invalidate()`.
  *
- * Changes made by `regenerate()` and `invalidate()` are reflected in both the
- * response and persisted session. If `next` throws, the session is not
- * persisted. Requests sharing a session id use last write wins semantics.
+ * If `next` throws, the session is not persisted. Requests sharing a session id
+ * use last write wins semantics.
  *
  * @param settings - The middleware settings.
  * @returns HTTP middleware that runs a request with the current session active.
@@ -96,7 +96,8 @@ export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
 
     return ({ req, next }) => {
         return executionContext.run(async () => {
-            const sessionId = sessionIdAccessor.get(req) ?? callInvocable(createSessionId);
+            const initialSessionId = sessionIdAccessor.get(req);
+            const sessionId = initialSessionId ?? callInvocable(createSessionId);
             const storedData = await session.getOr(sessionId, {});
             const currentSession = new CurrentSession({
                 id: sessionId,
@@ -106,7 +107,10 @@ export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
             });
             executionContext.put(currentSessionToken, currentSession);
             const response = await next();
-            const updatedResponse = sessionIdAccessor.set(response, currentSession.id);
+            let updatedResponse = response;
+            if (initialSessionId === null || initialSessionId !== currentSession.id) {
+                updatedResponse = sessionIdAccessor.set(response, currentSession.id);
+            }
             await session.put(currentSession.id, currentSessionToData(currentSession), ttl);
             return updatedResponse;
         });

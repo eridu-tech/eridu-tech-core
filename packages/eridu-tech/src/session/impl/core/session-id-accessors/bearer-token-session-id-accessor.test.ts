@@ -20,16 +20,8 @@ describe("class: BearerTokenSessionIdAccessor", { tags: ["Core", "Impl", "Sessio
         ).toBeNull();
     });
 
-    test("Should not write the session id to the response by default", () => {
+    test("Should write the bearer token to the response", () => {
         const accessor = new BearerTokenSessionIdAccessor();
-        const res = HttpRes.create();
-
-        expect(accessor.set(res, "session-id")).toBe(res);
-        expect(res.getHeader("authorization")).toBeNull();
-    });
-
-    test("Should write the bearer token when explicitly enabled", () => {
-        const accessor = new BearerTokenSessionIdAccessor({ writeToResponse: true });
         const res = HttpRes.create();
 
         expect(accessor.set(res, "session-id")).toBe(res);

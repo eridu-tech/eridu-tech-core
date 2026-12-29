@@ -72,7 +72,7 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
 
         expect(seenSession).toBeInstanceOf(CurrentSession);
         expect(seenSessionId).toBe("session-id");
-        expect(response.getHeader("set-cookie")).toContain("sessionId=session-id");
+        expect(response.getHeader("set-cookie")).toBeNull();
         await expect(store.get("session-id")).resolves.toEqual({ userId: "1" });
         expect(executionContext.get(CURRENT_SESSION)).toBeNull();
     });
@@ -183,7 +183,7 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
 
         await middleware({ req, next });
 
-        expect(response.getHeader("x-session-id")).toBe("header-session-id");
+        expect(response.getHeader("x-session-id")).toBeNull();
         await expect(store.get("header-session-id")).resolves.toEqual({ userId: "1" });
     });
 
@@ -221,6 +221,24 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
 
         await middleware({ req, next });
 
+        expect(response.getHeader("set-cookie")).toContain("missing=generated-id");
+        await expect(store.get("generated-id")).resolves.toEqual({});
+    });
+
+    test("Should write a generated bearer token when the request has no session id", async () => {
+        req = HttpReq.test("/").build();
+        middleware = withSession({
+            session: store,
+            executionContext,
+            currentSessionToken: CURRENT_SESSION,
+            sessionIdAccessor: new BearerTokenSessionIdAccessor(),
+            createSessionId: () => "generated-id",
+            ttl: TTL,
+        });
+
+        await middleware({ req, next });
+
+        expect(response.getHeader("authorization")).toBe("Bearer generated-id");
         await expect(store.get("generated-id")).resolves.toEqual({});
     });
 });

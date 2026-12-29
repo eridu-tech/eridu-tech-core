@@ -52,7 +52,7 @@ describe("class: CombineSessionIdAccessor", { tags: ["Core", "Impl", "Session"] 
         const accessor = new CombineSessionIdAccessor({
             accessors: [
                 new CookieSessionIdAccessor(),
-                new BearerTokenSessionIdAccessor({ writeToResponse: true }),
+                new BearerTokenSessionIdAccessor(),
                 new CustomHeaderSessionIdAccessor({ headerName: "X-Session-Id" }),
             ],
         });
