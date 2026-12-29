@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
-import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { HttpReq, HttpRes } from "@/http-router/impl/core/_module-exports.js";
 import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
 import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
@@ -12,7 +10,7 @@ import {
     CookieSessionIdAccessor,
     CustomHeaderSessionIdAccessor,
 } from "@/session/impl/core/session-id-accessors/_module.js";
-import { Session } from "@/session/impl/core/session/_module.js";
+import { SessionResolver } from "@/session/impl/core/session-resolver/_module.js";
 import { withSessionFactory } from "@/session/impl/middlewares/with-session-factory/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
@@ -22,7 +20,7 @@ import type {
     IHttpReq,
     IHttpRes,
 } from "@/http-router/contracts/_module-exports.js";
-import type { ICurrentSession, ISession } from "@/session/contracts/_module-exports.js";
+import type { ICurrentSession } from "@/session/contracts/_module-exports.js";
 
 describe(
     "function: withSessionFactory",
@@ -31,29 +29,31 @@ describe(
         const CURRENT_SESSION = contextToken<ICurrentSession>("CURRENT_SESSION");
         const TTL = TimeSpan.fromMinutes(5);
 
-        let store: ISession;
-        let executionContext: ExecutionContext;
+        let store: SessionResolver<"memory">;
         let middleware: HttpMiddlewareFn;
+        let withSession: ReturnType<typeof withSessionFactory>;
         let req: IHttpReq;
         let next: HttpNextFn;
         let response: IHttpRes;
 
         beforeEach(() => {
-            store = new Session({
-                adapter: new CacheSessionAdapter({
-                    adapter: new MemoryCacheAdapter(),
-                }),
+            store = new SessionResolver({
+                adapters: {
+                    memory: new CacheSessionAdapter({
+                        adapter: new MemoryCacheAdapter(),
+                    }),
+                },
+                defaultAdapter: "memory",
             });
-            executionContext = new ExecutionContext({
-                adapter: new AlsExecutionContextAdapter(),
-            });
+            store.init();
             req = HttpReq.test("/").addCookie("sessionId", "session-id").build();
             response = HttpRes.text("ok");
             next = () => Promise.resolve(response);
-            middleware = withSessionFactory({
+            withSession = withSessionFactory({
                 session: store,
-                executionContext,
                 currentSessionToken: CURRENT_SESSION,
+            });
+            middleware = withSession({
                 sessionIdAccessor: new CookieSessionIdAccessor(),
                 createSessionId: () => "generated-id",
                 ttl: TTL,
@@ -64,7 +64,7 @@ describe(
             let seenSession: unknown = null;
             let seenSessionId: string | null = null;
             next = () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 seenSession = currentSession;
                 seenSessionId = currentSession.id;
                 currentSession.put("userId", "1");
@@ -77,13 +77,12 @@ describe(
             expect(seenSessionId).toBe("session-id");
             expect(response.getHeader("set-cookie")).toBeNull();
             await expect(store.get("session-id")).resolves.toEqual({ userId: "1" });
-            expect(executionContext.get(CURRENT_SESSION)).toBeNull();
         });
 
         test("Should load existing session values before running the request", async () => {
             await store.put("session-id", { userId: "1" }, TTL);
             next = () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 expect(currentSession.get("userId")).toBe("1");
                 currentSession.put("userId", "2");
                 return Promise.resolve(response);
@@ -98,7 +97,7 @@ describe(
             await store.put("session-id", { userId: "1" }, TTL);
             let newId = "session-id";
             next = async () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 await currentSession.regenerate();
                 newId = currentSession.id;
                 currentSession.put("userId", "2");
@@ -117,7 +116,7 @@ describe(
             await store.put("session-id", { userId: "1" }, TTL);
             let newId = "session-id";
             next = async () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 await currentSession.invalidate();
                 newId = currentSession.id;
                 return response;
@@ -133,7 +132,7 @@ describe(
 
         test("Should not persist session values when the request fails", async () => {
             next = () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 currentSession.put("userId", "1");
                 throw new Error("handler failure");
             };
@@ -141,14 +140,13 @@ describe(
             await expect(middleware({ req, next })).rejects.toThrow("handler failure");
 
             await expect(store.get("session-id")).resolves.toBeNull();
-            expect(executionContext.get(CURRENT_SESSION)).toBeNull();
         });
 
         test("Should keep the previous session removed when the request fails after regenerate", async () => {
             await store.put("session-id", { userId: "1" }, TTL);
             let newId = "session-id";
             next = async () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 await currentSession.regenerate();
                 newId = currentSession.id;
                 throw new Error("handler failure");
@@ -166,7 +164,7 @@ describe(
             await store.put("session-id", { userId: "1" }, TTL);
             let newId = "session-id";
             next = async () => {
-                const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+                const currentSession = req.context.getOrFail(CURRENT_SESSION);
                 await currentSession.invalidate();
                 newId = currentSession.id;
                 throw new Error("handler failure");
@@ -182,15 +180,12 @@ describe(
 
         test("Should use UUID v4 and default ttl when the accessor has no id", async () => {
             req = HttpReq.test("/").build();
-            middleware = withSessionFactory({
-                session: store,
-                executionContext,
-                currentSessionToken: CURRENT_SESSION,
+            middleware = withSession({
                 sessionIdAccessor: new CookieSessionIdAccessor(),
             });
             let seenId = "";
             next = () => {
-                seenId = executionContext.getOrFail(CURRENT_SESSION).id;
+                seenId = req.context.getOrFail(CURRENT_SESSION).id;
                 return Promise.resolve(response);
             };
 
@@ -205,10 +200,7 @@ describe(
 
         test("Should use a custom header accessor", async () => {
             req = HttpReq.test("/").addHeader("X-Session-Id", "header-session-id").build();
-            middleware = withSessionFactory({
-                session: store,
-                executionContext,
-                currentSessionToken: CURRENT_SESSION,
+            middleware = withSession({
                 sessionIdAccessor: new CustomHeaderSessionIdAccessor({
                     headerName: "X-Session-Id",
                 }),
@@ -216,7 +208,7 @@ describe(
                 ttl: TTL,
             });
             next = () => {
-                executionContext.getOrFail(CURRENT_SESSION).put("userId", "1");
+                req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
                 return Promise.resolve(response);
             };
 
@@ -228,16 +220,13 @@ describe(
 
         test("Should use a bearer token accessor", async () => {
             req = HttpReq.test("/").addHeader("Authorization", "Bearer bearer-session-id").build();
-            middleware = withSessionFactory({
-                session: store,
-                executionContext,
-                currentSessionToken: CURRENT_SESSION,
+            middleware = withSession({
                 sessionIdAccessor: new BearerTokenSessionIdAccessor(),
                 createSessionId: () => "generated-id",
                 ttl: TTL,
             });
             next = () => {
-                executionContext.getOrFail(CURRENT_SESSION).put("userId", "1");
+                req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
                 return Promise.resolve(response);
             };
 
@@ -249,10 +238,7 @@ describe(
 
         test("Should create a new session id when the accessor returns null", async () => {
             req = HttpReq.test("/").build();
-            middleware = withSessionFactory({
-                session: store,
-                executionContext,
-                currentSessionToken: CURRENT_SESSION,
+            middleware = withSession({
                 sessionIdAccessor: new CookieSessionIdAccessor({ cookieName: "missing" }),
                 createSessionId: () => "generated-id",
                 ttl: TTL,
@@ -266,10 +252,7 @@ describe(
 
         test("Should write a generated bearer token when the request has no session id", async () => {
             req = HttpReq.test("/").build();
-            middleware = withSessionFactory({
-                session: store,
-                executionContext,
-                currentSessionToken: CURRENT_SESSION,
+            middleware = withSession({
                 sessionIdAccessor: new BearerTokenSessionIdAccessor(),
                 createSessionId: () => "generated-id",
                 ttl: TTL,
@@ -279,6 +262,41 @@ describe(
 
             expect(response.getHeader("authorization")).toBe("Bearer generated-id");
             await expect(store.get("generated-id")).resolves.toEqual({});
+        });
+
+        test("Should use the selected adapter", async () => {
+            const sessionResolver = new SessionResolver<"memory" | "secondary">({
+                adapters: {
+                    memory: new CacheSessionAdapter({
+                        adapter: new MemoryCacheAdapter(),
+                    }),
+                    secondary: new CacheSessionAdapter({
+                        adapter: new MemoryCacheAdapter(),
+                    }),
+                },
+                defaultAdapter: "memory",
+            });
+            sessionResolver.init();
+            const withSessionWithResolver = withSessionFactory({
+                session: sessionResolver,
+                currentSessionToken: CURRENT_SESSION,
+            });
+            middleware = withSessionWithResolver.use("secondary")({
+                sessionIdAccessor: new CookieSessionIdAccessor(),
+                createSessionId: () => "generated-id",
+                ttl: TTL,
+            });
+            next = () => {
+                req.context.getOrFail(CURRENT_SESSION).put("userId", "1");
+                return Promise.resolve(response);
+            };
+
+            await middleware({ req, next });
+
+            await expect(sessionResolver.use("secondary").get("session-id")).resolves.toEqual({
+                userId: "1",
+            });
+            await expect(sessionResolver.use("memory").get("session-id")).resolves.toBeNull();
         });
     },
 );
