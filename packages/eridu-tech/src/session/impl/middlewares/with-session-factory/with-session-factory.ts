@@ -1,8 +1,8 @@
 import { v4 } from "uuid";
 
 import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
-import { currentSessionToData } from "@/session/impl/middlewares/with-session/current-session-to-data.js";
-import { sessionDataToMap } from "@/session/impl/middlewares/with-session/session-data-to-map.js";
+import { currentSessionToData } from "@/session/impl/middlewares/with-session-factory/current-session-to-data.js";
+import { sessionDataToMap } from "@/session/impl/middlewares/with-session-factory/session-data-to-map.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
@@ -20,7 +20,7 @@ import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * Settings for the {@link withSession} middleware.
+ * Settings for the {@link withSessionFactory} middleware.
  */
 export type WithSessionSettings = {
     /**
@@ -90,7 +90,7 @@ export type WithSessionSettings = {
  * @param settings - The middleware settings.
  * @returns HTTP middleware that runs a request with the current session active.
  */
-export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
+export function withSessionFactory(settings: WithSessionSettings): HttpMiddlewareFn {
     const {
         session,
         executionContext,

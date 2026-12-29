@@ -1,1 +1,1 @@
-export * from "@/session/impl/middlewares/with-session/_module.js";
+export * from "@/session/impl/middlewares/with-session-factory/_module.js";

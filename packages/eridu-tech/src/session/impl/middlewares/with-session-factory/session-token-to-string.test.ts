@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 import { sessionToken } from "@/session/contracts/_module-exports.js";
-import { sessionTokenToString } from "@/session/impl/middlewares/with-session/session-token-to-string.js";
+import { sessionTokenToString } from "@/session/impl/middlewares/with-session-factory/session-token-to-string.js";
 
 describe("function: sessionTokenToString", { tags: ["Middlewares", "Impl", "Session"] }, () => {
     test("Should return the key when given a string", () => {

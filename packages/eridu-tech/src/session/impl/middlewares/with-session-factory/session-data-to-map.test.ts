@@ -1,6 +1,6 @@
 ﻿import { describe, expect, test } from "vite-plus/test";
 
-import { sessionDataToMap } from "@/session/impl/middlewares/with-session/session-data-to-map.js";
+import { sessionDataToMap } from "@/session/impl/middlewares/with-session-factory/session-data-to-map.js";
 
 describe("function: sessionDataToMap", { tags: ["Middlewares", "Impl", "Session"] }, () => {
     test("Should convert entries to a map", () => {

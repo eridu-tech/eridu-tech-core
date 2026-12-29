@@ -1,4 +1,4 @@
-import { sessionTokenToString } from "@/session/impl/middlewares/with-session/session-token-to-string.js";
+import { sessionTokenToString } from "@/session/impl/middlewares/with-session-factory/session-token-to-string.js";
 
 import type { SessionData, SessionEntry } from "@/session/contracts/_module-exports.js";
 

@@ -1,7 +1,7 @@
 ﻿import { describe, expect, test } from "vite-plus/test";
 
 import { sessionToken } from "@/session/contracts/_module-exports.js";
-import { currentSessionToData } from "@/session/impl/middlewares/with-session/current-session-to-data.js";
+import { currentSessionToData } from "@/session/impl/middlewares/with-session-factory/current-session-to-data.js";
 
 import type { SessionEntry } from "@/session/contracts/_module-exports.js";
 
