@@ -21,6 +21,7 @@ export type CookieSessionIdAccessorSettings = CookieSetSettings & {
  * Session id accessor backed by a request cookie and response `Set-Cookie`
  * header.
  *
+ * By default, cookies use `HttpOnly`, `Secure`, `SameSite=Lax`, and `Path=/`.
  * Cookie expiration is independent from the session store time to live. Set
  * `expires` or `maxAge` to keep them aligned.
  */
@@ -31,7 +32,13 @@ export class CookieSessionIdAccessor implements ISessionIdAccessor {
     constructor(settings: CookieSessionIdAccessorSettings = {}) {
         const { cookieName = "sessionId", ...cookieSettings } = settings;
         this.#cookieName = cookieName;
-        this.#cookieSettings = { httpOnly: true, ...cookieSettings };
+        this.#cookieSettings = {
+            httpOnly: true,
+            secure: true,
+            sameSite: "Lax",
+            path: "/",
+            ...cookieSettings,
+        };
     }
 
     /**
