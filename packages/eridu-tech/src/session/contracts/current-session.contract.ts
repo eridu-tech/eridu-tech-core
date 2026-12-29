@@ -298,22 +298,27 @@ export type IWritableCurrentSession = {
     clear(): void;
 
     /**
-     * Rotates the session identifier while preserving the current data.
+     * Rotates the session id while preserving its data.
      *
-     * Removes the previous stored session before assigning the new identifier.
-     * The replacement session receives a fresh TTL and does not reuse the
-     * previous session expiration.
+     * Removes the previous stored session immediately and assigns a new id.
+     * The new session receives a fresh TTL. Removal is not rolled back if the
+     * surrounding request fails, and the new session is persisted only after
+     * the request succeeds.
+     *
      * Call this after authentication to prevent session fixation.
-     * The returned promise rejects when the session store cannot be updated.
+     * Rejects when the session store cannot be updated.
      */
     regenerate(): Promise<void>;
 
     /**
-     * Destroys the current session and clears its data.
+     * Destroys the current session data and replaces the session id.
      *
-     * Removes the stored session before resolving. The replacement session
-     * receives a fresh TTL and does not reuse the previous session expiration.
-     * The returned promise rejects when the session store cannot be updated.
+     * Removes the stored session immediately and clears all values. The new
+     * session receives a fresh TTL. Removal is not rolled back if the
+     * surrounding request fails, and the new session is persisted only after
+     * the request succeeds.
+     *
+     * Rejects when the session store cannot be updated.
      */
     invalidate(): Promise<void>;
 

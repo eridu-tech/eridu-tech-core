@@ -141,6 +141,42 @@ describe("function: withSession", { tags: ["Memory", "Middlewares", "Impl", "Ses
         expect(executionContext.get(CURRENT_SESSION)).toBeNull();
     });
 
+    test("Should keep the previous session removed when the request fails after regenerate", async () => {
+        await store.put("session-id", { userId: "1" }, TTL);
+        let newId = "session-id";
+        next = async () => {
+            const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+            await currentSession.regenerate();
+            newId = currentSession.id;
+            throw new Error("handler failure");
+        };
+
+        await expect(middleware({ req, next })).rejects.toThrow("handler failure");
+
+        expect(newId).not.toBe("session-id");
+        expect(response.getHeader("set-cookie")).toBeNull();
+        await expect(store.get("session-id")).resolves.toBeNull();
+        await expect(store.get(newId)).resolves.toBeNull();
+    });
+
+    test("Should keep the previous session removed when the request fails after invalidate", async () => {
+        await store.put("session-id", { userId: "1" }, TTL);
+        let newId = "session-id";
+        next = async () => {
+            const currentSession = executionContext.getOrFail(CURRENT_SESSION);
+            await currentSession.invalidate();
+            newId = currentSession.id;
+            throw new Error("handler failure");
+        };
+
+        await expect(middleware({ req, next })).rejects.toThrow("handler failure");
+
+        expect(newId).not.toBe("session-id");
+        expect(response.getHeader("set-cookie")).toBeNull();
+        await expect(store.get("session-id")).resolves.toBeNull();
+        await expect(store.get(newId)).resolves.toBeNull();
+    });
+
     test("Should use UUID v4 and default ttl when the accessor has no id", async () => {
         req = HttpReq.test("/").build();
         middleware = withSession({

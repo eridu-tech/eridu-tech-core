@@ -39,8 +39,8 @@ export type WithSessionSettings = {
     currentSessionToken: ContextToken<ICurrentSession>;
 
     /**
-     * Reads the session id from the incoming request and writes newly created
-     * or changed session ids to the outgoing response.
+     * Reads the session id from requests and writes it to responses when it is
+     * created or changed.
      */
     sessionIdAccessor: ISessionIdAccessor;
 
@@ -70,16 +70,22 @@ export type WithSessionSettings = {
 };
 
 /**
- * Creates HTTP middleware that exposes a {@link CurrentSession} for each
- * request through `currentSessionToken`.
+ * Creates HTTP middleware that runs `next` with a {@link CurrentSession}.
  *
- * The middleware resolves the session id, loads its data, runs `next`, and
- * persists the session data. It writes the final id to the response through
- * `sessionIdAccessor.set` only when the request had no session id initially
- * or the initial id was replaced by `regenerate()` or `invalidate()`.
+ * It loads the session id from `sessionIdAccessor`, generates one when missing,
+ * loads data with `session.getOr`, and exposes the session through
+ * `currentSessionToken`.
  *
- * If `next` throws, the session is not persisted. Requests sharing a session id
- * use last write wins semantics.
+ * The session is persisted only after `next` resolves. The id is written with
+ * `sessionIdAccessor.set` only when it is new or changed by `regenerate()` or
+ * `invalidate()`. If `next` throws, neither happens.
+ *
+ * `regenerate()` and `invalidate()` remove the old session immediately. If
+ * `next` later throws, the old session stays removed and the new one is not
+ * persisted or returned. This keeps revoked sessions revoked and prevents
+ * failed requests from committing new state.
+ *
+ * Concurrent requests sharing a session id use last write wins semantics.
  *
  * @param settings - The middleware settings.
  * @returns HTTP middleware that runs a request with the current session active.
