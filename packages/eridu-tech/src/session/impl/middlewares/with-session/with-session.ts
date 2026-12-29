@@ -107,8 +107,10 @@ export function withSession(settings: WithSessionSettings): HttpMiddlewareFn {
             });
             executionContext.put(currentSessionToken, currentSession);
             const response = await next();
+            const isNewSession = initialSessionId === null;
+            const hasSessionIdChanged = initialSessionId !== currentSession.id;
             let updatedResponse = response;
-            if (initialSessionId === null || initialSessionId !== currentSession.id) {
+            if (isNewSession || hasSessionIdChanged) {
                 updatedResponse = sessionIdAccessor.set(response, currentSession.id);
             }
             await session.put(currentSession.id, currentSessionToData(currentSession), ttl);
