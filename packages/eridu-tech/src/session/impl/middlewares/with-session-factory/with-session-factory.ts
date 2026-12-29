@@ -12,6 +12,7 @@ import type {
     ICurrentSession,
     ISessionIdAccessor,
     ISessionResolver,
+    SessionData,
 } from "@/session/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
@@ -125,23 +126,38 @@ export function withSessionFactory<TAdapters extends string = string>(
         }) => {
             return async ({ req, next }) => {
                 const session = sessionResolver.use(adapterName);
+                let storedData: SessionData | null = null;
+                let sessionId: string;
+
                 const initialSessionId = sessionIdAccessor.get(req);
-                const sessionId = initialSessionId ?? callInvocable(createSessionId);
-                const storedData = await session.getOr(sessionId, {});
+                if (initialSessionId === null) {
+                    sessionId = callInvocable(createSessionId);
+                } else {
+                    storedData = await session.get(initialSessionId);
+                    if (storedData === null) {
+                        sessionId = callInvocable(createSessionId);
+                    } else {
+                        sessionId = initialSessionId;
+                    }
+                }
+
                 const currentSession = new CurrentSession({
                     id: sessionId,
-                    map: sessionDataToMap(storedData),
+                    map: sessionDataToMap(storedData ?? {}),
                     session,
                     createSessionId,
                 });
+
                 req.context.put(currentSessionToken, currentSession);
                 const response = await next();
-                const isNewSession = initialSessionId === null;
+
+                const isNewSession = storedData === null;
                 const hasSessionIdChanged = initialSessionId !== currentSession.id;
                 let updatedResponse = response;
                 if (isNewSession || hasSessionIdChanged) {
                     updatedResponse = sessionIdAccessor.set(response, currentSession.id);
                 }
+
                 await session.put(currentSession.id, currentSessionToData(currentSession), ttl);
                 return updatedResponse;
             };
