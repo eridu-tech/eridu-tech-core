@@ -51,46 +51,60 @@ export class AesCipherAdapter implements ICipher {
         );
     }
 
+    #decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
+        if (
+            value.length === 0 ||
+            value.length % 4 !== 0 ||
+            !AesCipherAdapter.#BASE64_PATTERN.test(value)
+        ) {
+            return null;
+        }
+        try {
+            const binary = this.#base64.decode(value);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index += 1) {
+                bytes[index] = binary.charCodeAt(index);
+            }
+            return bytes;
+        } catch {
+            return null;
+        }
+    }
+
+    #resolveKey(key: string | Uint8Array): Uint8Array<ArrayBuffer> {
+        let bytes: Uint8Array<ArrayBuffer>;
+        if (typeof key === "string") {
+            if (key.startsWith("base64:")) {
+                const decoded = this.#decodeBase64(key.slice("base64:".length));
+                if (decoded === null) {
+                    throw UnableEncryptError.create("Encryption key is not valid base64");
+                }
+                bytes = decoded;
+            } else {
+                bytes = new Uint8Array(new TextEncoder().encode(key));
+            }
+        } else {
+            bytes = new Uint8Array(key);
+        }
+
+        if (bytes.length !== AesCipherAdapter.#KEY_LENGTH) {
+            throw UnableEncryptError.create(
+                `Encryption key must be ${String(AesCipherAdapter.#KEY_LENGTH)} bytes`,
+            );
+        }
+        return bytes;
+    }
+
     getKey(): Uint8Array {
         return new Uint8Array(this.#key);
     }
 
-    encrypt(value: string): Promise<string>;
-    encrypt(value: Uint8Array): Promise<Uint8Array>;
-    async encrypt(value: string | Uint8Array): Promise<string | Uint8Array> {
-        try {
-            const plaintext =
-                typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
-            const payload = await this.#encrypt(plaintext);
-            if (typeof value === "string") {
-                return payload;
-            }
-            return new TextEncoder().encode(payload);
-        } catch (cause: unknown) {
-            if (cause instanceof UnableEncryptError) {
-                throw cause;
-            }
-            throw UnableEncryptError.create("Unable to encrypt payload", cause);
+    #encodeBase64(bytes: Uint8Array): string {
+        let binary = "";
+        for (const byte of bytes) {
+            binary += String.fromCharCode(byte);
         }
-    }
-
-    decrypt(payload: string): Promise<string>;
-    decrypt(payload: Uint8Array): Promise<Uint8Array>;
-    async decrypt(payload: string | Uint8Array): Promise<string | Uint8Array> {
-        try {
-            const payloadString =
-                typeof payload === "string" ? payload : new TextDecoder().decode(payload);
-            const decrypted = await this.#decrypt(payloadString);
-            if (typeof payload === "string") {
-                return new TextDecoder().decode(decrypted);
-            }
-            return new Uint8Array(decrypted);
-        } catch (cause: unknown) {
-            if (cause instanceof UnableDecryptError) {
-                throw cause;
-            }
-            throw UnableDecryptError.create("Unable to decrypt payload", cause);
-        }
+        return this.#base64.encode(binary);
     }
 
     async #encrypt(value: Uint8Array<ArrayBuffer>): Promise<string> {
@@ -120,6 +134,41 @@ export class AesCipherAdapter implements ICipher {
             mac,
         });
         return this.#encodeBase64(new TextEncoder().encode(payload));
+    }
+
+    encrypt(value: string): Promise<string>;
+    encrypt(value: Uint8Array): Promise<Uint8Array>;
+    async encrypt(value: string | Uint8Array): Promise<string | Uint8Array> {
+        try {
+            const plaintext =
+                typeof value === "string" ? new TextEncoder().encode(value) : new Uint8Array(value);
+            const payload = await this.#encrypt(plaintext);
+            if (typeof value === "string") {
+                return payload;
+            }
+            return new TextEncoder().encode(payload);
+        } catch (cause: unknown) {
+            if (cause instanceof UnableEncryptError) {
+                throw cause;
+            }
+            throw UnableEncryptError.create("Unable to encrypt payload", cause);
+        }
+    }
+
+    async #isValidMac(iv: string, value: string, mac: string): Promise<boolean> {
+        if (!AesCipherAdapter.#MAC_PATTERN.test(mac)) {
+            return false;
+        }
+        const signature = new Uint8Array(mac.length / 2);
+        for (let index = 0; index < signature.length; index += 1) {
+            signature[index] = Number.parseInt(mac.slice(index * 2, index * 2 + 2), 16);
+        }
+        return crypto.subtle.verify(
+            "HMAC",
+            await this.#hmacKey,
+            signature,
+            new TextEncoder().encode(iv + value),
+        );
     }
 
     async #decrypt(payload: string): Promise<Uint8Array> {
@@ -172,71 +221,22 @@ export class AesCipherAdapter implements ICipher {
         }
     }
 
-    async #isValidMac(iv: string, value: string, mac: string): Promise<boolean> {
-        if (!AesCipherAdapter.#MAC_PATTERN.test(mac)) {
-            return false;
-        }
-        const signature = new Uint8Array(mac.length / 2);
-        for (let index = 0; index < signature.length; index += 1) {
-            signature[index] = Number.parseInt(mac.slice(index * 2, index * 2 + 2), 16);
-        }
-        return crypto.subtle.verify(
-            "HMAC",
-            await this.#hmacKey,
-            signature,
-            new TextEncoder().encode(iv + value),
-        );
-    }
-
-    #resolveKey(key: string | Uint8Array): Uint8Array<ArrayBuffer> {
-        let bytes: Uint8Array<ArrayBuffer>;
-        if (typeof key === "string") {
-            if (key.startsWith("base64:")) {
-                const decoded = this.#decodeBase64(key.slice("base64:".length));
-                if (decoded === null) {
-                    throw UnableEncryptError.create("Encryption key is not valid base64");
-                }
-                bytes = decoded;
-            } else {
-                bytes = new Uint8Array(new TextEncoder().encode(key));
-            }
-        } else {
-            bytes = new Uint8Array(key);
-        }
-
-        if (bytes.length !== AesCipherAdapter.#KEY_LENGTH) {
-            throw UnableEncryptError.create(
-                `Encryption key must be ${String(AesCipherAdapter.#KEY_LENGTH)} bytes`,
-            );
-        }
-        return bytes;
-    }
-
-    #encodeBase64(bytes: Uint8Array): string {
-        let binary = "";
-        for (const byte of bytes) {
-            binary += String.fromCharCode(byte);
-        }
-        return this.#base64.encode(binary);
-    }
-
-    #decodeBase64(value: string): Uint8Array<ArrayBuffer> | null {
-        if (
-            value.length === 0 ||
-            value.length % 4 !== 0 ||
-            !AesCipherAdapter.#BASE64_PATTERN.test(value)
-        ) {
-            return null;
-        }
+    decrypt(payload: string): Promise<string>;
+    decrypt(payload: Uint8Array): Promise<Uint8Array>;
+    async decrypt(payload: string | Uint8Array): Promise<string | Uint8Array> {
         try {
-            const binary = this.#base64.decode(value);
-            const bytes = new Uint8Array(binary.length);
-            for (let index = 0; index < binary.length; index += 1) {
-                bytes[index] = binary.charCodeAt(index);
+            const payloadString =
+                typeof payload === "string" ? payload : new TextDecoder().decode(payload);
+            const decrypted = await this.#decrypt(payloadString);
+            if (typeof payload === "string") {
+                return new TextDecoder().decode(decrypted);
             }
-            return bytes;
-        } catch {
-            return null;
+            return new Uint8Array(decrypted);
+        } catch (cause: unknown) {
+            if (cause instanceof UnableDecryptError) {
+                throw cause;
+            }
+            throw UnableDecryptError.create("Unable to decrypt payload", cause);
         }
     }
 }
