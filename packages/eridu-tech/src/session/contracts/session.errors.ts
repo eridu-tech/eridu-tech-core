@@ -1,3 +1,5 @@
+import type { InferInstance } from "@/utilities/contracts/_module-exports.js";
+
 /**
  * Error thrown when a session key is not found.
  */
@@ -36,4 +38,29 @@ export class SessionNotFoundError extends Error {
         super(message, { cause });
         this.name = SessionNotFoundError.name;
     }
+}
+
+/**
+ * All session error classes.
+ */
+export const SESSION_ERRORS = {
+    KeyNotFound: KeyNotFoundSessionError,
+    SessionNotFound: SessionNotFoundError,
+} as const;
+
+/**
+ * Union of all session errors.
+ */
+export type AllSessionError = InferInstance<(typeof SESSION_ERRORS)[keyof typeof SESSION_ERRORS]>;
+
+/**
+ * Returns `true` when `value` is one of the session errors.
+ */
+export function isSessionError(value: unknown): value is AllSessionError {
+    for (const errorClass of Object.values(SESSION_ERRORS)) {
+        if (value instanceof errorClass) {
+            return true;
+        }
+    }
+    return false;
 }
