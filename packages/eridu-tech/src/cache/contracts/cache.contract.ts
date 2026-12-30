@@ -3,10 +3,10 @@ import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exp
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
- * A cache key that carries the type of the value stored under it.
+ * A cache token that carries the key and type of the value stored under it.
  *
- * At runtime it is a plain string. The phantom `_type` property lets
- * TypeScript infer the cached value type from the key.
+ * Created with {@link cacheToken}. The phantom `_type` property lets
+ * TypeScript infer the cached value type from the token.
  *
  * @typeParam TType - The type of the value stored under the token.
  */
@@ -40,13 +40,6 @@ export type CacheTokenSettings<TType> = {
 };
 
 /**
- * A cache key, given either as a plain string or as a {@link CacheToken}.
- *
- * @typeParam TType - The type of the value stored under the key.
- */
-export type CacheTokenAware<TType = unknown> = string | CacheToken<TType>;
-
-/**
  * Creates a typed cache key for values of type `TType`.
  *
  * @typeParam TType - The type of the value stored under the key.
@@ -75,7 +68,7 @@ export type IReadableCache = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    get<TType>(key: CacheTokenAware<TType>): Promise<TType | null>;
+    get<TType>(key: CacheToken<TType>): Promise<TType | null>;
 
     /**
      * Returns the value for `key`.
@@ -84,7 +77,7 @@ export type IReadableCache = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType>;
+    getOrFail<TType>(key: CacheToken<TType>): Promise<TType>;
 
     /**
      * Returns the value for `key`, or `defaultValue` on a miss.
@@ -92,21 +85,21 @@ export type IReadableCache = {
      * @throws {UnableToGetCacheError} When the adapter fails.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getOr<TType>(key: CacheTokenAware<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType>;
+    getOr<TType>(key: CacheToken<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType>;
 
     /**
      * Returns `true` when `key` exists and has not expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
      */
-    exists(key: CacheTokenAware): Promise<boolean>;
+    exists(key: CacheToken): Promise<boolean>;
 
     /**
      * Returns `true` when `key` is missing or expired.
      *
      * @throws {UnableToGetCacheError} When the adapter fails.
      */
-    missing(key: CacheTokenAware): Promise<boolean>;
+    missing(key: CacheToken): Promise<boolean>;
 };
 
 /**
@@ -142,7 +135,7 @@ export type IWritableCache = {
      *
      * @throws {UnableToPutCacheError} When the adapter fails.
      */
-    put<TType>(key: CacheTokenAware<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void>;
+    put<TType>(key: CacheToken<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void>;
 
     /**
      * Returns the value for `key`, or stores and returns `defaultValue` on a miss.
@@ -160,7 +153,7 @@ export type IWritableCache = {
      * @throws {UnableToAcquireLockError} When the lock adapter fails to acquire.
      */
     getOrPut<TType>(
-        key: CacheTokenAware<TType>,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
     ): Promise<TType>;
@@ -172,14 +165,14 @@ export type IWritableCache = {
      * @throws {UnableToRemoveManyCacheError} When the adapter fails to remove.
      * @throws {ValidationError} When the schema rejects the value.
      */
-    getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null>;
+    getAndRemove<TType>(key: CacheToken<TType>): Promise<TType | null>;
 
     /**
      * Removes one or more keys. Missing keys are ignored.
      *
      * @throws {UnableToRemoveManyCacheError} When the adapter fails.
      */
-    removeMany(keys: OneOrMore<CacheTokenAware<string>>): Promise<void>;
+    removeMany(keys: OneOrMore<CacheToken>): Promise<void>;
 
     /**
      * Removes every entry.

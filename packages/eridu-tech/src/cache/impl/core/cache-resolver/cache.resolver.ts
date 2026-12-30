@@ -5,7 +5,7 @@ import {
 } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
-    CacheTokenAware,
+    CacheToken,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
@@ -99,50 +99,43 @@ export class CacheResolver<TAdapters extends string = string, TType = unknown>
         return cache;
     }
 
-    get<TValue>(key: CacheTokenAware<TValue>): Promise<TValue | null> {
+    get<TValue>(key: CacheToken<TValue>): Promise<TValue | null> {
         return this.use().get<TValue>(key);
     }
 
-    getOrFail<TValue>(key: CacheTokenAware<TValue>): Promise<TValue> {
+    getOrFail<TValue>(key: CacheToken<TValue>): Promise<TValue> {
         return this.use().getOrFail<TValue>(key);
     }
 
-    getOr<TValue>(
-        key: CacheTokenAware<TValue>,
-        defaultValue: AsyncLazyable<TValue>,
-    ): Promise<TValue> {
+    getOr<TValue>(key: CacheToken<TValue>, defaultValue: AsyncLazyable<TValue>): Promise<TValue> {
         return this.use().getOr(key, defaultValue);
     }
 
-    exists(key: CacheTokenAware): Promise<boolean> {
+    exists(key: CacheToken): Promise<boolean> {
         return this.use().exists(key);
     }
 
-    missing(key: CacheTokenAware): Promise<boolean> {
+    missing(key: CacheToken): Promise<boolean> {
         return this.use().missing(key);
     }
 
-    put<TValue>(
-        key: CacheTokenAware<TValue>,
-        value: TValue,
-        ttl?: ITimeSpan | null,
-    ): Promise<void> {
+    put<TValue>(key: CacheToken<TValue>, value: TValue, ttl?: ITimeSpan | null): Promise<void> {
         return this.use().put(key, value, ttl);
     }
 
     getOrPut<TValue>(
-        key: CacheTokenAware<TValue>,
+        key: CacheToken<TValue>,
         defaultValue: AsyncLazyable<TValue>,
         settings?: GetOrPutSettings,
     ): Promise<TValue> {
         return this.use().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TValue>(key: CacheTokenAware<TValue>): Promise<TValue | null> {
+    getAndRemove<TValue>(key: CacheToken<TValue>): Promise<TValue | null> {
         return this.use().getAndRemove<TValue>(key);
     }
 
-    removeMany(keys: OneOrMore<CacheTokenAware<string>>): Promise<void> {
+    removeMany(keys: OneOrMore<CacheToken<string>>): Promise<void> {
         return this.use().removeMany(keys);
     }
 

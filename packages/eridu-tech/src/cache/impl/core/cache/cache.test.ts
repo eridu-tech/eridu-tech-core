@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import {
+    cacheToken,
     UnableToGetCacheError,
     UnableToPutCacheError,
     UnableToRemoveByPrefixCacheError,
@@ -41,12 +42,12 @@ describe("class: Cache", { tags: ["Memory", "Core", "Impl", "Cache"] }, () => {
                     adapter: new NoOpLockAdapter(),
                 }),
             });
-            const key = "a";
+            const key = cacheToken("a");
             const value = "value";
 
             await cache.getOrPut(key, () => value);
 
-            expect(createSpy).toHaveBeenCalledExactlyOnceWith(key, {
+            expect(createSpy).toHaveBeenCalledExactlyOnceWith(key.cacheKey, {
                 ttl: expect.any(TimeSpan) as TimeSpan,
             });
         });
@@ -58,7 +59,7 @@ describe("class: Cache", { tags: ["Memory", "Core", "Impl", "Cache"] }, () => {
                     adapter: new NoOpLockAdapter(),
                 }),
             });
-            const key = "a";
+            const key = cacheToken("a");
             const value = "value";
 
             await cache.getOrPut(key, () => value);
@@ -69,7 +70,7 @@ describe("class: Cache", { tags: ["Memory", "Core", "Impl", "Cache"] }, () => {
 
     describe("Unexpected adapter error handling:", () => {
         const unexpectedError = new Error("Unexpected adapter error");
-        const key = "a";
+        const key = cacheToken("a");
         const value = "value";
 
         test("Should reject with UnableToGetCacheError when adapter get fails", async () => {

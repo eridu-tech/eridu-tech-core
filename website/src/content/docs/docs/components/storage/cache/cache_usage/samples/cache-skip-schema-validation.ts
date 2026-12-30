@@ -21,5 +21,5 @@ await cache.put(userToken, {
     age: 30,
 });
 
-// Reading with a plain string key skips the token schema validation
-const user = await cache.get("user1");
+// Reading with a token that has no schema skips the token schema validation
+const user = await cache.get(cacheToken("user1"));

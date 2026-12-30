@@ -71,7 +71,7 @@ If the lock cannot be acquired for a function-valued miss, `getOrPut` rejects wi
 
 ### Checking key existence
 
-You can check if the key exists (plain string keys and `cacheToken` values are both accepted):
+You can check if the key exists:
 
 ```ts file=./samples/cache-exists.ts
 
@@ -107,17 +107,17 @@ Use `clear` to remove every entry:
 
 ### Typed keys with `cacheToken`
 
-Cache keys can be plain strings or `CacheToken` values created with `cacheToken` from `eridu-tech/cache/contracts`. A token carries the cached value type and an optional Standard Schema validator. Passing a token infers the value type on every cache method and rejects mismatched values at compile time:
+Cache keys are `CacheToken` values created with `cacheToken` from `eridu-tech/cache/contracts`. A token carries the cached value type and an optional Standard Schema validator. Passing a token infers the value type on every cache method and rejects mismatched values at compile time:
 
 > [!NOTE]
 >
-> See the [`cacheToken`](/api/cache/contracts/functions/cachetoken/), [`CacheToken`](/api/cache/contracts/type-aliases/cachetoken/), [`CacheTokenSettings`](/api/cache/contracts/type-aliases/cachetokensettings/), and [`CacheTokenAware`](/api/cache/contracts/type-aliases/cachetokenaware/) API docs for their type signatures.
+> See the [`cacheToken`](/api/cache/contracts/functions/cachetoken/), [`CacheToken`](/api/cache/contracts/type-aliases/cachetoken/), and [`CacheTokenSettings`](/api/cache/contracts/type-aliases/cachetokensettings/) API docs for their type signatures.
 
 ```ts file=./samples/compile-time-type-safety.ts hide-suppressions
 
 ```
 
-Tokens are resolved to their plain key before reaching adapters, locks and plugins, so those always receive strings. Plain string keys remain supported.
+Tokens are resolved to their plain string key before reaching adapters, locks and plugins, so those always receive strings.
 
 If you have multiple types you can use algeberical enums:
 
@@ -148,7 +148,7 @@ A token schema is applied when values are read through that token:
 
 #### Reading without schema validation
 
-Schema validation is configured per key. Reading the same entry with a plain string key, or with a token that has no `schema`, skips validation:
+Schema validation is configured per key. Reading the same entry with a token that has no `schema` skips validation:
 
 ```ts file=./samples/cache-skip-schema-validation.ts
 

@@ -15,7 +15,7 @@ import {
 } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
-    CacheTokenAware,
+    CacheToken,
     GetOrPutSettings,
     ICache,
     ICacheAdapter,
@@ -109,24 +109,24 @@ export class Cache implements ICache {
         );
     }
 
-    async exists(key: CacheTokenAware): Promise<boolean> {
-        const value = await this.get(cacheTokenToString(key));
+    async exists(key: CacheToken): Promise<boolean> {
+        const value = await this.get(key);
         return value !== null;
     }
 
-    async missing(key: CacheTokenAware): Promise<boolean> {
+    async missing(key: CacheToken): Promise<boolean> {
         const hasKey = await this.exists(key);
         return !hasKey;
     }
 
-    async get<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
+    async get<TType>(key: CacheToken<TType>): Promise<TType | null> {
         return validateCacheToken(
             key,
             (await this.#adapter.get(cacheTokenToString(key))) as TType | null,
         );
     }
 
-    async getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType> {
+    async getOrFail<TType>(key: CacheToken<TType>): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
             throw KeyNotFoundCacheError.create(cacheTokenToString(key));
@@ -134,17 +134,14 @@ export class Cache implements ICache {
         return value;
     }
 
-    async getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
+    async getAndRemove<TType>(key: CacheToken<TType>): Promise<TType | null> {
         return validateCacheToken(
             key,
             (await this.#adapter.getAndRemove(cacheTokenToString(key))) as TType | null,
         );
     }
 
-    async getOr<TType>(
-        key: CacheTokenAware<TType>,
-        defaultValue: AsyncLazyable<TType>,
-    ): Promise<TType> {
+    async getOr<TType>(key: CacheToken<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType> {
         const value = await this.get(key);
         if (value === null) {
             const simplifiedValueToAdd = await resolveAsyncLazyable(defaultValue);
@@ -158,7 +155,7 @@ export class Cache implements ICache {
      * stores it with the given TTLs when `key` is missing.
      */
     async getOrPutLazy<TType>(
-        key: CacheTokenAware<TType>,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazy<TType>,
         settings: Required<GetOrPutSettings>,
     ): Promise<TType> {
@@ -181,7 +178,7 @@ export class Cache implements ICache {
     }
 
     async getOrPut<TType>(
-        key: CacheTokenAware<TType>,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings: GetOrPutSettings = {},
     ): Promise<TType> {
@@ -205,7 +202,7 @@ export class Cache implements ICache {
     }
 
     async put<TType>(
-        key: CacheTokenAware<TType>,
+        key: CacheToken<TType>,
         value: TType,
         ttl: ITimeSpan | null = this.#defaultTtl,
     ): Promise<void> {
@@ -216,7 +213,7 @@ export class Cache implements ICache {
         );
     }
 
-    async removeMany(keys: OneOrMore<CacheTokenAware>): Promise<void> {
+    async removeMany(keys: OneOrMore<CacheToken>): Promise<void> {
         const keysArr = [...resolveOneOrMore(keys)].map((key) => cacheTokenToString(key));
         if (keysArr.length === 0) {
             return;

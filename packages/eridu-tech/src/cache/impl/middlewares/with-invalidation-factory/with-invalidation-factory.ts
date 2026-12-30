@@ -1,3 +1,4 @@
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ICache } from "@/cache/contracts/_module-exports.js";
@@ -90,7 +91,9 @@ export function withInvalidationFactory<TAdapters extends string = string>(
             return async ({ next, args }) => {
                 const value = await next();
                 if (callInvocable(shouldInvalidate, args, value)) {
-                    await cacheResolver.use(adapterName).removeMany(callInvocable(key, args));
+                    await cacheResolver
+                        .use(adapterName)
+                        .removeMany(cacheToken(callInvocable(key, args)));
                 }
                 return value;
             };

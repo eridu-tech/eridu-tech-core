@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { Cache, CacheResolver } from "@/cache/impl/core/_module-exports.js";
 import { withCacheFactory } from "@/cache/impl/middlewares/with-cache-factory/with-cache-factory.js";
@@ -34,7 +35,7 @@ describe("function: withCacheFactory", { tags: ["Memory", "Middlewares", "Impl",
             }),
         )(key);
 
-        expect(spy).toHaveBeenCalledExactlyOnceWith(key, expect.any(Function), { ttl });
+        expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken(key), expect.any(Function), { ttl });
     });
 
     test("Should cache using the selected adapter", async () => {

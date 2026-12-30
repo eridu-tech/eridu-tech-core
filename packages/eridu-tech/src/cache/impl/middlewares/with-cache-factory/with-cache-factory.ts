@@ -1,3 +1,4 @@
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ICache } from "@/cache/contracts/_module-exports.js";
@@ -93,7 +94,7 @@ export function withCacheFactory<TAdapters extends string = string>(
         return (settings) => {
             const { key, ttl } = settings;
             return ({ next, args }) => {
-                return cache.use(adapterName).getOrPut(callInvocable(key, args), next, {
+                return cache.use(adapterName).getOrPut(cacheToken(callInvocable(key, args)), next, {
                     ttl,
                 });
             };
