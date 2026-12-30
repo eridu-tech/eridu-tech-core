@@ -6,7 +6,7 @@ import { MemoryLockAdapter } from "@/lock/impl/adapters/memory-lock-adapter/_mod
 import { LockFactoryResolver } from "@/lock/impl/core/lock-factory-resolver/lock-factory.resolver.js";
 import { ProxyLockFactoryResolver } from "@/lock/impl/core/proxy-lock-factory-resolver/proxy-lock-factory.resolver.js";
 import { lockFactorySerdeTestSuite } from "@/lock/impl/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 
 import type {
     ILockAdapter,
@@ -37,7 +37,7 @@ describe("class: ProxyLockFactoryResolver", { tags: ["Memory", "Core", "Impl", "
         container = new Container({
             adapter: new EagerContainerAdapter(),
         });
-        serde = new SuperJsonSerde();
+        serde = new SuperJsonSerdeAdapter();
         const token = container.registerFactory({
             label: "lockFactoryResolver",
             factory: () => {

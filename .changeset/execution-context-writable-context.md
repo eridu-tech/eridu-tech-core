@@ -13,9 +13,9 @@ Add the `IWritableContext` contract and `ContextToken` schema validation to `eri
 ```ts
 import { makeSerializableFactory } from "eridu-tech/execution-context";
 import { contextToken } from "eridu-tech/execution-context/contracts";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 const makeSerializable = makeSerializableFactory(serde);
 const requestId = makeSerializable(contextToken<string>("REQUEST_ID"));
 ```

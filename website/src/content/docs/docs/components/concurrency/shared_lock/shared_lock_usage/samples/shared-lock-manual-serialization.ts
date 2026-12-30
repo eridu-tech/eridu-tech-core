@@ -1,9 +1,9 @@
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { SharedLockFactory } from "eridu-tech/shared-lock";
 import { RedisSharedLockAdapter } from "eridu-tech/shared-lock/redis-shared-lock-adapter";
 import { Redis } from "ioredis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const redisClient = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,

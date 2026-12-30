@@ -11,7 +11,7 @@ import {
     lockFactoryTestSuite,
 } from "@/lock/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ILock } from "@/lock/contracts/_module-exports.js";
@@ -19,11 +19,11 @@ import type { KyselyLockTables } from "@/lock/impl/adapters/kysely-lock-adapter/
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
 
 describe("class: LockFactory", { tags: ["Memory", "Core", "Impl", "Lock"] }, () => {
-    let serde: SuperJsonSerde;
+    let serde: SuperJsonSerdeAdapter;
     let suiteLockFactory: LockFactory;
 
     beforeEach(() => {
-        serde = new SuperJsonSerde();
+        serde = new SuperJsonSerdeAdapter();
         suiteLockFactory = new LockFactory({
             serde,
             adapter: new MemoryLockAdapter(),
@@ -189,7 +189,7 @@ describe("class: LockFactory", { tags: ["Memory", "Core", "Impl", "Lock"] }, () 
             await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
         });
         test("Should reject with UnableToAcquireLockError when deserialized lock acquire fails", async () => {
-            const localSerde = new SuperJsonSerde();
+            const localSerde = new SuperJsonSerdeAdapter();
             const unexpectedError = new Error("Unexpected adapter error");
             const adapter = new MemoryLockAdapter();
             vi.spyOn(adapter, "acquire").mockRejectedValue(unexpectedError);

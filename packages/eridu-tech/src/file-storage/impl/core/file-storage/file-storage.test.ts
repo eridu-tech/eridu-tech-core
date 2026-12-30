@@ -11,7 +11,7 @@ import {
     fileStorageTestSuite,
 } from "@/file-storage/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 
 import type {
     FileAdapterMetadata,
@@ -29,7 +29,7 @@ import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"] }, () => {
     fileStorageTestSuite({
         createFileStorage: () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const fileStorage = new FileStorage({
                 serde,
                 adapter: new SignedFileStorageAdapter({
@@ -51,7 +51,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
 
     fileStorageSerdeTestSuite({
         createFileStorage: () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const fileStorage = new FileStorage({
                 serde,
                 adapter: new SignedFileStorageAdapter({
@@ -73,7 +73,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
 
     describe("Serde tests:", () => {
         test("Should differentiate between different adapters", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
 
             class Adapter1 implements ISignedFileStorageAdapter {
@@ -211,7 +211,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
             expect(result).toBe(true);
         });
         test("Should differentiate between different serializationIds", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
 
             const fileStorage1 = new FileStorage({
@@ -257,7 +257,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
         }
 
         test("Should preserve the key of a wrapped file", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const fileStorage = new FileStorage({
                 adapter: new SignedFileStorageAdapter({
                     adapter: new MemoryFileStorageAdapter(),
@@ -276,7 +276,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
             await expect(deserializedFile.exists()).resolves.toBe(false);
         });
         test("Should serialize a wrapped file with an enhanced method and keep it operational", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const fileStorage = new FileStorage({
                 adapter: new SignedFileStorageAdapter({
                     adapter: new MemoryFileStorageAdapter(),
@@ -298,7 +298,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
             await expect(deserializedFile.getText()).resolves.toBe("CONTENT");
         });
         test("Should preserve a wrapped file when a custom serializationId is set", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const fileStorage = new FileStorage({
                 adapter: new SignedFileStorageAdapter({
                     adapter: new MemoryFileStorageAdapter(),
@@ -331,7 +331,7 @@ describe("class: FileStorage", { tags: ["Memory", "Core", "Impl", "FileStorage"]
             await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
         });
         test("Should reject with UnableToGetBytesFileError when deserialized file getBytes fails", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const unexpectedError = new Error("Unexpected adapter error");
             const adapter = new NoOpFileStorageAdapter();
             vi.spyOn(adapter, "getBytes").mockRejectedValue(unexpectedError);

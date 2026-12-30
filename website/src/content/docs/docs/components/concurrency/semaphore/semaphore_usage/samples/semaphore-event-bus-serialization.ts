@@ -3,12 +3,12 @@ import { eventToken } from "eridu-tech/event-bus/contracts";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { SemaphoreFactory } from "eridu-tech/semaphore";
 import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import type { ISemaphore } from "eridu-tech/semaphore/contracts";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,
 });

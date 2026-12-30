@@ -20,7 +20,7 @@ import type {
  *
  *
  */
-export class SuperJsonSerde implements IFlexibleSerde<string> {
+export class SuperJsonSerdeAdapter implements IFlexibleSerde<string> {
     readonly #superJson = new SuperJson();
 
     serialize<TValue>(value: TValue): string {

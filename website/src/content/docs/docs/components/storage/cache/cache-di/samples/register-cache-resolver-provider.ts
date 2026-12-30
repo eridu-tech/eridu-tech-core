@@ -1,7 +1,7 @@
 import { cacheResolverProvider } from "eridu-tech/cache";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { RedisCacheAdapter } from "eridu-tech/cache/redis-cache-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import { container } from "./container.js";
@@ -15,7 +15,7 @@ await database.connect();
 
 const redisCacheAdapter = new RedisCacheAdapter({
     database,
-    serde: new SuperJsonSerde(),
+    serde: new SuperJsonSerdeAdapter(),
 });
 
 redisCacheAdapter.init();

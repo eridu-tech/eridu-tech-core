@@ -7,7 +7,7 @@ import {
 } from "@/cache/impl/adapters/mongodb-cache-adapter/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
@@ -42,7 +42,7 @@ describe("function: mongodbCacheProvider", { tags: ["Mongodb", "Impl", "Cache"] 
         async () => {
             const serdeToken = container.registerValue({
                 label: "serde",
-                value: new SuperJsonSerde(),
+                value: new SuperJsonSerdeAdapter(),
             });
             const databaseToken = container.registerValue({
                 label: "mongodb",

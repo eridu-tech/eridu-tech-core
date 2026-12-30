@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
-import { superJsonSerdeProvider } from "@/serde/impl/adapters/super-json-serde/super-json-serde.provider.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/super-json-serde.adapter.js";
+import { superJsonSerdeProvider } from "@/serde/impl/adapters/super-json-serde-adapter/super-json-serde.provider.js";
 
 describe("function: superJsonSerdeProvider", { tags: ["Impl", "Serde"] }, () => {
     let container: Container;
@@ -22,7 +22,7 @@ describe("function: superJsonSerdeProvider", { tags: ["Impl", "Serde"] }, () => 
         const serde = container.resolveOrFail(superJsonSerde);
         const serialized = serde.serialize({ value: 1 });
 
-        expect(serde).toBeInstanceOf(SuperJsonSerde);
+        expect(serde).toBeInstanceOf(SuperJsonSerdeAdapter);
         expect(serde.deserialize(serialized)).toEqual({ value: 1 });
 
         await container.deInit();

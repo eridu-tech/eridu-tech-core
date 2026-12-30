@@ -1,7 +1,7 @@
 import { SemaphoreFactory } from "eridu-tech/semaphore";
 import { MemorySemaphoreAdapter } from "eridu-tech/semaphore/memory-semaphore-adapter";
 import { semaphoreFactoryTestSuite } from "eridu-tech/semaphore/test-utilities";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 describe("class: MySemaphoreFactory", () => {
@@ -10,7 +10,7 @@ describe("class: MySemaphoreFactory", () => {
             semaphoreFactory: new SemaphoreFactory({
                 adapter: new MemorySemaphoreAdapter(),
             }),
-            serde: new SuperJsonSerde(),
+            serde: new SuperJsonSerdeAdapter(),
         }),
         test,
         beforeEach,

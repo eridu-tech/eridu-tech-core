@@ -58,11 +58,11 @@ The `registerCustom` method offers control over serialization and deserializatio
 
 ## Provider functions
 
-Every serde implementation has a provider function exported from its module entrypoint. `superJsonSerdeProvider` registers a `SuperJsonSerde` under the `superJsonSerde` token and returns `SuperJsonSerdeExports`. `noOpSerdeProvider` registers a `NoOpSerde` under the `noOpSerde` token and returns `NoOpSerdeExports`.
+Every serde implementation has a provider function exported from its module entrypoint. `superJsonSerdeProvider` registers a `SuperJsonSerdeAdapter` under the `superJsonSerde` token and returns `SuperJsonSerdeExports`. `noOpSerdeProvider` registers a `NoOpSerdeAdapter` under the `noOpSerde` token and returns `NoOpSerdeExports`.
 
 > [!NOTE]
 >
-> See the [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/), [`SuperJsonSerdeProviderSettings`](/api/serde/super-json-serde/type-aliases/superjsonserdeprovidersettings/), and [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) API docs for their signatures and settings.
+> See the [`superJsonSerdeProvider`](/api/serde/super-json-serde-adapter/functions/superjsonserdeprovider/), [`SuperJsonSerdeProviderSettings`](/api/serde/super-json-serde-adapter/type-aliases/superjsonserdeprovidersettings/), and [`noOpSerdeProvider`](/api/serde/no-op-serde-adapter/functions/noopserdeprovider/) API docs for their signatures and settings.
 
 Pass a provider function to `container.registerProvider()` to register it and receive its tokens:
 

@@ -4,7 +4,7 @@ import { handleUnexpectedLockAdapterError } from "@/lock/impl/core/lock-factory/
 import { LockSerdeTransformer } from "@/lock/impl/core/lock-factory/lock-serde-transformer.js";
 import { Lock } from "@/lock/impl/core/lock-factory/lock.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     CORE,
@@ -43,9 +43,9 @@ export type LockFactorySettingsBase = {
      * You can pass an {@link ISerdeRegister | `ISerderRegister`} instance to the {@link LockFactory | `LockFactory`} to register the lock's serialization and deserialization logic for the provided adapter.
      * @default
      * ```ts
-     * import { NoOpSerde } from "eridu-tech/serde/no-op-serde";
+     * import { NoOpSerdeAdapter } from "eridu-tech/serde/no-op-serde-adapter";
      *
-     * new NoOpSerde()
+     * new NoOpSerdeAdapter()
      * ```
      */
     serde?: OneOrMore<ISerdeRegister>;
@@ -116,7 +116,7 @@ export class LockFactory implements ILockFactory, IInitizable {
             defaultTtl = TimeSpan.fromMinutes(5),
             defaultRefreshTime = TimeSpan.fromMinutes(5),
             createLockId = () => v4(),
-            serde = new NoOpSerde(),
+            serde = new NoOpSerdeAdapter(),
             adapter,
             serializationId,
         } = settings;

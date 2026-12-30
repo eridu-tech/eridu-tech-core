@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { makeSerializableFactory } from "@/execution-context/impl/core/make-serializable-factory/make-serializable-factory.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/super-json-serde.adapter.js";
 import { UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
 import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
@@ -15,7 +15,7 @@ describe(
     },
     () => {
         test("Should round-trip a token through a serde provided as an iterable", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(new Set([serde]));
             const token = makeSerializable(contextToken<string>("name"));
 
@@ -23,13 +23,13 @@ describe(
         });
 
         test("Should return a function", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
 
             expect(makeSerializableFactory(serde)).toBeTypeOf("function");
         });
 
         test("Should return a token copy marked as serializable", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const token = contextToken<string>("name");
 
@@ -40,7 +40,7 @@ describe(
         });
 
         test("Should preserve contextKey and schema on the returned token", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const schema = z.string();
             const token = contextToken<string>("name", { schema });
@@ -52,7 +52,7 @@ describe(
         });
 
         test("Should not mutate the original token", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const token = contextToken<string>("name");
 
@@ -62,7 +62,7 @@ describe(
         });
 
         test("Should round-trip the returned token through the serde", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const schema = z.string();
             const token = makeSerializable(contextToken<string>("name", { schema }));
@@ -76,8 +76,8 @@ describe(
         });
 
         test("Should round-trip tokens across multiple serdes", () => {
-            const firstSerde = new SuperJsonSerde();
-            const secondSerde = new SuperJsonSerde();
+            const firstSerde = new SuperJsonSerdeAdapter();
+            const secondSerde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory([firstSerde, secondSerde]);
             const token = makeSerializable(contextToken<string>("name"));
 
@@ -89,7 +89,7 @@ describe(
         });
 
         test("Should round-trip multiple tokens with different labels", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const nameToken = makeSerializable(contextToken<string>("name"));
             const ageToken = makeSerializable(contextToken<number>("age"));
@@ -103,7 +103,7 @@ describe(
         });
 
         test("Should keep the first registered token when the same label is registered twice", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const token = contextToken<string>("name");
 
@@ -116,7 +116,7 @@ describe(
         });
 
         test("Should throw when the token symbol has no description", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const makeSerializable = makeSerializableFactory(serde);
             const token: ContextToken<string> = {
                 contextKey: Symbol(),

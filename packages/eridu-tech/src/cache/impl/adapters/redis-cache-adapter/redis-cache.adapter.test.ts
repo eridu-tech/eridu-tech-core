@@ -8,7 +8,7 @@ import { RedisCacheAdapter } from "@/cache/impl/adapters/redis-cache-adapter/_mo
 import { withCachePrefix } from "@/cache/impl/plugins/_module-exports.js";
 import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
@@ -19,7 +19,7 @@ describe("class: RedisCacheAdapter", { tags: ["Redis", "Adapters", "Impl", "Cach
     let client: Redis;
     let startedContainer: StartedRedisContainer;
     let adapter: ICacheAdapter;
-    const serde = new SuperJsonSerde();
+    const serde = new SuperJsonSerdeAdapter();
     beforeAll(async () => {
         startedContainer = await new RedisContainer("redis:7.4.2").start();
         client = new Redis(startedContainer.getConnectionUrl());

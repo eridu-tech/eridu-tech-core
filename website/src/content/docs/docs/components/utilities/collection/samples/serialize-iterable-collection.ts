@@ -1,7 +1,7 @@
 import { ListCollection, IterableCollection } from "eridu-tech/collection";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 serde.registerCustom(ListCollection.serdeTransformer);
 serde.registerCustom(IterableCollection.serdeTransformer);

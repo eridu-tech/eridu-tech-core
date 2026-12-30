@@ -3,7 +3,7 @@ import { CircuitBreakerSerdeTransformer } from "@/circuit-breaker/impl/core/circ
 import { CircuitBreaker } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker.js";
 import { handleUnexpectedCircuitBreakerAdapterError } from "@/circuit-breaker/impl/core/circuit-breaker-factory/handle-unexpected-circuit-breaker-adapter-error.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     CORE,
@@ -72,9 +72,9 @@ export type CircuitBreakerFactorySettingsBase = {
      * You can pass an {@link ISerdeRegister | `ISerderRegister`} instance to the {@link CircuitBreakerFactory | `CircuitBreakerFactory`} to register the circuit breaker's serialization and deserialization logic for the provided adapter.
      * @default
      * ```ts
-     * import { NoOpSerde } from "eridu-tech/serde/no-op-serde";
+     * import { NoOpSerdeAdapter } from "eridu-tech/serde/no-op-serde-adapter";
      *
-     * new NoOpSerde()
+     * new NoOpSerdeAdapter()
      * ```
      */
     serde?: OneOrMore<ISerdeRegister>;
@@ -140,7 +140,7 @@ export class CircuitBreakerFactory implements ICircuitBreakerFactory, IInitizabl
             defaultSlowCallTime = TimeSpan.fromSeconds(10),
             defaultTrigger = CIRCUIT_BREAKER_TRIGGER.BOTH,
             defaultErrorPolicy = () => true,
-            serde = new NoOpSerde(),
+            serde = new NoOpSerdeAdapter(),
             serializationId,
             waitUntil = defaultWaitUntil,
         } = settings;

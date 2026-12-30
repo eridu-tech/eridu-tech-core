@@ -9,7 +9,7 @@ import {
     RedisEventBusAdapter,
     redisEventBusProvider,
 } from "@/event-bus/impl/adapters/redis-event-bus-adapter/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { IExecutionContext } from "@/execution-context/contracts/_module-exports.js";
@@ -48,7 +48,7 @@ describe("function: redisEventBusProvider", { tags: ["Redis", "Impl", "EventBus"
             });
             const serdeToken = container.registerValue({
                 label: "serde",
-                value: new SuperJsonSerde(),
+                value: new SuperJsonSerdeAdapter(),
             });
             const executionContextToken = diToken<IExecutionContext>("executionContext");
             const transactionContextToken = diToken<ITransactionHooks>("transactionContext");

@@ -104,7 +104,7 @@ export type RedisCacheAdapterSettings = {
  * Redis-backed cache adapter that uses Lua scripts for atomic operations.
  *
  * To use it, install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package
- * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
+ * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerdeAdapter`.
  * Call `init()` before using the adapter to define the Lua-backed commands on the
  * Redis client.
  */

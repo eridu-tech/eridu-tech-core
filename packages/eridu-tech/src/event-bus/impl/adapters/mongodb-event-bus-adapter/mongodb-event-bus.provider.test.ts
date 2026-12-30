@@ -8,7 +8,7 @@ import {
     MongodbEventBusAdapter,
     mongodbEventBusProvider,
 } from "@/event-bus/impl/adapters/mongodb-event-bus-adapter/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
@@ -50,7 +50,7 @@ describe("function: mongodbEventBusProvider", { tags: ["Mongodb", "Impl", "Event
             });
             const serdeToken = container.registerValue({
                 label: "serde",
-                value: new SuperJsonSerde(),
+                value: new SuperJsonSerdeAdapter(),
             });
             const executionContextToken = diToken<IExecutionContext>("executionContext");
             const transactionContextToken = diToken<ITransactionHooks>("transactionContext");

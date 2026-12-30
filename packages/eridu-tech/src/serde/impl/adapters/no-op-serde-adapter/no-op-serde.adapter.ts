@@ -12,7 +12,7 @@ import type { OneOrMore } from "@/utilities/impl/core/_module-exports.js";
  *
  *
  */
-export class NoOpSerde<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
+export class NoOpSerdeAdapter<TSerializedValue> implements IFlexibleSerde<TSerializedValue> {
     serialize<TValue>(value: TValue): TSerializedValue {
         return value as unknown as TSerializedValue;
     }

@@ -3,7 +3,7 @@ import { FileStorageBase } from "@/file-storage/impl/core/file-storage/file-stor
 import { File } from "@/file-storage/impl/core/file-storage/file.js";
 import { handleUnexpectedFileStorageAdapterError } from "@/file-storage/impl/core/file-storage/handle-unexpected-file-storage-adapter-error.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import {
     CORE,
     resolveOneOrMore,
@@ -74,9 +74,9 @@ export type FileStorageSettingsBase = {
      * You can pass an {@link ISerdeRegister | `ISerderRegister`} instance to the {@link FileStorage | `FileStorage`} to register the file's serialization and deserialization logic for the provided adapter.
      * @default
      * ```ts
-     * import { NoOpSerde } from "eridu-tech/serde/no-op-serde";
+     * import { NoOpSerdeAdapter } from "eridu-tech/serde/no-op-serde-adapter";
      *
-     * new NoOpSerde()
+     * new NoOpSerdeAdapter()
      * ```
      */
     serde?: OneOrMore<ISerdeRegister>;
@@ -115,7 +115,7 @@ export class FileStorage implements IFileStorage, IInitizable {
     constructor(settings: FileStorageSettings) {
         const {
             adapter,
-            serde = new NoOpSerde(),
+            serde = new NoOpSerdeAdapter(),
             serializationId,
             defaultCacheControl = null,
             defaultContentDisposition = "inline",

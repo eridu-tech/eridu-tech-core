@@ -9,8 +9,8 @@ import {
 } from "@/execution-context/impl/core/_module-exports.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-    SuperJsonSerde,
-} from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+    SuperJsonSerdeAdapter,
+} from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { containsRedisClusterHashTag } from "@/utilities/impl/core/_module-exports.js";
 
@@ -65,7 +65,7 @@ export type RedisEventBusAdapterSettings = {
 };
 
 /**
- * To utilize the `RedisEventBusAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
+ * To utilize the `RedisEventBusAdapter`, you must install the [`"ioredis"`](https://www.npmjs.com/package/ioredis) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerdeAdapter | `SuperJsonSerdeAdapter`}.
  */
 export class RedisEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;

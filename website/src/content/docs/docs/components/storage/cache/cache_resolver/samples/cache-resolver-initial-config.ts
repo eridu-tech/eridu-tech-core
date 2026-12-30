@@ -1,7 +1,7 @@
 import { CacheResolver } from "eridu-tech/cache";
 import { MemoryCacheAdapter } from "eridu-tech/cache/memory-cache-adapter";
 import { RedisCacheAdapter } from "eridu-tech/cache/redis-cache-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 type User = {
@@ -9,7 +9,7 @@ type User = {
     age: number;
 };
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const database = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,

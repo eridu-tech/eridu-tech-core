@@ -8,7 +8,7 @@ import { NoOpFileUrlAdapter } from "@/file-storage/impl/adapters/signed-file-sto
 import { FileStorageResolver } from "@/file-storage/impl/core/file-storage-resolver/file-storage.resolver.js";
 import { ProxyFileStorageResolver } from "@/file-storage/impl/core/proxy-file-storage-resolver/proxy-file-storage.resolver.js";
 import { fileStorageSerdeTestSuite } from "@/file-storage/impl/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 
 import type {
     IFileStorage,
@@ -42,7 +42,7 @@ describe(
             container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            serde = new SuperJsonSerde();
+            serde = new SuperJsonSerdeAdapter();
             const token = container.registerFactory({
                 label: "fileStorageResolver",
                 factory: () => {

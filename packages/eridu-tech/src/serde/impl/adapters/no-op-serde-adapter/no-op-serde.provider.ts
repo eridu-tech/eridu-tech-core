@@ -1,4 +1,4 @@
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/no-op-serde.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/no-op-serde.adapter.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 
@@ -8,12 +8,12 @@ import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
  * @typeParam TSerializedValue - The type of the serialized values.
  */
 export type NoOpSerdeExports<TSerializedValue = unknown> = {
-    /** The {@link NoOpSerde} registered under the `noOpSerde` token. */
-    noOpSerde: NoOpSerde<TSerializedValue>;
+    /** The {@link NoOpSerdeAdapter} registered under the `noOpSerde` token. */
+    noOpSerde: NoOpSerdeAdapter<TSerializedValue>;
 };
 
 /**
- * Creates a provider factory that registers a {@link NoOpSerde}.
+ * Creates a provider factory that registers a {@link NoOpSerdeAdapter}.
  *
  * @typeParam TSerializedValue - The type of the serialized values.
  * @returns A provider factory exposing the `noOpSerde` token.
@@ -24,8 +24,8 @@ export function noOpSerdeProvider<TSerializedValue = unknown>(): ProviderFactory
     return (container) => {
         return {
             noOpSerde: container.registerValue({
-                label: NoOpSerde.name,
-                value: new NoOpSerde<TSerializedValue>(),
+                label: NoOpSerdeAdapter.name,
+                value: new NoOpSerdeAdapter<TSerializedValue>(),
             }),
         };
     };

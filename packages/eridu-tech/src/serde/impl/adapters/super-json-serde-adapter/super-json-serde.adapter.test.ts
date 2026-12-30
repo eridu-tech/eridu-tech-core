@@ -4,7 +4,7 @@ import {
     UnableToDeserializeSerdeError,
     UnableToSerializeSerdeError,
 } from "@/serde/contracts/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
 
@@ -30,10 +30,10 @@ const moneyTransformer: ISerdeTransformer<Money, SerializedMoney> = {
     },
 };
 
-describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
+describe("class: SuperJsonSerdeAdapter", { tags: ["Memory", "Impl", "Serde"] }, () => {
     describe("method: serialize", () => {
         test("Should serialize plain objects to a string", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
 
             const serialized = serde.serialize({ a: 1, b: "two" });
 
@@ -45,7 +45,7 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
         });
 
         test("Should preserve Date instances", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const date = new Date("2024-01-01T00:00:00.000Z");
 
             const deserialized = serde.deserialize<Date>(serde.serialize(date));
@@ -55,7 +55,7 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
         });
 
         test("Should throw UnableToSerializeSerdeError when the value cannot be serialized", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const value = {
                 toJSON: () => {
                     throw new Error("boom");
@@ -70,7 +70,7 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
 
     describe("method: deserialize", () => {
         test("Should throw UnableToDeserializeSerdeError when given an invalid string", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
 
             expect(() => {
                 serde.deserialize("{invalid");
@@ -80,13 +80,13 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
 
     describe("method: registerCustom", () => {
         test("Should return itself to allow chaining", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
 
             expect(serde.registerCustom(moneyTransformer)).toBe(serde);
         });
 
         test("Should serialize and deserialize values handled by the transformer", () => {
-            const serde = new SuperJsonSerde().registerCustom(moneyTransformer);
+            const serde = new SuperJsonSerdeAdapter().registerCustom(moneyTransformer);
 
             const deserialized = serde.deserialize<Money>(serde.serialize(new Money(500)));
 
@@ -95,7 +95,7 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
         });
 
         test("Should not register the same transformer twice", () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             serde.registerCustom(moneyTransformer);
             serde.registerCustom(moneyTransformer);
 
@@ -105,7 +105,7 @@ describe("class: SuperJsonSerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
         });
 
         test("Should support transformers with multiple names", () => {
-            const serde = new SuperJsonSerde().registerCustom({
+            const serde = new SuperJsonSerdeAdapter().registerCustom({
                 ...moneyTransformer,
                 name: ["money", "currency"],
             });

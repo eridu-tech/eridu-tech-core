@@ -1,7 +1,7 @@
 import { circuitBreakerFactoryResolverProvider } from "eridu-tech/circuit-breaker";
 import { MemoryCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/memory-circuit-breaker-adapter";
 import { RedisCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/redis-circuit-breaker-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import { container } from "./container.js";
@@ -20,7 +20,7 @@ redisCircuitBreakerAdapter.init();
 
 export type Adapters = "memory" | "redis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const memory = container.registerValue({
     label: "memoryCircuitBreakerAdapter",

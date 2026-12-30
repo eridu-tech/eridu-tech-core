@@ -8,7 +8,7 @@ import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-expor
 import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { MongodbTransactionAdapter } from "@/transaction-context/impl/adapters/mongodb-transaction-adapter/_module-exports.js";
@@ -43,7 +43,7 @@ describe("class: MongodbCacheAdapter", { tags: ["Mongodb", "Adapters", "Impl", "
         adapter = new MongodbCacheAdapter({
             database,
             collectionName,
-            serde: new SuperJsonSerde(),
+            serde: new SuperJsonSerdeAdapter(),
         });
     });
     cacheAdapterTestSuite({
@@ -150,7 +150,7 @@ describe("class: MongodbCacheAdapter", { tags: ["Mongodb", "Adapters", "Impl", "
             trxAdapter = new MongodbCacheAdapter({
                 database: trxCtx,
                 collectionName,
-                serde: new SuperJsonSerde(),
+                serde: new SuperJsonSerdeAdapter(),
             });
             await trxAdapter.init();
         });

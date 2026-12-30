@@ -2,10 +2,10 @@ import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-ada
 import { ExecutionContext, makeSerializableFactory } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
 import { contextToken } from "eridu-tech/execution-context/contracts";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 
 // For Redis, PostgreSQL, and MongoDB, pass this same serde to the adapter.
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 const makeSerializable = makeSerializableFactory(serde);
 
 // Register the token with the same label on every server that reads the event.

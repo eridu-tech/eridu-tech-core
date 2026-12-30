@@ -1,10 +1,10 @@
 import { EventBusResolver } from "eridu-tech/event-bus";
 import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-adapter";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const database = new Redis("YOUR_REDIS_CONNECTION_STRING", {
     lazyConnect: true,

@@ -58,7 +58,7 @@ To use the `RedisEventBusAdapter`, you'll need to:
 1. Install the required dependency: [`ioredis`](https://www.npmjs.com/package/ioredis) package:
 2. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde/)):
 
-- We recommend using `SuperJsonSerde` for this purpose
+- We recommend using `SuperJsonSerdeAdapter` for this purpose
 
 ```ts file=./samples/redis-event-bus-adapter.ts
 
@@ -80,7 +80,7 @@ To use the `MongodbEventBusAdapter`, you'll need to:
 
 1. Use a MongoDB replica set, change streams are not available on a standalone server.
 2. Install the required dependency: [`mongodb`](https://www.npmjs.com/package/mongodb) package.
-3. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde/)). We recommend using `SuperJsonSerde` for this purpose.
+3. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde/)). We recommend using `SuperJsonSerdeAdapter` for this purpose.
 
 ```ts file=./samples/mongodb-event-bus-adapter.ts
 
@@ -95,7 +95,7 @@ The `database` setting is transaction aware: pass a `TransactionContext` to inse
 To use the `PostgresEventBusAdapter`, you'll need to:
 
 1. Install the required dependency: [`pg`](https://www.npmjs.com/package/pg) package.
-2. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde/)). We recommend using `SuperJsonSerde` for this purpose.
+2. Provide a string serializer ([`ISerde`](/docs/components/foundation/serde/)). We recommend using `SuperJsonSerdeAdapter` for this purpose.
 
 ```ts file=./samples/postgres-event-bus-adapter.ts
 

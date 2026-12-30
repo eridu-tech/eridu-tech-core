@@ -3,7 +3,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import {
     SHARED_LOCK_STATE,
     UnableToAcquireWriterLockError,
@@ -22,11 +22,11 @@ import type { ISharedLock } from "@/shared-lock/contracts/_module-exports.js";
 import type { KyselySharedLockTables } from "@/shared-lock/impl/adapters/kysely-shared-lock-adapter/_module-exports.js";
 
 describe("class: SharedLockFactory", { tags: ["Memory", "Core", "Impl", "SharedLock"] }, () => {
-    let suiteSerde: SuperJsonSerde;
+    let suiteSerde: SuperJsonSerdeAdapter;
     let suiteSharedLockFactory: SharedLockFactory;
 
     beforeEach(() => {
-        suiteSerde = new SuperJsonSerde();
+        suiteSerde = new SuperJsonSerdeAdapter();
         suiteSharedLockFactory = new SharedLockFactory({
             serde: suiteSerde,
             adapter: new MemorySharedLockAdapter(),
@@ -59,7 +59,7 @@ describe("class: SharedLockFactory", { tags: ["Memory", "Core", "Impl", "SharedL
 
     describe("Serde tests:", () => {
         test("Should differentiate between different adapters", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
             const ttl = null;
             const limit = 4;
@@ -95,7 +95,7 @@ describe("class: SharedLockFactory", { tags: ["Memory", "Core", "Impl", "SharedL
             expect(result).toBe(true);
         });
         test("Should differentiate between different serializationIds", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
             const ttl = null;
             const limit = 4;
@@ -220,7 +220,7 @@ describe("class: SharedLockFactory", { tags: ["Memory", "Core", "Impl", "SharedL
             await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
         });
         test("Should reject with UnableToAcquireWriterLockError when deserialized lock acquireWriter fails", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const unexpectedError = new Error("Unexpected adapter error");
             const adapter = new MemorySharedLockAdapter();
             vi.spyOn(adapter, "acquireWriter").mockRejectedValue(unexpectedError);

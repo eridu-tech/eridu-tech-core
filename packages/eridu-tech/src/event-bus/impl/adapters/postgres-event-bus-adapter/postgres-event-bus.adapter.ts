@@ -8,8 +8,8 @@ import {
 } from "@/execution-context/impl/core/_module-exports.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-    SuperJsonSerde,
-} from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+    SuperJsonSerdeAdapter,
+} from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 import { callInvocable, UnexpectedError } from "@/utilities/impl/core/_module-exports.js";
 
@@ -87,7 +87,7 @@ type PostgresEventBusMessage = {
 /**
  * The `PostgresEventBusAdapter` uses a single PostgreSQL `LISTEN`/`NOTIFY` channel to dispatch events.
  * The channel is only listened to while the adapter has at least one listener, and every notification carries the event name alongside the event payload.
- * To utilize the `PostgresEventBusAdapter`, you must install the [`"pg"`](https://www.npmjs.com/package/pg) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
+ * To utilize the `PostgresEventBusAdapter`, you must install the [`"pg"`](https://www.npmjs.com/package/pg) package and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerdeAdapter | `SuperJsonSerdeAdapter`}.
  */
 export class PostgresEventBusAdapter implements IEventBusAdapter, IAsyncDeinitizable {
     readonly #serde: ISerde<string>;
