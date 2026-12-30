@@ -1,12 +1,10 @@
-import { resolveCacheTokenAware } from "@/cache/impl/core/cache/resolve-cache-token-aware.js";
-
-import type { CacheTokenAware } from "@/cache/contracts/_module-exports.js";
+import type { CacheToken } from "@/cache/contracts/_module-exports.js";
 
 /**
- * Extracts the string key from a plain key or a `CacheToken`.
+ * Extracts the string key from a `CacheToken`.
  *
  * @internal
  */
-export function cacheTokenToString<TType>(cacheTokenAware: CacheTokenAware<TType>): string {
-    return resolveCacheTokenAware(cacheTokenAware).cacheKey;
+export function cacheTokenToString<TType>(token: CacheToken<TType>): string {
+    return token.cacheKey;
 }

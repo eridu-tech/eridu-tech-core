@@ -1,3 +1,5 @@
+import { cacheToken } from "eridu-tech/cache/contracts";
+
 import { cache } from "./cache-initial-config.js";
 
-await cache.get("a");
+await cache.get(cacheToken("a"));

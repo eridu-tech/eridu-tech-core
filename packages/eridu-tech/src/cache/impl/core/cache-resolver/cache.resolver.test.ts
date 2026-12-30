@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/no-op-cache.adapter.js";
 import { Cache, CacheResolver } from "@/cache/impl/core/_module-exports.js";
 import {
@@ -54,7 +55,7 @@ describe("class: CacheResolver", { tags: ["Core", "Impl", "Cache"] }, () => {
             const adapter1Spy = vi.spyOn(adapter1, "get");
             const adapter2Spy = vi.spyOn(adapter2, "get");
 
-            await resolver.use().get("a");
+            await resolver.use().get(cacheToken("a"));
 
             expect(adapter1Spy).toHaveBeenCalledOnce();
             expect(adapter2Spy).not.toHaveBeenCalled();
@@ -64,7 +65,7 @@ describe("class: CacheResolver", { tags: ["Core", "Impl", "Cache"] }, () => {
             const adapter1Spy = vi.spyOn(adapter1, "get");
             const adapter2Spy = vi.spyOn(adapter2, "get");
 
-            await resolver.use("adapter2").get("a");
+            await resolver.use("adapter2").get(cacheToken("a"));
 
             expect(adapter2Spy).toHaveBeenCalledOnce();
             expect(adapter1Spy).not.toHaveBeenCalled();
@@ -76,7 +77,7 @@ describe("class: CacheResolver", { tags: ["Core", "Impl", "Cache"] }, () => {
             const adapter1Spy = vi.spyOn(adapter1, "get");
             const adapter2Spy = vi.spyOn(adapter2, "get");
 
-            await resolver.get("a");
+            await resolver.get(cacheToken("a"));
 
             expect(adapter1Spy).toHaveBeenCalledOnce();
             expect(adapter2Spy).not.toHaveBeenCalled();

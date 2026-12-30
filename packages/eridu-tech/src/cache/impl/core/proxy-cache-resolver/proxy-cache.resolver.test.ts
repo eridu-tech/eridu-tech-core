@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/no-op-cache.adapter.js";
 import { CacheResolver } from "@/cache/impl/core/cache-resolver/cache.resolver.js";
 import { ProxyCacheResolver } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache.resolver.js";
@@ -56,28 +57,28 @@ describe("class: ProxyCacheResolver", { tags: ["Core", "Impl", "Cache"] }, () =>
     });
 
     test("Default adapter:", async () => {
-        const key = "a";
+        const key = cacheToken("a");
         await cache.get(key);
 
-        const args: Parameters<ICacheAdapter["get"]> = [key];
+        const args: Parameters<ICacheAdapter["get"]> = [key.cacheKey];
 
         expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
         expect(get2).not.toHaveBeenCalled();
     });
     test("Adapter 1:", async () => {
-        const key = "a";
+        const key = cacheToken("a");
         await cache.use("adapter1").get(key);
 
-        const args: Parameters<ICacheAdapter["get"]> = [key];
+        const args: Parameters<ICacheAdapter["get"]> = [key.cacheKey];
 
         expect(get1).toHaveBeenCalledExactlyOnceWith(...args);
         expect(get2).not.toHaveBeenCalled();
     });
     test("Adapter 2:", async () => {
-        const key = "a";
+        const key = cacheToken("a");
         await cache.use("adapter2").get(key);
 
-        const args: Parameters<ICacheAdapter["get"]> = [key];
+        const args: Parameters<ICacheAdapter["get"]> = [key.cacheKey];
 
         expect(get2).toHaveBeenCalledExactlyOnceWith(...args);
         expect(get1).not.toHaveBeenCalled();

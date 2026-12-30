@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
+import { cacheToken } from "@/cache/contracts/_module-exports.js";
 import { NoOpCacheAdapter } from "@/cache/impl/adapters/no-op-cache-adapter/_module-exports.js";
 import { Cache } from "@/cache/impl/core/_module-exports.js";
 import { withInvalidationFactory } from "@/cache/impl/middlewares/with-invalidation-factory/with-invalidation-factory.js";
@@ -41,7 +42,7 @@ describe(
             const result = await wrapped("42");
 
             expect(result).toBe("value-42");
-            expect(spy).toHaveBeenCalledExactlyOnceWith("cache:42");
+            expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken("cache:42"));
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("42");
         });
         test("Should remove the key after calling the wrapped function", async () => {
@@ -60,7 +61,7 @@ describe(
 
             await wrapped("a");
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith("cache:a");
+            expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken("cache:a"));
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("a");
             const removeOrder = spy.mock.invocationCallOrder[0] as number;
             const innerOrder = innerFn.mock.invocationCallOrder[0] as number;
@@ -82,7 +83,7 @@ describe(
 
             await wrapped("u1", "p2");
 
-            expect(spy).toHaveBeenCalledExactlyOnceWith("user:u1:post:p2");
+            expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken("user:u1:post:p2"));
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("u1", "p2");
         });
         test("Should pass through the wrapped function's arguments and return value", async () => {
@@ -102,7 +103,7 @@ describe(
             const result = await wrapped("2", "3");
 
             expect(result).toBe("2-3");
-            expect(spy).toHaveBeenCalledExactlyOnceWith("2:3");
+            expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken("2:3"));
             expect(innerFn).toHaveBeenCalledExactlyOnceWith("2", "3");
         });
 
@@ -119,7 +120,7 @@ describe(
             )();
 
             expect(cacheResolver.use).toHaveBeenCalledExactlyOnceWith("secondary");
-            expect(spy).toHaveBeenCalledExactlyOnceWith("cache:key");
+            expect(spy).toHaveBeenCalledExactlyOnceWith(cacheToken("cache:key"));
         });
     },
 );

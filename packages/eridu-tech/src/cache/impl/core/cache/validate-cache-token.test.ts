@@ -6,11 +6,6 @@ import { validateCacheToken } from "@/cache/impl/core/cache/validate-cache-token
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
 describe("function: validateCacheToken", { tags: ["Core", "Impl", "Cache"] }, () => {
-    test("Should return the value unchanged when given a string key", () => {
-        const value = { name: "value" };
-
-        expect(validateCacheToken("myKey", value)).toBe(value);
-    });
     test("Should return the value unchanged when the CacheToken has no schema", () => {
         const value = { name: "value" };
 

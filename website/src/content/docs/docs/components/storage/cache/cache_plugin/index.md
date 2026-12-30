@@ -31,7 +31,7 @@ The Cache prefix plugin intercepts calls to a cache adapter and transparently pr
 
 The `withCachePrefix` function returns a [`PluginFn`](/docs/components/foundation/middleware/) that uses `enhance` on the `get`, `getAndRemove`, `getOrPut`, `put`, `removeByPrefix` and `removeMany` adapter methods. When an enhanced method is invoked, the plugin intercepts the call, prepends the configured prefix to the key argument (for `removeMany`, to each key in the array; for `removeByPrefix`, to the prefix), and forwards the modified arguments to the original method.
 
-Cache tokens are resolved to their plain key by `Cache` before reaching adapters, plugins and locks, so prefixing works the same for `cacheToken` keys and plain string keys.
+Cache tokens are resolved to their plain string key by `Cache` before reaching adapters, plugins and locks, so prefixing works the same for `cacheToken` keys.
 
 ### Usage
 

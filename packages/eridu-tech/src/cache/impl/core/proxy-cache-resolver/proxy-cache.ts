@@ -1,8 +1,4 @@
-import type {
-    CacheTokenAware,
-    GetOrPutSettings,
-    ICache,
-} from "@/cache/contracts/_module-exports.js";
+import type { CacheToken, GetOrPutSettings, ICache } from "@/cache/contracts/_module-exports.js";
 import type { ProxyCacheResolverSettings } from "@/cache/impl/core/proxy-cache-resolver/proxy-cache.resolver.js";
 import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { AsyncLazyable, OneOrMore } from "@/utilities/impl/core/_module-exports.js";
@@ -30,43 +26,43 @@ export class ProxyCache<TAdapters extends string = string> implements ICache {
         return cacheResolver.use(this.#adapterName);
     }
 
-    get<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
+    get<TType>(key: CacheToken<TType>): Promise<TType | null> {
         return this.#getCache().get(key);
     }
 
-    getOrFail<TType>(key: CacheTokenAware<TType>): Promise<TType> {
+    getOrFail<TType>(key: CacheToken<TType>): Promise<TType> {
         return this.#getCache().getOrFail(key);
     }
 
-    getOr<TType>(key: CacheTokenAware<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType> {
+    getOr<TType>(key: CacheToken<TType>, defaultValue: AsyncLazyable<TType>): Promise<TType> {
         return this.#getCache().getOr(key, defaultValue);
     }
 
-    exists(key: CacheTokenAware): Promise<boolean> {
+    exists(key: CacheToken): Promise<boolean> {
         return this.#getCache().exists(key);
     }
 
-    missing(key: CacheTokenAware): Promise<boolean> {
+    missing(key: CacheToken): Promise<boolean> {
         return this.#getCache().missing(key);
     }
 
-    put<TType>(key: CacheTokenAware<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void> {
+    put<TType>(key: CacheToken<TType>, value: TType, ttl?: ITimeSpan | null): Promise<void> {
         return this.#getCache().put(key, value, ttl);
     }
 
     getOrPut<TType>(
-        key: CacheTokenAware<TType>,
+        key: CacheToken<TType>,
         defaultValue: AsyncLazyable<TType>,
         settings?: GetOrPutSettings,
     ): Promise<TType> {
         return this.#getCache().getOrPut(key, defaultValue, settings);
     }
 
-    getAndRemove<TType>(key: CacheTokenAware<TType>): Promise<TType | null> {
+    getAndRemove<TType>(key: CacheToken<TType>): Promise<TType | null> {
         return this.#getCache().getAndRemove(key);
     }
 
-    removeMany(keys: OneOrMore<CacheTokenAware<string>>): Promise<void> {
+    removeMany(keys: OneOrMore<CacheToken<string>>): Promise<void> {
         return this.#getCache().removeMany(keys);
     }
 
