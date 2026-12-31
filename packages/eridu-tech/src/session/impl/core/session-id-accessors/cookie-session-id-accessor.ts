@@ -49,9 +49,9 @@ export class CookieSessionIdAccessor implements ISessionIdAccessor {
     }
 
     /**
-     * Sets the session id cookie on `res` and returns the response.
+     * Sets the session id cookie on `res`.
      */
-    set(res: IHttpRes, sessionId: string): IHttpRes {
-        return res.putCookie(this.#cookieName, sessionId, this.#cookieSettings);
+    set(res: IHttpRes, sessionId: string): void {
+        res.putCookie(this.#cookieName, sessionId, this.#cookieSettings);
     }
 }

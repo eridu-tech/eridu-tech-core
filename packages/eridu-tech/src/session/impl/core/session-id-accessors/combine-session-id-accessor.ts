@@ -38,13 +38,11 @@ export class CombineSessionIdAccessor implements ISessionIdAccessor {
     }
 
     /**
-     * Applies every accessor to `res` in order and returns the response.
+     * Applies every accessor to `res` in order.
      */
-    set(res: IHttpRes, sessionId: string): IHttpRes {
-        let currentRes = res;
+    set(res: IHttpRes, sessionId: string): void {
         for (const accessor of this.#accessors) {
-            currentRes = accessor.set(currentRes, sessionId);
+            accessor.set(res, sessionId);
         }
-        return currentRes;
     }
 }

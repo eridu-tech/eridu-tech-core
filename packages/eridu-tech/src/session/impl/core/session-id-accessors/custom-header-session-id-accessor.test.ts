@@ -27,7 +27,7 @@ describe("class: CustomHeaderSessionIdAccessor", { tags: ["Core", "Impl", "Sessi
         });
         const res = HttpRes.create();
 
-        expect(accessor.set(res, "session-id")).toBe(res);
+        accessor.set(res, "session-id");
         expect(res.getHeader("x-session-id")).toBe("session-id");
     });
 });

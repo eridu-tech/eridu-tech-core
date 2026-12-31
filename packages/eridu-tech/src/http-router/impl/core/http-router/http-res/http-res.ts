@@ -51,6 +51,9 @@ export type IHttpResSettings = {
 /**
  * The default implementation of {@link IHttpRes}.
  *
+ * Instances are mutable. Setter methods modify the response in place and
+ * return the same instance for chaining.
+ *
  * Use the static helpers ({@link HttpRes.create}, {@link HttpRes.json},
  * {@link HttpRes.text}, {@link HttpRes.html}, {@link HttpRes.notFound},
  * {@link HttpRes.redirect}, {@link HttpRes.permanentRedirect},

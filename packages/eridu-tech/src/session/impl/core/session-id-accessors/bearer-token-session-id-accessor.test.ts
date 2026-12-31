@@ -24,7 +24,7 @@ describe("class: BearerTokenSessionIdAccessor", { tags: ["Core", "Impl", "Sessio
         const accessor = new BearerTokenSessionIdAccessor();
         const res = HttpRes.create();
 
-        expect(accessor.set(res, "session-id")).toBe(res);
+        accessor.set(res, "session-id");
         expect(res.getHeader("authorization")).toBe("Bearer session-id");
     });
 });

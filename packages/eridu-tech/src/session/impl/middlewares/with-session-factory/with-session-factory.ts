@@ -150,13 +150,12 @@ export function withSessionFactory<TAdapters extends string = string>(
 
                 const isNewSession = storedData === null;
                 const hasSessionIdChanged = initialSessionId !== currentSession.id;
-                let updatedResponse = response;
                 if (isNewSession || hasSessionIdChanged) {
-                    updatedResponse = sessionIdAccessor.set(response, currentSession.id);
+                    sessionIdAccessor.set(response, currentSession.id);
                 }
 
                 await session.put(currentSession.id, Object.fromEntries(currentSession), ttl);
-                return updatedResponse;
+                return response;
             };
         };
     };

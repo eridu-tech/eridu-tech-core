@@ -29,9 +29,9 @@ export class CustomHeaderSessionIdAccessor implements ISessionIdAccessor {
     }
 
     /**
-     * Sets the session id header on `res` and returns the response.
+     * Sets the session id header on `res`.
      */
-    set(res: IHttpRes, sessionId: string): IHttpRes {
-        return res.setHeader(this.#headerName, sessionId);
+    set(res: IHttpRes, sessionId: string): void {
+        res.setHeader(this.#headerName, sessionId);
     }
 }

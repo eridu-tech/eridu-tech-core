@@ -10,7 +10,7 @@ describe("class: CookieSessionIdAccessor", { tags: ["Core", "Impl", "Session"] }
         const res = HttpRes.create();
 
         expect(accessor.get(req)).toBe("session-id");
-        expect(accessor.set(res, "new-session-id")).toBe(res);
+        accessor.set(res, "new-session-id");
         const setCookie = res.getHeader("set-cookie") ?? "";
         expect(setCookie).toContain("sessionId=new-session-id");
         expect(setCookie).toContain("HttpOnly");

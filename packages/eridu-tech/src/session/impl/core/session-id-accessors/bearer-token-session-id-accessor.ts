@@ -22,7 +22,7 @@ export class BearerTokenSessionIdAccessor implements ISessionIdAccessor {
     /**
      * Sets the bearer token `Authorization` header on `res`.
      */
-    set(res: IHttpRes, sessionId: string): IHttpRes {
-        return res.setHeader("Authorization", `Bearer ${sessionId}`);
+    set(res: IHttpRes, sessionId: string): void {
+        res.setHeader("Authorization", `Bearer ${sessionId}`);
     }
 }
