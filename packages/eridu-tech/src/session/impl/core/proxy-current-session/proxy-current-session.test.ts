@@ -11,7 +11,11 @@ import { Session } from "@/session/impl/core/session/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { DiToken } from "@/di/contracts/_module-exports.js";
-import type { ICurrentSession, ISession } from "@/session/contracts/_module-exports.js";
+import type {
+    ICurrentSession,
+    ICurrentSessionBase,
+    ISession,
+} from "@/session/contracts/_module-exports.js";
 
 describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] }, () => {
     let container: Container;
@@ -164,10 +168,12 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
 
     test("Should delegate when:", () => {
         const token = sessionToken<number>("count");
-        const invocable = vi.fn<(session: ICurrentSession) => ICurrentSession>((session) => {
-            session.put(token, 5);
-            return session;
-        });
+        const invocable = vi.fn<(session: ICurrentSessionBase) => ICurrentSessionBase>(
+            (session) => {
+                session.put(token, 5);
+                return session;
+            },
+        );
 
         currentSession.when(true, invocable);
 

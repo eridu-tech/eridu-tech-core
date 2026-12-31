@@ -201,7 +201,7 @@ export type IReadableCurrentSession = Iterable<SessionEntry> & {
 /**
  * Callback invoked by `when()` with the current session.
  */
-export type WhenInvocable = Invocable<[context: ICurrentSession], ICurrentSession>;
+export type WhenInvocable = Invocable<[context: ICurrentSessionBase], ICurrentSessionBase>;
 
 /**
  * Write only contract for mutating current session values.
@@ -285,6 +285,19 @@ export type IWritableCurrentSession = {
     clear(): void;
 
     /**
+     * Runs `invocables` with the current session when `condition` is true.
+     */
+    when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void;
+};
+
+export type ICurrentSessionBase = IReadableCurrentSession & IWritableCurrentSession;
+
+/**
+ * Read and write current session contract: {@link IReadableCurrentSession} plus
+ * {@link IWritableCurrentSession}.
+ */
+export type ICurrentSession = ICurrentSessionBase & {
+    /**
      * Rotates the session id while preserving its data.
      *
      * Removes the previous stored session immediately and assigns a new id.
@@ -308,15 +321,4 @@ export type IWritableCurrentSession = {
      * Rejects when the session store cannot be updated.
      */
     invalidate(): Promise<void>;
-
-    /**
-     * Runs `invocables` with the current session when `condition` is true.
-     */
-    when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void;
 };
-
-/**
- * Read and write current session contract: {@link IReadableCurrentSession} plus
- * {@link IWritableCurrentSession}.
- */
-export type ICurrentSession = IReadableCurrentSession & IWritableCurrentSession;

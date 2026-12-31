@@ -9,7 +9,7 @@ import { Session } from "@/session/impl/core/session/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
-import type { ICurrentSession, ISession } from "@/session/contracts/_module-exports.js";
+import type { ICurrentSessionBase, ISession } from "@/session/contracts/_module-exports.js";
 
 describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] }, () => {
     let store: ISession;
@@ -372,10 +372,10 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
 
     describe("method: when", () => {
         test("Should run invocables when the condition is true", () => {
-            const invocable1 = vi.fn<(session: ICurrentSession) => ICurrentSession>(
+            const invocable1 = vi.fn<(session: ICurrentSessionBase) => ICurrentSessionBase>(
                 (session) => session,
             );
-            const invocable2 = vi.fn<(session: ICurrentSession) => ICurrentSession>(
+            const invocable2 = vi.fn<(session: ICurrentSessionBase) => ICurrentSessionBase>(
                 (session) => session,
             );
 
@@ -386,7 +386,7 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
         });
 
         test("Should not run invocables when the condition is false", () => {
-            const invocable = vi.fn<(session: ICurrentSession) => ICurrentSession>(
+            const invocable = vi.fn<(session: ICurrentSessionBase) => ICurrentSessionBase>(
                 (session) => session,
             );
 

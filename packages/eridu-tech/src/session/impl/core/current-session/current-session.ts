@@ -1,12 +1,7 @@
 import { v4 } from "uuid";
 
-import { KeyNotFoundSessionError, sessionToken } from "@/session/contracts/_module-exports.js";
-import {
-    callInvocable,
-    isInvocable,
-    resolveLazyable,
-    validateSync,
-} from "@/utilities/impl/core/_module-exports.js";
+import { CurrentSessionBase } from "@/session/impl/core/current-session/current-session-base.js";
+import { callInvocable, resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {
     ContainsPredicate,
@@ -24,6 +19,8 @@ import type { Invocable, Lazyable } from "@/utilities/impl/core/_module-exports.
 
 /**
  * Configuration for the {@link CurrentSession} class.
+ *
+ * @internal
  */
 export type CurrentSessionSettings = {
     /**
@@ -56,195 +53,120 @@ export type CurrentSessionSettings = {
 
 /**
  * Mutable in-memory implementation of {@link ICurrentSession}.
+ *
+ * @internal
  */
 export class CurrentSession implements ICurrentSession {
-    readonly #map: Map<string, unknown>;
+    readonly #internal: CurrentSessionBase;
     readonly #session: Pick<ISession, "remove">;
     readonly #createSessionId: Invocable<[], string>;
-    #id: string;
 
     constructor(settings: CurrentSessionSettings) {
-        const { id, session, map, createSessionId = () => v4() } = settings;
-        this.#id = id;
+        const { id, map, session, createSessionId = () => v4() } = settings;
+        this.#internal = new CurrentSessionBase(id, map);
         this.#session = session;
-        this.#map = map;
         this.#createSessionId = createSessionId;
     }
 
     get id(): string {
-        return this.#id;
+        return this.#internal.id;
     }
 
     *[Symbol.iterator](): Iterator<SessionEntry> {
-        for (const [sessionKey, value] of this.#map) {
-            yield [sessionKey, value];
-        }
+        yield* this.#internal;
     }
 
     keys(): Iterable<SessionToken> {
-        return [...this.#map.keys()].map((sessionKey) => sessionToken(sessionKey));
+        return this.#internal.keys();
     }
 
     values(): Iterable<unknown> {
-        return this.#map.values();
+        return this.#internal.values();
     }
 
     contains<TValue>(
         token: SessionToken<Array<TValue>>,
         matchValue: NoInfer<TValue> | ContainsPredicate<TValue>,
     ): boolean {
-        const arr = this.get(token);
-        if (arr === null) {
-            return false;
-        }
-        let predicate: ContainsPredicate<TValue>;
-        if (!isInvocable(matchValue)) {
-            const value = matchValue;
-            predicate = (item_) => item_ === value;
-        } else {
-            predicate = matchValue;
-        }
-        for (const item of arr) {
-            if (callInvocable(predicate, item)) {
-                return true;
-            }
-        }
-        return false;
+        return this.#internal.contains(token, matchValue);
     }
 
     exists<TValue>(token: SessionToken<TValue>): boolean {
-        return this.#map.has(token.sessionKey);
+        return this.#internal.exists(token);
     }
 
     missing<TValue>(token: SessionToken<TValue>): boolean {
-        return !this.exists(token);
+        return this.#internal.missing(token);
     }
 
     get<TValue>(token: SessionToken<TValue>): TValue | null {
-        const { sessionKey, schema } = token;
-        if (!this.#map.has(sessionKey)) {
-            return null;
-        }
-        const value = this.#map.get(sessionKey);
-        if (schema === undefined) {
-            return value as TValue;
-        }
-        return validateSync(schema, value as TValue);
+        return this.#internal.get(token);
     }
 
     getOr<TValue>(token: SessionToken<TValue>, defaultValue: Lazyable<TValue>): TValue {
-        const value = this.get(token);
-        if (value === null) {
-            return resolveLazyable(defaultValue);
-        }
-        return value;
+        return this.#internal.getOr(token, defaultValue);
     }
 
     getOrFail<TValue>(token: SessionToken<TValue>): TValue {
-        const value = this.get(token);
-        if (value === null) {
-            throw KeyNotFoundSessionError.create(`Session key "${token.sessionKey}" is not found`);
-        }
-        return value;
+        return this.#internal.getOrFail(token);
     }
 
     add<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
-        if (!this.exists(token)) {
-            this.put(token, value);
-        }
+        this.#internal.add(token, value);
     }
 
     put<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
-        const { sessionKey, schema } = token;
-        const validatedValue = schema === undefined ? value : validateSync(schema, value);
-        this.#map.set(sessionKey, validatedValue);
+        this.#internal.put(token, value);
     }
 
     putIncrement(token: SessionToken<number>, settings: PutIncrementSettings = {}): void {
-        const { nbr = 1, max = null, initialValue = 0 } = settings;
-        const value = this.get(token);
-        if (value === null) {
-            this.add(token, max === null ? initialValue : Math.min(initialValue, max));
-            return;
-        }
-        const newValue = value + nbr;
-        this.update(token, max === null ? newValue : Math.min(newValue, max));
+        this.#internal.putIncrement(token, settings);
     }
 
     putDecrement(token: SessionToken<number>, settings: PutDecrementSettings = {}): void {
-        const { nbr = 1, min = null, initialValue = 0 } = settings;
-        const value = this.get(token);
-        if (value === null) {
-            this.add(token, min === null ? initialValue : Math.max(initialValue, min));
-            return;
-        }
-        const newValue = value - nbr;
-        this.update(token, min === null ? newValue : Math.max(newValue, min));
+        this.#internal.putDecrement(token, settings);
     }
 
     putPush<TValue>(token: SessionToken<Array<TValue>>, ...values: Array<NoInfer<TValue>>): void {
-        const prevArr = this.get(token);
-        if (prevArr === null) {
-            this.add(token, values);
-            return;
-        }
-        this.update(token, [...prevArr, ...values]);
+        this.#internal.putPush(token, ...values);
     }
 
     update<TValue>(token: SessionToken<TValue>, value: NoInfer<TValue>): void {
-        if (this.exists(token)) {
-            this.put(token, value);
-        }
+        this.#internal.update(token, value);
     }
 
     updateIncrement(token: SessionToken<number>, settings: IncrementSettings = {}): void {
-        const { nbr = 1, max = null } = settings;
-        const value = this.get(token);
-        if (value === null) {
-            return;
-        }
-        const newValue = value + nbr;
-        this.update(token, max === null ? newValue : Math.min(newValue, max));
+        this.#internal.updateIncrement(token, settings);
     }
 
     updateDecrement(token: SessionToken<number>, settings: DecrementSettings = {}): void {
-        const { nbr = 1, min = null } = settings;
-        const value = this.get(token);
-        if (value === null) {
-            return;
-        }
-        const newValue = value - nbr;
-        this.update(token, min === null ? newValue : Math.max(newValue, min));
+        this.#internal.updateDecrement(token, settings);
     }
 
     updatePush<TValue>(
         token: SessionToken<Array<TValue>>,
         ...values: Array<NoInfer<TValue>>
     ): void {
-        const prevArr = this.get(token);
-        if (prevArr === null) {
-            return;
-        }
-        this.update(token, [...prevArr, ...values]);
+        this.#internal.updatePush(token, ...values);
     }
 
     remove<TValue>(token: SessionToken<TValue>): void {
-        this.#map.delete(token.sessionKey);
+        this.#internal.remove(token);
     }
 
     clear(): void {
-        this.#map.clear();
+        this.#internal.clear();
     }
 
     async regenerate(): Promise<void> {
-        await this.#session.remove(this.#id);
-        this.#id = callInvocable(this.#createSessionId);
+        await this.#session.remove(this.id);
+        this.#internal.replaceId(callInvocable(this.#createSessionId));
     }
 
     async invalidate(): Promise<void> {
-        await this.#session.remove(this.#id);
+        await this.#session.remove(this.id);
         this.clear();
-        this.#id = callInvocable(this.#createSessionId);
+        this.#internal.replaceId(callInvocable(this.#createSessionId));
     }
 
     when(condition: Lazyable<boolean>, ...invocables: Array<WhenInvocable>): void {
