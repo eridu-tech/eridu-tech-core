@@ -4,21 +4,16 @@ import { z } from "zod";
 import { sessionToken } from "@/session/contracts/current-session.contract.js";
 
 describe("function: sessionToken", { tags: ["Memory", "Contracts", "Session"] }, () => {
-    test("Should default encrypted to false", () => {
-        expect(sessionToken("myKey").encrypted).toBe(false);
+    test("Should return a token without a schema", () => {
+        expect(sessionToken("myKey")).toEqual({ sessionKey: "myKey" });
     });
 
-    test("Should set encrypted when enabled", () => {
-        expect(sessionToken("myKey", { encrypted: true }).encrypted).toBe(true);
-    });
-
-    test("Should include schema and encrypted in the returned token", () => {
+    test("Should include schema in the returned token", () => {
         const schema = z.string();
 
-        expect(sessionToken("myKey", { schema, encrypted: true })).toEqual({
+        expect(sessionToken("myKey", { schema })).toEqual({
             sessionKey: "myKey",
             schema,
-            encrypted: true,
         });
     });
 });

@@ -1437,24 +1437,24 @@
                 "default": "./dist/serde/impl/core/proxy-serde/_module.cjs"
             }
         },
-        "./serde/super-json-serde": {
+        "./serde/super-json-serde-adapter": {
             "import": {
-                "types": "./dist/serde/impl/adapters/super-json-serde/_module-exports.d.ts",
-                "default": "./dist/serde/impl/adapters/super-json-serde/_module-exports.js"
+                "types": "./dist/serde/impl/adapters/super-json-serde-adapter/_module-exports.d.ts",
+                "default": "./dist/serde/impl/adapters/super-json-serde-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/serde/impl/adapters/super-json-serde/_module-exports.d.cts",
-                "default": "./dist/serde/impl/adapters/super-json-serde/_module-exports.cjs"
+                "types": "./dist/serde/impl/adapters/super-json-serde-adapter/_module-exports.d.cts",
+                "default": "./dist/serde/impl/adapters/super-json-serde-adapter/_module-exports.cjs"
             }
         },
-        "./serde/no-op-serde": {
+        "./serde/no-op-serde-adapter": {
             "import": {
-                "types": "./dist/serde/impl/adapters/no-op-serde/_module-exports.d.ts",
-                "default": "./dist/serde/impl/adapters/no-op-serde/_module-exports.js"
+                "types": "./dist/serde/impl/adapters/no-op-serde-adapter/_module-exports.d.ts",
+                "default": "./dist/serde/impl/adapters/no-op-serde-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/serde/impl/adapters/no-op-serde/_module-exports.d.cts",
-                "default": "./dist/serde/impl/adapters/no-op-serde/_module-exports.cjs"
+                "types": "./dist/serde/impl/adapters/no-op-serde-adapter/_module-exports.d.cts",
+                "default": "./dist/serde/impl/adapters/no-op-serde-adapter/_module-exports.cjs"
             }
         },
         "./shared-lock": {
@@ -1737,34 +1737,44 @@
                 "default": "./dist/session/impl/middlewares/_module-exports.cjs"
             }
         },
-        "./cypher/contracts": {
+        "./cipher/contracts": {
             "import": {
-                "types": "./dist/cypher/contracts/_module-exports.d.ts",
-                "default": "./dist/cypher/contracts/_module-exports.js"
+                "types": "./dist/cipher/contracts/_module-exports.d.ts",
+                "default": "./dist/cipher/contracts/_module-exports.js"
             },
             "require": {
-                "types": "./dist/cypher/contracts/_module-exports.d.cts",
-                "default": "./dist/cypher/contracts/_module-exports.cjs"
+                "types": "./dist/cipher/contracts/_module-exports.d.cts",
+                "default": "./dist/cipher/contracts/_module-exports.cjs"
             }
         },
-        "./cypher/no-op-cipher-adapter": {
+        "./cipher/no-op-cipher-adapter": {
             "import": {
-                "types": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.d.ts",
-                "default": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.js"
+                "types": "./dist/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.d.cts",
-                "default": "./dist/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.cjs"
+                "types": "./dist/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.cjs"
             }
         },
-        "./cypher/aes-cipher-adapter": {
+        "./cipher/aes-cipher-adapter": {
             "import": {
-                "types": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.d.ts",
-                "default": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.js"
+                "types": "./dist/cipher/impl/adapters/aes-cipher-adapter/_module-exports.d.ts",
+                "default": "./dist/cipher/impl/adapters/aes-cipher-adapter/_module-exports.js"
             },
             "require": {
-                "types": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.d.cts",
-                "default": "./dist/cypher/impl/adapters/aes-cipher-adapter/_module-exports.cjs"
+                "types": "./dist/cipher/impl/adapters/aes-cipher-adapter/_module-exports.d.cts",
+                "default": "./dist/cipher/impl/adapters/aes-cipher-adapter/_module-exports.cjs"
+            }
+        },
+        "./cipher": {
+            "import": {
+                "types": "./dist/cipher/impl/core/_module-exports.d.ts",
+                "default": "./dist/cipher/impl/core/_module-exports.js"
+            },
+            "require": {
+                "types": "./dist/cipher/impl/core/_module-exports.d.cts",
+                "default": "./dist/cipher/impl/core/_module-exports.cjs"
             }
         }
     },

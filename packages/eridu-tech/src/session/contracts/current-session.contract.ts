@@ -10,8 +10,8 @@ import type {
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 /**
- * A session token that carries a session key, an optional schema, an
- * encryption flag, and the type of the value stored under it.
+ * A session token that carries a session key, an optional schema, and the type
+ * of the value stored under it.
  *
  * The `sessionKey` property holds the runtime key. The phantom `_type`
  * property lets TypeScript infer the stored value type from the token.
@@ -30,14 +30,6 @@ export type SessionToken<TType = unknown> = {
     readonly schema?: StandardSchemaV1<TType>;
 
     /**
-     * Whether values stored under `sessionKey` are encrypted in the session
-     * store.
-     *
-     * @default false
-     */
-    readonly encrypted: boolean;
-
-    /**
      * Phantom type used only for inference. Never set at runtime.
      */
     readonly _type?: TType;
@@ -53,13 +45,6 @@ export type SessionTokenSettings<TType> = {
      * Optional schema used to validate values read from or written to the key.
      */
     schema?: StandardSchemaV1<TType>;
-
-    /**
-     * Whether values stored under the key are encrypted in the session store.
-     *
-     * @default false
-     */
-    encrypted?: boolean;
 };
 
 /**
@@ -74,11 +59,10 @@ export function sessionToken<TType>(
     key: string,
     settings: SessionTokenSettings<TType> = {},
 ): SessionToken<TType> {
-    const { schema, encrypted = false } = settings;
+    const { schema } = settings;
     return {
         sessionKey: key,
         schema,
-        encrypted,
     };
 }
 
@@ -141,7 +125,7 @@ export type PutDecrementSettings = DecrementSettings & {
 /**
  * A `[token, value]` pair yielded when iterating the current session.
  */
-export type SessionEntry = [token: SessionToken, value: unknown];
+export type SessionEntry = [token: string, value: unknown];
 
 /**
  * Predicate used by `contains()` to test an array item.

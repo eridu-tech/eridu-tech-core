@@ -62,8 +62,8 @@ describe("class: ProxyCurrentSession", { tags: ["Memory", "Core", "Impl", "Sessi
         }).toStrictEqual({
             id: "session-id",
             entries: [
-                [nameToken, "Ada"],
-                [ageToken, 30],
+                ["name", "Ada"],
+                ["age", 30],
             ],
             keys: [nameToken, ageToken],
             values: ["Ada", 30],

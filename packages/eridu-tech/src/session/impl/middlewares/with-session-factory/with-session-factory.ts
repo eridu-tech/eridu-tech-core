@@ -1,8 +1,6 @@
 import { v4 } from "uuid";
 
 import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
-import { currentSessionToData } from "@/session/impl/middlewares/with-session-factory/current-session-to-data.js";
-import { sessionDataToMap } from "@/session/impl/middlewares/with-session-factory/session-data-to-map.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
@@ -143,7 +141,7 @@ export function withSessionFactory<TAdapters extends string = string>(
 
                 const currentSession = new CurrentSession({
                     id: sessionId,
-                    map: sessionDataToMap(storedData ?? {}),
+                    map: new Map(Object.entries(storedData ?? {})),
                     session,
                     createSessionId,
                 });
@@ -158,7 +156,7 @@ export function withSessionFactory<TAdapters extends string = string>(
                     updatedResponse = sessionIdAccessor.set(response, currentSession.id);
                 }
 
-                await session.put(currentSession.id, currentSessionToData(currentSession), ttl);
+                await session.put(currentSession.id, Object.fromEntries(currentSession), ttl);
                 return updatedResponse;
             };
         };

@@ -40,8 +40,8 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
             currentSession.put(sessionToken("age"), 30);
 
             expect([...currentSession]).toEqual([
-                [sessionToken("name"), "Ada"],
-                [sessionToken("age"), 30],
+                ["name", "Ada"],
+                ["age", 30],
             ]);
         });
     });

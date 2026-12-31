@@ -59,7 +59,6 @@ export type CurrentSessionSettings = {
  */
 export class CurrentSession implements ICurrentSession {
     readonly #map: Map<string, unknown>;
-    readonly #tokens: Map<string, SessionToken>;
     readonly #session: Pick<ISession, "remove">;
     readonly #createSessionId: Invocable<[], string>;
     #id: string;
@@ -69,7 +68,6 @@ export class CurrentSession implements ICurrentSession {
         this.#id = id;
         this.#session = session;
         this.#map = map;
-        this.#tokens = new Map();
         this.#createSessionId = createSessionId;
     }
 
@@ -79,12 +77,12 @@ export class CurrentSession implements ICurrentSession {
 
     *[Symbol.iterator](): Iterator<SessionEntry> {
         for (const [sessionKey, value] of this.#map) {
-            yield [this.#resolveToken(sessionKey), value];
+            yield [sessionKey, value];
         }
     }
 
     keys(): Iterable<SessionToken> {
-        return [...this.#map.keys()].map((sessionKey) => this.#resolveToken(sessionKey));
+        return [...this.#map.keys()].map((sessionKey) => sessionToken(sessionKey));
     }
 
     values(): Iterable<unknown> {
@@ -160,7 +158,6 @@ export class CurrentSession implements ICurrentSession {
         const { sessionKey, schema } = token;
         const validatedValue = schema === undefined ? value : validateSync(schema, value);
         this.#map.set(sessionKey, validatedValue);
-        this.#tokens.set(sessionKey, token);
     }
 
     putIncrement(token: SessionToken<number>, settings: PutIncrementSettings = {}): void {
@@ -233,12 +230,10 @@ export class CurrentSession implements ICurrentSession {
 
     remove<TValue>(token: SessionToken<TValue>): void {
         this.#map.delete(token.sessionKey);
-        this.#tokens.delete(token.sessionKey);
     }
 
     clear(): void {
         this.#map.clear();
-        this.#tokens.clear();
     }
 
     async regenerate(): Promise<void> {
@@ -258,9 +253,5 @@ export class CurrentSession implements ICurrentSession {
                 callInvocable(invocable, this);
             }
         }
-    }
-
-    #resolveToken(sessionKey: string): SessionToken {
-        return this.#tokens.get(sessionKey) ?? sessionToken(sessionKey);
     }
 }
