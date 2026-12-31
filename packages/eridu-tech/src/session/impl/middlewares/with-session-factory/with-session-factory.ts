@@ -1,5 +1,6 @@
 import { v4 } from "uuid";
 
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
@@ -25,11 +26,6 @@ export type WithSessionFactorySettings<TAdapters extends string = string> = {
      * The session resolver used to load and persist sessions.
      */
     session: ISessionResolver<TAdapters>;
-
-    /**
-     * The context token used to expose the current session on `req.context`.
-     */
-    currentSessionToken: ContextToken<ICurrentSession>;
 };
 
 /**
@@ -93,8 +89,24 @@ export type WithSessionResolver<TAdapters extends string = string> = {
 };
 
 /**
- * Creates a {@link WithSession} factory bound to `session` and
- * `currentSessionToken`.
+ * Result returned by {@link withSessionFactory}.
+ *
+ * @typeParam TAdapters - Union of the registered adapter names.
+ */
+export type WithSessionFactoryResult<TAdapters extends string = string> = {
+    /**
+     * The `withSession` middleware factory with `use()` support.
+     */
+    middleware: WithSession & WithSessionResolver<TAdapters>;
+
+    /**
+     * The context token used to expose the current session on `req.context`.
+     */
+    sessionToken: ContextToken<ICurrentSession>;
+};
+
+/**
+ * Creates a {@link WithSession} factory bound to `session`.
  *
  * The middleware exposes the active session during the request and persists
  * changes only after `next` resolves. The session id is sent to the client only
@@ -108,13 +120,14 @@ export type WithSessionResolver<TAdapters extends string = string> = {
  * Calling the returned factory uses the resolver's default adapter while
  * `use()` selects a specific one.
  *
- * @param settings - The shared session resolver and context token.
- * @returns A `withSession` middleware factory that also exposes `use()`.
+ * @param settings - The shared session resolver.
+ * @returns The `withSession` middleware factory and the context token used to expose the current session.
  */
 export function withSessionFactory<TAdapters extends string = string>(
     settings: WithSessionFactorySettings<TAdapters>,
-): WithSession & WithSessionResolver<TAdapters> {
-    const { session: sessionResolver, currentSessionToken } = settings;
+): WithSessionFactoryResult<TAdapters> {
+    const { session: sessionResolver } = settings;
+    const sessionToken = contextToken<ICurrentSession>("SESSION");
 
     const withSessionResolver: WithSessionResolver<TAdapters>["use"] = (adapterName) => {
         return ({
@@ -146,7 +159,7 @@ export function withSessionFactory<TAdapters extends string = string>(
                     createSessionId,
                 });
 
-                req.context.put(currentSessionToken, currentSession);
+                req.context.put(sessionToken, currentSession);
                 const response = await next();
 
                 const isNewSession = storedData === null;
@@ -164,5 +177,5 @@ export function withSessionFactory<TAdapters extends string = string>(
 
     const middleware = withSessionResolver() as WithSession & WithSessionResolver<TAdapters>;
     middleware.use = withSessionResolver;
-    return middleware;
+    return { middleware, sessionToken };
 }
