@@ -49,7 +49,7 @@ type Infra =
     | "TimeSpan"
     | "TransactionContext"
     | "Session"
-    | "Cypher";
+    | "Cipher";
 
 declare module "vitest" {
     /**
