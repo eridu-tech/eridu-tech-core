@@ -124,19 +124,18 @@ export function withSessionFactory<TAdapters extends string = string>(
         }) => {
             return async ({ req, next }) => {
                 const session = sessionResolver.use(adapterName);
-                let storedData: SessionData | null = null;
-                let sessionId: string;
-
                 const initialSessionId = sessionIdAccessor.get(req);
-                if (initialSessionId === null) {
-                    sessionId = callInvocable(createSessionId);
-                } else {
+                let storedData: SessionData | null = null;
+
+                if (initialSessionId !== null) {
                     storedData = await session.get(initialSessionId);
-                    if (storedData === null) {
-                        sessionId = callInvocable(createSessionId);
-                    } else {
-                        sessionId = initialSessionId;
-                    }
+                }
+
+                let sessionId: string;
+                if (storedData !== null && initialSessionId !== null) {
+                    sessionId = initialSessionId;
+                } else {
+                    sessionId = callInvocable(createSessionId);
                 }
 
                 const currentSession = new CurrentSession({
