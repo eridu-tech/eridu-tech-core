@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { NoOpCipherAdapter } from "@/cypher/impl/adapters/no-op-cipher-adapter/_module-exports.js";
+import { NoOpCipherAdapter } from "@/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.js";
 
-describe("class: NoOpCipherAdapter", { tags: ["Adapters", "Impl", "Cypher"] }, () => {
+describe("class: NoOpCipherAdapter", { tags: ["Adapters", "Impl", "Cipher"] }, () => {
     test("Should return strings unchanged", () => {
         const cipher = new NoOpCipherAdapter();
 

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { UnableDecryptError, UnableEncryptError } from "@/cypher/contracts/_module-exports.js";
-import { AesCipherAdapter } from "@/cypher/impl/adapters/aes-cipher-adapter/_module-exports.js";
+import { UnableDecryptError, UnableEncryptError } from "@/cipher/contracts/_module-exports.js";
+import { AesCipherAdapter } from "@/cipher/impl/adapters/aes-cipher-adapter/_module-exports.js";
 
 const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-describe("class: AesCipherAdapter", { tags: ["Adapters", "Impl", "Cypher"] }, () => {
+describe("class: AesCipherAdapter", { tags: ["Adapters", "Impl", "Cipher"] }, () => {
     const KEY = "a".repeat(32);
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();

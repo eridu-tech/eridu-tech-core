@@ -4,9 +4,9 @@ import {
     UnableDecryptError,
     UnableEncryptError,
     isCipherError,
-} from "@/cypher/contracts/cipher.errors.js";
+} from "@/cipher/contracts/cipher.errors.js";
 
-describe("file: cipher.errors.ts", { tags: ["Memory", "Contracts", "Cypher"] }, () => {
+describe("file: cipher.errors.ts", { tags: ["Memory", "Contracts", "Cipher"] }, () => {
     describe("function: isCipherError", () => {
         test("Should return true when given an UnableEncryptError instance", () => {
             expect(isCipherError(UnableEncryptError.create("boom"))).toBe(true);

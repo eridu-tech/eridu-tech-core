@@ -1,7 +1,7 @@
+import { UnableDecryptError, UnableEncryptError } from "@/cipher/contracts/_module-exports.js";
 import { Base64CodecAdapter } from "@/codec/impl/adapters/base-64-codec-adapter/_module-exports.js";
-import { UnableDecryptError, UnableEncryptError } from "@/cypher/contracts/_module-exports.js";
 
-import type { ICipher } from "@/cypher/contracts/_module-exports.js";
+import type { ICipher } from "@/cipher/contracts/_module-exports.js";
 
 /**
  * Settings for {@link AesCipherAdapter}.
