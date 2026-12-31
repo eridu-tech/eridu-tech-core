@@ -63,7 +63,7 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 }),
             });
-            const factory = withSessionFactory({ session });
+            const factory = withSessionFactory(session);
             withSession = factory.middleware;
             CURRENT_SESSION = factory.sessionToken;
         });
@@ -366,7 +366,7 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory({ session });
+                const resolverFactory = withSessionFactory(session);
                 const withSessionWithResolver = resolverFactory.middleware;
                 CURRENT_SESSION = resolverFactory.sessionToken;
                 middleware = withSessionWithResolver.use("secondary")({
@@ -808,7 +808,7 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory({ session });
+                const resolverFactory = withSessionFactory(session);
                 const withSessionWithResolver = resolverFactory.middleware;
                 CURRENT_SESSION = resolverFactory.sessionToken;
                 middleware = withSessionWithResolver.use("secondary")({
@@ -1237,7 +1237,7 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory({ session });
+                const resolverFactory = withSessionFactory(session);
                 const withSessionWithResolver = resolverFactory.middleware;
                 CURRENT_SESSION = resolverFactory.sessionToken;
                 middleware = withSessionWithResolver.use("secondary")({

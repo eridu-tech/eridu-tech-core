@@ -17,18 +17,6 @@ import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
 
 /**
- * Settings for {@link withSessionFactory}.
- *
- * @typeParam TAdapters - Union of the registered adapter names.
- */
-export type WithSessionFactorySettings<TAdapters extends string = string> = {
-    /**
-     * The session resolver used to load and persist sessions.
-     */
-    session: ISessionResolver<TAdapters>;
-};
-
-/**
  * Settings for the `withSession` middleware returned by
  * {@link withSessionFactory}.
  */
@@ -106,7 +94,7 @@ export type WithSessionFactoryResult<TAdapters extends string = string> = {
 };
 
 /**
- * Creates a {@link WithSession} factory bound to `session`.
+ * Creates a {@link WithSession} factory bound to `sessionResolver`.
  *
  * The middleware exposes the active session during the request and persists
  * changes only after `next` resolves. The session id is sent to the client only
@@ -120,13 +108,12 @@ export type WithSessionFactoryResult<TAdapters extends string = string> = {
  * Calling the returned factory uses the resolver's default adapter while
  * `use()` selects a specific one.
  *
- * @param settings - The shared session resolver.
+ * @param sessionResolver - The session resolver used to load and persist sessions.
  * @returns The `withSession` middleware factory and the context token used to expose the current session.
  */
 export function withSessionFactory<TAdapters extends string = string>(
-    settings: WithSessionFactorySettings<TAdapters>,
+    sessionResolver: ISessionResolver<TAdapters>,
 ): WithSessionFactoryResult<TAdapters> {
-    const { session: sessionResolver } = settings;
     const sessionToken = contextToken<ICurrentSession>("SESSION");
 
     const withSessionResolver: WithSessionResolver<TAdapters>["use"] = (adapterName) => {
