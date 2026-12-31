@@ -7,8 +7,10 @@ import {
  * Async deserialization of strings or raw bytes back into runtime values.
  *
  * Combine with {@link IDecrypter} to decrypt and deserialize in one step for convenience.
+ *
+ * @typeParam TSerialized - The serialized input type, either a string or raw bytes.
  */
-export type ICipherDeserializer = {
+export type ICipherDeserializer<TSerialized extends string | Uint8Array = string | Uint8Array> = {
     /**
      * Deserializes a serialized string or bytes back into a runtime value.
      *
@@ -17,5 +19,5 @@ export type ICipherDeserializer = {
      * @returns A promise that resolves to the deserialized value.
      * @throws {UnableToDeserializeSerdeError} When deserialization fails.
      */
-    deserialize<TValue>(serializedValue: string | Uint8Array): Promise<TValue>;
+    deserialize<TValue>(serializedValue: TSerialized): Promise<TValue>;
 };

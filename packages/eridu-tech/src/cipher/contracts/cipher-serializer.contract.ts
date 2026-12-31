@@ -7,8 +7,10 @@ import {
  * Async serialization of runtime values into strings or raw bytes.
  *
  * Combine with {@link IEncrypter} to serialize and encrypt in one step for convenience.
+ *
+ * @typeParam TSerialized - The serialized output type, either a string or raw bytes.
  */
-export type ICipherSerializer = {
+export type ICipherSerializer<TSerialized extends string | Uint8Array = string | Uint8Array> = {
     /**
      * Serializes a value.
      *
@@ -17,5 +19,5 @@ export type ICipherSerializer = {
      * @returns A promise that resolves to the serialized string or bytes.
      * @throws {UnableToSerializeSerdeError} When serialization fails.
      */
-    serialize<TValue>(value: TValue): Promise<string | Uint8Array>;
+    serialize<TValue>(value: TValue): Promise<TSerialized>;
 };
