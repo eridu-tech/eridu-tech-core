@@ -133,6 +133,11 @@ export function sessionAdapterTestSuite(settings: SessionAdapterTestSuiteSetting
                     expect(await adapter.get("a")).toEqual({ userId: "2" });
                 },
             );
+            test("Should persist string payloads", async () => {
+                await adapter.put("a", "encrypted-payload", LONG_TTL);
+
+                expect(await adapter.get("a")).toBe("encrypted-payload");
+            });
             test("Should replace the expiration", { tags: ["Flaky"] }, async () => {
                 const shortTtl = TimeSpan.fromMilliseconds(50);
                 await adapter.put("a", { userId: "1" }, TTL);

@@ -9,7 +9,7 @@ export type CacheSessionAdapterSettings = {
     /**
      * The cache adapter that stores session data.
      */
-    adapter: ICacheAdapter<SessionData>;
+    adapter: ICacheAdapter<SessionData | string>;
 };
 
 /**
@@ -19,17 +19,17 @@ export type CacheSessionAdapterSettings = {
  * to absolute cache expiration dates.
  */
 export class CacheSessionAdapter implements ISessionAdapter {
-    readonly #adapter: ICacheAdapter<SessionData>;
+    readonly #adapter: ICacheAdapter<SessionData | string>;
 
     constructor(settings: CacheSessionAdapterSettings) {
         this.#adapter = settings.adapter;
     }
 
-    get(id: string): Promise<SessionData | null> {
+    get(id: string): Promise<SessionData | string | null> {
         return this.#adapter.get(id);
     }
 
-    put(id: string, data: SessionData, expiration: TimeSpan): Promise<void> {
+    put(id: string, data: SessionData | string, expiration: TimeSpan): Promise<void> {
         return this.#adapter.put(id, data, expiration.toEndDate());
     }
 
