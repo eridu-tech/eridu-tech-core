@@ -1,5 +1,5 @@
 import { defineProviderFactory } from "eridu-tech/di/contracts";
-import { superJsonSerdeProvider } from "eridu-tech/serde/super-json-serde";
+import { superJsonSerdeProvider } from "eridu-tech/serde/super-json-serde-adapter";
 
 import { container } from "./container.js";
 import { FileLog, Log } from "./log.js";

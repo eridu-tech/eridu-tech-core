@@ -3,7 +3,7 @@ import { MemoryEventBusAdapter } from "eridu-tech/event-bus/memory-event-bus-ada
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
 import { executionContextProvider } from "eridu-tech/execution-context";
 import { AlsExecutionContextAdapter } from "eridu-tech/execution-context/als-execution-context-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import { container } from "./container.js";
@@ -17,7 +17,7 @@ await database.connect();
 
 const redisEventBusAdapter = new RedisEventBusAdapter({
     client: database,
-    serde: new SuperJsonSerde(),
+    serde: new SuperJsonSerdeAdapter(),
 });
 
 export type Adapters = "memory" | "redis";

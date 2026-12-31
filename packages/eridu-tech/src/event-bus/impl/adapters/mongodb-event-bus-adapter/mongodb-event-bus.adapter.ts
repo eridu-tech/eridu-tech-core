@@ -9,8 +9,8 @@ import {
 } from "@/execution-context/impl/core/_module-exports.js";
 import {
     // oxlint-disable-next-line @typescript-eslint/no-unused-vars
-    SuperJsonSerde,
-} from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+    SuperJsonSerdeAdapter,
+} from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     resolveTransactionAware,
@@ -132,7 +132,7 @@ export type MongodbEventDocument = {
  * `dispatch` inserts an event document into a collection and listeners are
  * notified through a change stream watching that collection, so every adapter
  * instance connected to the same database and collection receives the event.
- * To utilize the `MongodbEventBusAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package, run MongoDB as a replica set and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerde | `SuperJsonSerde`}.
+ * To utilize the `MongodbEventBusAdapter`, you must install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package, run MongoDB as a replica set and supply a {@link ISerde | `ISerde`}, with a {@link SuperJsonSerdeAdapter | `SuperJsonSerdeAdapter`}.
  */
 export class MongodbEventBusAdapter
     implements IEventBusAdapter, IAsyncInitizable, IAsyncDeinitizable

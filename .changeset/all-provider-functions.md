@@ -111,8 +111,8 @@ The following provider functions are available. Resolver providers and adapter p
 
 ### Serde
 
-- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde`
-- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde`
+- `noOpSerdeProvider` — `eridu-tech/serde/no-op-serde-adapter`
+- `superJsonSerdeProvider` — `eridu-tech/serde/super-json-serde-adapter`
 
 ### Shared Lock
 

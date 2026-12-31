@@ -73,7 +73,7 @@ export type MongodbCacheEntryDocument = {
  * MongoDB-backed cache adapter that stores cache entries in a collection.
  *
  * To use it, install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package
- * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerde`.
+ * and supply an {@link ISerde | `ISerde`}, such as `SuperJsonSerdeAdapter`.
  * Call `init()` before using the adapter to create the unique key index and the
  * expiration TTL index; `deInit()` drops the collection.
  */

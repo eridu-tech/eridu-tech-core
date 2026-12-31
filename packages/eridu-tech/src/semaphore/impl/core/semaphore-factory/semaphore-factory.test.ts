@@ -14,7 +14,7 @@ import {
     semaphoreFactorySerdeTestSuite,
     semaphoreFactoryTestSuite,
 } from "@/semaphore/impl/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
@@ -22,11 +22,11 @@ import type { ISemaphore } from "@/semaphore/contracts/_module-exports.js";
 import type { KyselySemaphoreTables } from "@/semaphore/impl/adapters/kysely-semaphore-adapter/_module-exports.js";
 
 describe("class: SemaphoreFactory", { tags: ["Memory", "Core", "Impl", "Semaphore"] }, () => {
-    let suiteSerde: SuperJsonSerde;
+    let suiteSerde: SuperJsonSerdeAdapter;
     let suiteSemaphoreFactory: SemaphoreFactory;
 
     beforeEach(() => {
-        suiteSerde = new SuperJsonSerde();
+        suiteSerde = new SuperJsonSerdeAdapter();
         suiteSemaphoreFactory = new SemaphoreFactory({
             serde: suiteSerde,
             adapter: new MemorySemaphoreAdapter(),
@@ -58,7 +58,7 @@ describe("class: SemaphoreFactory", { tags: ["Memory", "Core", "Impl", "Semaphor
 
     describe("Serde tests:", () => {
         test("Should differentiate between different adapters", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
             const ttl = null;
             const limit = 1;
@@ -94,7 +94,7 @@ describe("class: SemaphoreFactory", { tags: ["Memory", "Core", "Impl", "Semaphor
             expect(result).toBe(true);
         });
         test("Should differentiate between different serializationIds", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
             const ttl = null;
             const limit = 1;
@@ -219,7 +219,7 @@ describe("class: SemaphoreFactory", { tags: ["Memory", "Core", "Impl", "Semaphor
             await expect(promise).rejects.toHaveProperty("cause", unexpectedError);
         });
         test("Should reject with UnableToAcquireSemaphoreError when deserialized semaphore acquire fails", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const unexpectedError = new Error("Unexpected adapter error");
             const adapter = new MemorySemaphoreAdapter();
             vi.spyOn(adapter, "acquire").mockRejectedValue(unexpectedError);

@@ -11,7 +11,7 @@ import {
 import { MemoryRateLimiterAdapter } from "@/rate-limiter/impl/adapters/memory-rate-limiter-adapter/memory-rate-limiter.adapter.js";
 import { NoOpRateLimiterAdapter } from "@/rate-limiter/impl/adapters/no-op-rate-limiter-adapter/_module-exports.js";
 import { RateLimiterFactory } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-factory.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 import type { PluginFn } from "@/middleware/contracts/_module-exports.js";
@@ -32,12 +32,12 @@ describe("class: RateLimiterFactory", { tags: ["Memory", "Core", "Impl", "RateLi
 
     class UnexpectedErrorA extends Error {}
 
-    let suiteSerde: SuperJsonSerde;
+    let suiteSerde: SuperJsonSerdeAdapter;
     let rateLimiterFactory: RateLimiterFactory;
     beforeEach(() => {
         vi.resetAllMocks();
         vi.clearAllMocks();
-        suiteSerde = new SuperJsonSerde();
+        suiteSerde = new SuperJsonSerdeAdapter();
         rateLimiterFactory = new RateLimiterFactory({
             adapter,
             serde: suiteSerde,
@@ -397,7 +397,7 @@ describe("class: RateLimiterFactory", { tags: ["Memory", "Core", "Impl", "RateLi
                 }
             }
 
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
 
             const rateLimiterFactory1 = new RateLimiterFactory({
@@ -436,7 +436,7 @@ describe("class: RateLimiterFactory", { tags: ["Memory", "Core", "Impl", "RateLi
             expect(handler).toHaveBeenCalledOnce();
         });
         test("Should differentiate between different serializationIds", async () => {
-            const serde = new SuperJsonSerde();
+            const serde = new SuperJsonSerdeAdapter();
             const key = "a";
 
             const rateLimiterFactory1 = new RateLimiterFactory({

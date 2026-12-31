@@ -4,7 +4,7 @@ import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedSemaphoreAdapterError } from "@/semaphore/impl/core/semaphore-factory/handle-unexpected-semaphore-adapter-error.js";
 import { SemaphoreSerdeTransformer } from "@/semaphore/impl/core/semaphore-factory/semaphore-serde-transformer.js";
 import { Semaphore } from "@/semaphore/impl/core/semaphore-factory/semaphore.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     callInvocable,
@@ -44,9 +44,9 @@ export type SemaphoreFactorySettingsBase = {
      * You can pass an {@link ISerdeRegister | `ISerderRegister`} instance to the {@link SemaphoreFactory | `SemaphoreFactory`} to register the semaphore's serialization and deserialization logic for the provided adapter.
      * @default
      * ```ts
-     * import { NoOpSerde } from "eridu-tech/serde/no-op-serde";
+     * import { NoOpSerdeAdapter } from "eridu-tech/serde/no-op-serde-adapter";
      *
-     * new NoOpSerde()
+     * new NoOpSerdeAdapter()
      * ```
      */
     serde?: OneOrMore<ISerdeRegister>;
@@ -117,7 +117,7 @@ export class SemaphoreFactory implements ISemaphoreFactory, IInitizable {
             createSlotId = () => v4(),
             defaultTtl = TimeSpan.fromMinutes(5),
             defaultRefreshTime = TimeSpan.fromMinutes(5),
-            serde = new NoOpSerde(),
+            serde = new NoOpSerdeAdapter(),
             adapter,
             serializationId,
         } = settings;

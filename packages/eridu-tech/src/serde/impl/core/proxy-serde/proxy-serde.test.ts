@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { LateRegistrationDiError } from "@/di/contracts/_module-exports.js";
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import { ProxySerde } from "@/serde/impl/core/proxy-serde/_module.js";
 
 import type { ISerdeTransformer } from "@/serde/contracts/_module-exports.js";
@@ -27,12 +27,12 @@ const moneyTransformer: ISerdeTransformer<number, SerializedMoney> = {
 };
 
 describe("class: ProxySerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
-    let serde: NoOpSerde<string>;
+    let serde: NoOpSerdeAdapter<string>;
     let scheduledListeners: Array<() => void | PromiseLike<void>>;
     let proxy: ProxySerde<string>;
 
     beforeEach(() => {
-        serde = new NoOpSerde<string>();
+        serde = new NoOpSerdeAdapter<string>();
         scheduledListeners = [];
         proxy = new ProxySerde<string>({
             get: () => serde,
@@ -63,7 +63,7 @@ describe("class: ProxySerde", { tags: ["Memory", "Impl", "Serde"] }, () => {
         const container = new Container({
             adapter: new EagerContainerAdapter(),
         });
-        const containerSerde = new NoOpSerde<string>();
+        const containerSerde = new NoOpSerdeAdapter<string>();
         const containerProxy = new ProxySerde<string>({
             get: () => containerSerde,
             onAfterInit: (listener) => {

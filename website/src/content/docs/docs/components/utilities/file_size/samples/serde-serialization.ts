@@ -1,7 +1,7 @@
 import { FileSize } from "eridu-tech/file-size";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 serde.registerCustom(FileSize.serdeTransformer);
 

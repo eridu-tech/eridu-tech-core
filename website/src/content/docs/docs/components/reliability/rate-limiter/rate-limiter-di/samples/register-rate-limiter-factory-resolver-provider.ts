@@ -1,7 +1,7 @@
 import { rateLimiterFactoryResolverProvider } from "eridu-tech/rate-limiter";
 import { MemoryRateLimiterAdapter } from "eridu-tech/rate-limiter/memory-rate-limiter-adapter";
 import { RedisRateLimiterAdapter } from "eridu-tech/rate-limiter/redis-rate-limiter-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import { container } from "./container.js";
@@ -20,7 +20,7 @@ redisRateLimiterAdapter.init();
 
 export type Adapters = "memory" | "redis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const memory = container.registerValue({
     label: "memoryRateLimiterAdapter",

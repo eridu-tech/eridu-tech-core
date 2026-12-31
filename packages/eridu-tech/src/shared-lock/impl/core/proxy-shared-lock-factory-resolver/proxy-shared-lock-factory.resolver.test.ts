@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapter/_module-exports.js";
 import { Container } from "@/di/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { MemorySharedLockAdapter } from "@/shared-lock/impl/adapters/memory-shared-lock-adapter/_module-exports.js";
 import { ProxySharedLockFactoryResolver } from "@/shared-lock/impl/core/proxy-shared-lock-factory-resolver/proxy-shared-lock-factory.resolver.js";
 import { SharedLockFactoryResolver } from "@/shared-lock/impl/core/shared-lock-factory-resolver/shared-lock-factory.resolver.js";
@@ -40,7 +40,7 @@ describe(
             container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            serde = new SuperJsonSerde();
+            serde = new SuperJsonSerdeAdapter();
             const token = container.registerFactory({
                 label: "sharedLockFactoryResolver",
                 factory: () => {

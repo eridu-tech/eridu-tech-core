@@ -25,7 +25,7 @@ import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { RedisClusterServer } from "@/test-utilities/impl/core/servers/redis-cluster-server/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
@@ -45,7 +45,7 @@ describe("class: RedisEventBusAdapter", { tags: ["Redis", "Adapters", "Impl", "E
     let client: Redis;
     let startedContainer: StartedRedisContainer;
     let adapter: RedisEventBusAdapter;
-    const serde = new SuperJsonSerde();
+    const serde = new SuperJsonSerdeAdapter();
     const executionContext = new ExecutionContext({
         adapter: new AlsExecutionContextAdapter(),
     });

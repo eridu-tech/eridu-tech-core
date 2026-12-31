@@ -47,7 +47,9 @@ type Infra =
     | "SharedLock"
     | "TestUtilities"
     | "TimeSpan"
-    | "TransactionContext";
+    | "TransactionContext"
+    | "Session"
+    | "Cipher";
 
 declare module "vitest" {
     /**

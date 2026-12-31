@@ -1000,7 +1000,7 @@ export const cache = new Cache({
     SERDE: {
         name: "serde.ts",
         code: `import { Serde } from "eridu-tech/serde";
-import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter-adapter";
 
 export const serde = new Serde(new SuperJsonSerdeAdapter());`,
     } satisfies CodeFile,

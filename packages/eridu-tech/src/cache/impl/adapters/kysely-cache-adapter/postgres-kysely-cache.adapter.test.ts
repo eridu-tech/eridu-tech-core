@@ -18,7 +18,7 @@ import { KyselyCacheAdapter } from "@/cache/impl/adapters/kysely-cache-adapter/_
 import { cacheAdapterTestSuite } from "@/cache/impl/test-utilities/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/super-json-serde.adapter.js";
 import { WithKyselyTableName } from "@/test-utilities/impl/core/functions/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/_module-exports.js";
@@ -39,7 +39,7 @@ describe(
         let database: Kysely<KyselyCacheTables>;
         let adapter: KyselyCacheAdapter;
         let tableNames: Record<keyof KyselyCacheTables, string>;
-        const serde = new SuperJsonSerde();
+        const serde = new SuperJsonSerdeAdapter();
 
         beforeAll(async () => {
             container = await new PostgreSqlContainer("postgres:17.5").start();

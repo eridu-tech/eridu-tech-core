@@ -13,7 +13,7 @@ import {
     ExecutionContext,
     makeSerializableFactory,
 } from "@/execution-context/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
 
 import type {
@@ -72,7 +72,7 @@ describe("function: memoryEventBusProvider", { tags: ["Memory", "Impl", "EventBu
         await container.init();
 
         const adapter = container.resolveOrFail(memoryEventBus);
-        const serializableToken = makeSerializableFactory(new SuperJsonSerde())(
+        const serializableToken = makeSerializableFactory(new SuperJsonSerdeAdapter())(
             contextToken<string>("eventBusProviderTest"),
         );
         const nonSerializableToken = contextToken<string>("eventBusProviderNonSerializableTest");

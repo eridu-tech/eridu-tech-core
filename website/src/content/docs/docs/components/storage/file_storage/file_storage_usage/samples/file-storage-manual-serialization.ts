@@ -1,9 +1,9 @@
 import { FileStorage } from "eridu-tech/file-storage";
 import { MemoryFileStorageAdapter } from "eridu-tech/file-storage/memory-file-storage-adapter";
 import { SignedFileStorageAdapter } from "eridu-tech/file-storage/signed-file-storage-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const fileStorage = new FileStorage({
     // You can laso pass in an array of Serde class instances

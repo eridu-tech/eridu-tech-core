@@ -211,8 +211,8 @@ Use `defineProviderFactory()` from `eridu-tech/di/contracts` to type inline prov
 Provider functions are exported for all built-in implementations from their module entrypoints. Examples relevant to these foundation components:
 
 - [`executionContextProvider`](/api/execution-context/core/functions/executioncontextprovider/) — from `eridu-tech/execution-context/execution-context-provider` (and `eridu-tech/execution-context`); registers an `ExecutionContext` under the `executionContext` token.
-- [`superJsonSerdeProvider`](/api/serde/super-json-serde/functions/superjsonserdeprovider/) — from `eridu-tech/serde/super-json-serde`; registers a `SuperJsonSerde` under the `superJsonSerde` token.
-- [`noOpSerdeProvider`](/api/serde/no-op-serde/functions/noopserdeprovider/) — from `eridu-tech/serde/no-op-serde`; registers a `NoOpSerde` under the `noOpSerde` token.
+- [`superJsonSerdeProvider`](/api/serde/super-json-serde-adapter/functions/superjsonserdeprovider/) — from `eridu-tech/serde/super-json-serde-adapter`; registers a `SuperJsonSerdeAdapter` under the `superJsonSerde` token.
+- [`noOpSerdeProvider`](/api/serde/no-op-serde-adapter/functions/noopserdeprovider/) — from `eridu-tech/serde/no-op-serde-adapter`; registers a `NoOpSerdeAdapter` under the `noOpSerde` token.
 
 Provider settings usually accept the tokens a provider depends on and an optional `enhance` callback. Resolver providers (for example `cacheResolverProvider`) register resolver contracts that extend their target contract, such as `ICacheResolver` extending `ICache`; resolver classes implement the target contract methods by delegating to `use()`, so a resolved resolver can be used directly as the resolved cache, factory, log, or file storage.
 

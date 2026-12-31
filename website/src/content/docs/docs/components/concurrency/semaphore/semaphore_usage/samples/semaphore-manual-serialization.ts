@@ -1,9 +1,9 @@
 import { SemaphoreFactory } from "eridu-tech/semaphore";
 import { RedisSemaphoreAdapter } from "eridu-tech/semaphore/redis-semaphore-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const redisClient = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,

@@ -1,7 +1,7 @@
 import { Container } from "eridu-tech/di";
 import { EagerContainerAdapter } from "eridu-tech/di/eager-container-adapter";
 import { ProxySerde } from "eridu-tech/serde";
-import { superJsonSerdeProvider } from "eridu-tech/serde/super-json-serde";
+import { superJsonSerdeProvider } from "eridu-tech/serde/super-json-serde-adapter";
 
 const container = new Container({ adapter: new EagerContainerAdapter() });
 const { superJsonSerde } = container.registerProvider(superJsonSerdeProvider());

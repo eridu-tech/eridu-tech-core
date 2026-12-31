@@ -5,7 +5,7 @@ import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/al
 import { ExecutionContext } from "@/execution-context/impl/core/execution-context/execution-context.js";
 import { restoreContext } from "@/execution-context/impl/core/execution-context/restore-context.js";
 import { makeSerializableFactory } from "@/execution-context/impl/core/make-serializable-factory/make-serializable-factory.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/super-json-serde.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/super-json-serde.adapter.js";
 
 describe(
     "function: restoreContext",
@@ -17,7 +17,7 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerdeAdapter());
             const nameToken = makeSerializable(contextToken<string>("name"));
             const countToken = makeSerializable(contextToken<number>("count"));
 
@@ -40,7 +40,7 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerdeAdapter());
             const nameToken = makeSerializable(contextToken<string>("name"));
 
             restoreContext([[nameToken, "Ada"]], executionContext, () => {
@@ -54,7 +54,7 @@ describe(
             const executionContext = new ExecutionContext({
                 adapter: new AlsExecutionContextAdapter(),
             });
-            const makeSerializable = makeSerializableFactory(new SuperJsonSerde());
+            const makeSerializable = makeSerializableFactory(new SuperJsonSerdeAdapter());
             const serializableToken = makeSerializable(contextToken<string>("serializable"));
             const localToken = contextToken<string>("local");
 

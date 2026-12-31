@@ -24,7 +24,7 @@ import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { MongodbServer } from "@/test-utilities/impl/core/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
@@ -51,7 +51,7 @@ describe(
         let database: Db;
         let collectionName: string;
         let adapter: MongodbEventBusAdapter;
-        const serde = new SuperJsonSerde();
+        const serde = new SuperJsonSerdeAdapter();
         const executionContext = new ExecutionContext({
             adapter: new AlsExecutionContextAdapter(),
         });

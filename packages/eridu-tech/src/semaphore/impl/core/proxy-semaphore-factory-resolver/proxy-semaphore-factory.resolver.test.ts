@@ -6,7 +6,7 @@ import { MemorySemaphoreAdapter } from "@/semaphore/impl/adapters/memory-semapho
 import { ProxySemaphoreFactoryResolver } from "@/semaphore/impl/core/proxy-semaphore-factory-resolver/proxy-semaphore-factory.resolver.js";
 import { SemaphoreFactoryResolver } from "@/semaphore/impl/core/semaphore-factory-resolver/semaphore-factory.resolver.js";
 import { semaphoreFactorySerdeTestSuite } from "@/semaphore/impl/test-utilities/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 
 import type {
     ISemaphoreAdapter,
@@ -40,7 +40,7 @@ describe(
             container = new Container({
                 adapter: new EagerContainerAdapter(),
             });
-            serde = new SuperJsonSerde();
+            serde = new SuperJsonSerdeAdapter();
             const token = container.registerFactory({
                 label: "semaphoreFactoryResolver",
                 factory: () => {

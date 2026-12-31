@@ -25,7 +25,7 @@ import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { KyselyTransactionAdapter } from "@/transaction-context/impl/adapters/kysely-transaction-adapter/kysely-transaction.adapter.js";
 import { TransactionContext } from "@/transaction-context/impl/core/_module-exports.js";
@@ -49,7 +49,7 @@ describe(
         let client: Client;
         let extraClient: Client;
         let adapter: PostgresEventBusAdapter;
-        const serde = new SuperJsonSerde();
+        const serde = new SuperJsonSerdeAdapter();
         const executionContext = new ExecutionContext({
             adapter: new AlsExecutionContextAdapter(),
         });

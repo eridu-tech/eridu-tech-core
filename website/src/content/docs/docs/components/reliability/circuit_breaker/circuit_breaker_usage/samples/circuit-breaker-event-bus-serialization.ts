@@ -3,12 +3,12 @@ import { RedisCircuitBreakerAdapter } from "eridu-tech/circuit-breaker/redis-cir
 import { EventBus } from "eridu-tech/event-bus";
 import { eventToken } from "eridu-tech/event-bus/contracts";
 import { RedisEventBusAdapter } from "eridu-tech/event-bus/redis-event-bus-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
 import type { ICircuitBreaker } from "eridu-tech/circuit-breaker/contracts";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 const redis = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,
 });

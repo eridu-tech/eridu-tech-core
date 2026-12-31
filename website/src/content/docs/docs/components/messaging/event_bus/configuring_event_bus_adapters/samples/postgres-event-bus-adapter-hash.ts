@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 
 import { PostgresEventBusAdapter } from "eridu-tech/event-bus/postgres-event-bus-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Client } from "pg";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 const client = new Client({
     connectionString: "YOUR_POSTGRES_CONNECTION_STRING",
 });

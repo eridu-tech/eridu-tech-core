@@ -202,6 +202,14 @@ export default defineConfig({
                 name: "TransactionContext",
                 description: "All transaction-context tests",
             },
+            {
+                name: "Session",
+                description: "All session tests",
+            },
+            {
+                name: "Cipher",
+                description: "All cipher tests",
+            },
         ],
     },
 });

@@ -1,9 +1,9 @@
 import { LockFactory } from "eridu-tech/lock";
 import { RedisLockAdapter } from "eridu-tech/lock/redis-lock-adapter";
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { Redis } from "ioredis";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 const redisClient = new Redis("YOUR_REDIS_CONNECTION", {
     lazyConnect: true,

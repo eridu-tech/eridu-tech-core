@@ -1,7 +1,7 @@
-import { SuperJsonSerde } from "eridu-tech/serde/super-json-serde";
+import { SuperJsonSerdeAdapter } from "eridu-tech/serde/super-json-serde-adapter";
 import { TimeSpan } from "eridu-tech/time-span";
 
-const serde = new SuperJsonSerde();
+const serde = new SuperJsonSerdeAdapter();
 
 serde.registerCustom(TimeSpan.serdeTransformer);
 

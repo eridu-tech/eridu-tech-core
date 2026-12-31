@@ -2,7 +2,7 @@ import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
 import { handleUnexpectedRateLimiterAdapterError } from "@/rate-limiter/impl/core/rate-limiter-factory/handle-unexpected-rate-limiter-adapter-error.js";
 import { RateLimiterSerdeTransformer } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter-serde-transformer.js";
 import { RateLimiter } from "@/rate-limiter/impl/core/rate-limiter-factory/rate-limiter.js";
-import { NoOpSerde } from "@/serde/impl/adapters/no-op-serde/_module-exports.js";
+import { NoOpSerdeAdapter } from "@/serde/impl/adapters/no-op-serde-adapter/_module-exports.js";
 import {
     CORE,
     resolveOneOrMore,
@@ -54,9 +54,9 @@ export type RateLimiterFactorySettingsBase = {
      * You can pass an {@link ISerdeRegister | `ISerderRegister`} instance to the {@link RateLimiterFactory | `RateLimiterFactory`} to register the rate limiter's serialization and deserialization logic for the provided adapter.
      * @default
      * ```ts
-     * import { NoOpSerde } from "eridu-tech/serde/no-op-serde";
+     * import { NoOpSerdeAdapter } from "eridu-tech/serde/no-op-serde-adapter";
      *
-     * new NoOpSerde()
+     * new NoOpSerdeAdapter()
      * ```
      */
     serde?: OneOrMore<ISerdeRegister>;
@@ -91,7 +91,7 @@ export class RateLimiterFactory implements IRateLimiterFactory, IInitizable {
             adapter,
             onlyError = false,
             defaultErrorPolicy = () => true,
-            serde = new NoOpSerde(),
+            serde = new NoOpSerdeAdapter(),
             serializationId,
         } = settings;
 

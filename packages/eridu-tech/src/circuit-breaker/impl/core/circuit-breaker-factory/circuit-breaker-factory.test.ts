@@ -15,7 +15,7 @@ import { MemoryCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/mem
 import { NoOpCircuitBreakerAdapter } from "@/circuit-breaker/impl/adapters/no-op-circuit-breaker-adapter/_module-exports.js";
 import { CircuitBreakerFactory } from "@/circuit-breaker/impl/core/circuit-breaker-factory/circuit-breaker-factory.js";
 import { withPlugin } from "@/middleware/impl/core/_module-exports.js";
-import { SuperJsonSerde } from "@/serde/impl/adapters/super-json-serde/_module-exports.js";
+import { SuperJsonSerdeAdapter } from "@/serde/impl/adapters/super-json-serde-adapter/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { delay } from "@/utilities/impl/core/_module-exports.js";
 
@@ -36,13 +36,13 @@ describe(
         const adapter = new NoOpCircuitBreakerAdapter();
         const KEY = "A";
 
-        let suiteSerde: SuperJsonSerde;
+        let suiteSerde: SuperJsonSerdeAdapter;
         let circuitBreakerFactory: CircuitBreakerFactory;
         const slowCallTime = TimeSpan.fromMilliseconds(50);
         beforeEach(() => {
             vi.resetAllMocks();
             vi.clearAllMocks();
-            suiteSerde = new SuperJsonSerde();
+            suiteSerde = new SuperJsonSerdeAdapter();
             circuitBreakerFactory = new CircuitBreakerFactory({
                 adapter,
                 serde: suiteSerde,
@@ -555,7 +555,7 @@ describe(
                     }
                 }
 
-                const serde = new SuperJsonSerde();
+                const serde = new SuperJsonSerdeAdapter();
                 const key = "a";
                 const circuitBreakerPolicy = {
                     type: BREAKER_POLICIES.CONSECUTIVE,
@@ -603,7 +603,7 @@ describe(
                 expect(handler).toHaveBeenCalledOnce();
             });
             test("Should differentiate between different serializationIds", async () => {
-                const serde = new SuperJsonSerde();
+                const serde = new SuperJsonSerdeAdapter();
                 const key = "a";
                 const circuitBreakerPolicy = {
                     type: BREAKER_POLICIES.CONSECUTIVE,
