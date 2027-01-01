@@ -75,7 +75,11 @@ describe(
             describe,
         });
         describe("method: removeAllExpired", () => {
-            test("Should remove all rows with passed expiration", async () => {
+            test("Should remove no more than the configured number of expired rows", async () => {
+                adapter = new KyselySharedLockAdapter({
+                    database,
+                    removeAllExpiredLimit: 1,
+                });
                 await adapter.init();
 
                 await database
@@ -87,7 +91,7 @@ describe(
                             expiration: Date.now() - 1000,
                         } satisfies KyselyWriterLockEntry),
                         readerSemaphore: null,
-                        expiration: Date.now() - 1000,
+                        expiration: Date.now() - 2000,
                     })
                     .execute();
                 await database
@@ -118,7 +122,7 @@ describe(
                 await adapter.removeAllExpired();
 
                 expect(await getExpiration("a")).toBeUndefined();
-                expect(await getExpiration("b")).toBeUndefined();
+                expect(await getExpiration("b")).toBeLessThan(Date.now());
                 expect(await getExpiration("c")).toBeGreaterThan(Date.now());
             });
             test("Should not remove rows without expiration", async () => {

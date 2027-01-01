@@ -60,6 +60,12 @@ export type KyselyCacheAdapterSettings = {
      * Serde instance for serializing and deserializing cache values to and from strings.
      */
     serde: ISerde<string>;
+
+    /**
+     * Maximum number of expired rows removed by one call.
+     * @default 500
+     */
+    removeAllExpiredLimit?: number;
 };
 
 /**
@@ -74,21 +80,30 @@ export class KyselyCacheAdapter<TType = unknown>
     implements ICacheAdapter<TType>, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable
 {
     readonly #serde: ISerde<string>;
+    readonly #removeAllExpiredLimit: number;
     readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyCacheTables>>, "client" | "current">;
 
     constructor(settings: KyselyCacheAdapterSettings) {
-        const { database, serde } = settings;
+        const { database, serde, removeAllExpiredLimit = 500 } = settings;
         this.#trxCtx = resolveTransactionAware(database);
         this.#serde = serde;
+        this.#removeAllExpiredLimit = removeAllExpiredLimit;
     }
 
     /**
-     * Removes all expired cache entries.
+     * Removes up to the configured number of expired cache entries.
      */
     async removeAllExpired(): Promise<void> {
+        const expiredEntries = this.#trxCtx.client
+            .selectFrom("cache")
+            .select("cache.key")
+            .where("cache.expiration", "<=", Date.now())
+            .orderBy("cache.expiration", "asc")
+            .limit(this.#removeAllExpiredLimit);
+
         await this.#trxCtx.client
             .deleteFrom("cache")
-            .where("cache.expiration", "<=", Date.now())
+            .where("cache.key", "in", expiredEntries)
             .execute();
     }
 

@@ -126,6 +126,12 @@ export type KyselySharedLockAdapterSettings = {
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
     database: TransactionAware<Kysely<KyselySharedLockTables>>;
+
+    /**
+     * Maximum number of expired rows removed by one call.
+     * @default 500
+     */
+    removeAllExpiredLimit?: number;
 };
 
 /**
@@ -174,11 +180,13 @@ export class KyselySharedLockAdapter
         ITransactionContext<Kysely<KyselySharedLockTables>>,
         "client" | "current"
     >;
+    readonly #removeAllExpiredLimit: number;
     readonly #isPostgres: boolean;
 
     constructor(settings: KyselySharedLockAdapterSettings) {
-        const { database } = settings;
+        const { database, removeAllExpiredLimit = 500 } = settings;
         this.#trxCtx = resolveTransactionAware(database);
+        this.#removeAllExpiredLimit = removeAllExpiredLimit;
         this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
     }
 
@@ -490,10 +498,20 @@ export class KyselySharedLockAdapter
         await this.#trxCtx.client.schema.dropTable("sharedLock").ifExists().execute();
     }
 
+    /**
+     * Removes up to the configured number of expired shared lock rows.
+     */
     async removeAllExpired(): Promise<void> {
+        const expiredEntries = this.#trxCtx.current
+            .selectFrom("sharedLock")
+            .select("sharedLock.key")
+            .where("sharedLock.expiration", "<=", Date.now())
+            .orderBy("sharedLock.expiration", "asc")
+            .limit(this.#removeAllExpiredLimit);
+
         await this.#trxCtx.current
             .deleteFrom("sharedLock")
-            .where("sharedLock.expiration", "<=", Date.now())
+            .where("sharedLock.key", "in", expiredEntries)
             .execute();
     }
 

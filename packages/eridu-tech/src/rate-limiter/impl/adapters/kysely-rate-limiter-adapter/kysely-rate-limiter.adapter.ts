@@ -63,6 +63,12 @@ export type KyselyRateLimiterAdapterSettings = {
      * ```
      */
     rateLimiterPolicy?: RateLimiterPolicySettingsEnum;
+
+    /**
+     * Maximum number of expired rows removed by one call.
+     * @default 500
+     */
+    removeAllExpiredLimit?: number;
 };
 
 /**
@@ -75,6 +81,7 @@ export class KyselyRateLimiterAdapter
     implements IRateLimiterAdapter, IAsyncInitizable, IAsyncDeinitizable, IAsyncPrunable
 {
     readonly #adapter: IRateLimiterAdapter;
+    readonly #removeAllExpiredLimit: number;
     readonly #trxCtx: Pick<
         ITransactionContext<Kysely<KyselyRateLimiterTables>>,
         "client" | "current"
@@ -86,8 +93,10 @@ export class KyselyRateLimiterAdapter
             database,
             backoffPolicy = { type: BACKOFFS.EXPONENTIAL },
             rateLimiterPolicy = { type: LIMITER_POLICIES.FIXED_WINDOW },
+            removeAllExpiredLimit = 500,
         } = settings;
         this.#trxCtx = resolveTransactionAware(database);
+        this.#removeAllExpiredLimit = removeAllExpiredLimit;
         this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
         this.#adapter = this.#selectLimiter(
             rateLimiterPolicy,
@@ -95,13 +104,19 @@ export class KyselyRateLimiterAdapter
         );
     }
     /**
-     * Removes every expired rate limiter entry.
-     * Note unexpired entries are kept, so this is safe to call periodically.
+     * Removes up to the configured number of expired rate limiter entries.
      */
     async removeAllExpired(): Promise<void> {
+        const expiredEntries = this.#trxCtx.current
+            .selectFrom("rateLimiter")
+            .select("rateLimiter.key")
+            .where("rateLimiter.expiration", "<=", Date.now())
+            .orderBy("rateLimiter.expiration", "asc")
+            .limit(this.#removeAllExpiredLimit);
+
         await this.#trxCtx.current
             .deleteFrom("rateLimiter")
-            .where("rateLimiter.expiration", "<=", Date.now())
+            .where("rateLimiter.key", "in", expiredEntries)
             .execute();
     }
 
