@@ -17,10 +17,10 @@ links to their guides.
 
 ## Module support
 
-Every package entry point supports both ES modules (`import`) and CommonJS
-(`require`) through conditional exports, with matching `.d.ts` and `.d.cts`
-type declarations. DI provider functions are available for all implementations
-and are exported from their module entry points.
+Every package entry point is an ES module (`import`) resolved through
+conditional exports, with matching `.d.ts` type declarations. CommonJS is not
+supported. DI provider functions are available for all implementations and are
+exported from their module entry points.
 
 ## Categories
 

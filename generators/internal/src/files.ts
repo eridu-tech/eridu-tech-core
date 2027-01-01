@@ -62,10 +62,6 @@ function createExportEntry(distBase: string): Record<string, unknown> {
             types: `./dist/${distBase}.d.ts`,
             default: `./dist/${distBase}.js`,
         },
-        require: {
-            types: `./dist/${distBase}.d.cts`,
-            default: `./dist/${distBase}.cjs`,
-        },
     };
 }
 
