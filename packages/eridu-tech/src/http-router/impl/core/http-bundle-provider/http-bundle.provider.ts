@@ -1,8 +1,10 @@
 import { httpReqProvider } from "@/http-router/impl/core/http-req-provider/_module.js";
+import { httpResProvider } from "@/http-router/impl/core/http-res-provider/_module.js";
 import { httpRouterProvider } from "@/http-router/impl/core/http-router-provider/_module.js";
 
 import type { ProviderFactory } from "@/di/contracts/_module-exports.js";
 import type { HttpReqExports } from "@/http-router/impl/core/http-req-provider/_module.js";
+import type { HttpResExports } from "@/http-router/impl/core/http-res-provider/_module.js";
 import type {
     HttpRouterExports,
     HttpRouterProviderSettings,
@@ -10,16 +12,21 @@ import type {
 
 /**
  * Tokens exposed by {@link httpBundleProvider}.
+ *
+ * Includes the `httpRouter`, `httpReq`, and `httpRes` tokens.
  */
-export type HttpBundleExports = HttpRouterExports & HttpReqExports;
+export type HttpBundleExports = HttpRouterExports & HttpReqExports & HttpResExports;
 
 /**
- * Creates a provider factory that registers both an `HttpRouter` and a
- * request-bound `ProxyHttpReq`, wiring the router token into the request
- * provider.
+ * Creates a provider factory that registers an `HttpRouter`, a `ProxyHttpReq`
+ * bound to the active request, and a `ProxyHttpRes` bound to the active
+ * response.
+ *
+ * Registers the router provider and wires its token into both the request and
+ * response providers.
  *
  * @param settings - Router provider settings.
- * @returns A provider factory exposing the `httpRouter` and `httpReq` tokens.
+ * @returns A provider factory exposing the `httpRouter`, `httpReq`, and `httpRes` tokens.
  */
 export function httpBundleProvider(
     settings: HttpRouterProviderSettings,
@@ -32,6 +39,12 @@ export function httpBundleProvider(
                 httpRouter,
             }),
         );
-        return { httpRouter, httpReq };
+        const { httpRes } = container.registerProvider(
+            httpResProvider({
+                executionContext: settings.executionContext,
+                httpRouter,
+            }),
+        );
+        return { httpRouter, httpReq, httpRes };
     };
 }
