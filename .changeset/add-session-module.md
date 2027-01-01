@@ -10,4 +10,5 @@ Add the `session` module with session storage contracts, core services, a cache 
 - `ISessionAdapter` supports storing either `SessionData` objects or string payloads.
 - `eridu-tech/session/cache-session-adapter` provides `CacheSessionAdapter`, backed by any cache adapter.
 - `eridu-tech/session/middlewares` provides `withSessionFactory`, which exposes the current session during a request and persists changes after the response.
+- `eridu-tech/session/middlewares` provides `withCookieSessionFactory`, which stores the whole session in a cookie, optionally encrypting it with an `ICipher`.
 - `eridu-tech/session/test-utilities` provides `sessionTestSuite` and `sessionAdapterTestSuite`.
