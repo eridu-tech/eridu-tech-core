@@ -7,6 +7,7 @@ Add the `session` module with session storage contracts, core services, a cache 
 - `eridu-tech/session/contracts` exposes `ISession`, `ISessionAdapter`, `ISessionResolver`, `ISessionIdAccessor`, `ICurrentSession`, `SessionData`, `SessionEntry`, `sessionToken`, `SessionToken`, `SessionTokenSettings`, and session error classes.
 - `eridu-tech/session` provides `Session`, `SessionResolver`, `sessionResolverProvider`, `currentSessionProvider`, `ProxyCurrentSession`, `ProxySessionResolver`, and the session id accessors.
 - `currentSessionProvider` registers a `ProxyCurrentSession` that reads the session from the active request context, so services can resolve `ICurrentSession` from the container. Pass the same `currentSessionToken` that the session middleware uses.
+- `sessionResolverProvider` accepts session adapter tokens and cache adapter tokens. A cache adapter is wrapped in a `CacheSessionAdapter`.
 - `SessionSettings` accepts an optional `cipher`. When configured, the whole session object is encrypted before persistence and decrypted when loaded.
 - `ISessionAdapter` supports storing either `SessionData` objects or string payloads.
 - `eridu-tech/session/cache-session-adapter` provides `CacheSessionAdapter` and `cacheSessionProvider`, backed by any cache adapter.

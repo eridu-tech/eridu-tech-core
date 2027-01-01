@@ -1,16 +1,23 @@
+import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
 import { SessionResolver } from "@/session/impl/core/session-resolver/_module.js";
 
+import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
-import type { ISessionAdapter } from "@/session/contracts/_module-exports.js";
-import type { SessionResolverSettings } from "@/session/impl/core/session-resolver/_module.js";
+import type { ISessionAdapter, SessionData } from "@/session/contracts/_module-exports.js";
+import type {
+    SessionAdapters,
+    SessionResolverSettings,
+} from "@/session/impl/core/session-resolver/_module.js";
 
 /**
  * Named registry of session adapter tokens.
  *
+ * A token can resolve to a session adapter or a cache adapter.
+ *
  * @typeParam TAdapters - The adapter aliases.
  */
 export type SessionAdapterTokens<TAdapters extends string = string> = Partial<
-    Record<TAdapters, DiToken<ISessionAdapter>>
+    Record<TAdapters, DiToken<ICacheAdapter | ISessionAdapter>>
 >;
 
 /**
@@ -25,7 +32,8 @@ export type SessionResolverProviderSettings<TAdapters extends string = string> =
 > &
     Omit<SessionResolverSettings<TAdapters>, "adapters"> & {
         /**
-         * Named registry of session adapter tokens.
+         * Named registry of session adapter tokens. Each token can resolve to a
+         * session adapter or a cache adapter.
          */
         adapters: SessionAdapterTokens<TAdapters>;
     };
@@ -43,10 +51,40 @@ export type SessionResolverExports<TAdapters extends string = string> = {
 };
 
 /**
+ * @internal
+ */
+function isSessionAdapter(adapter: ICacheAdapter | ISessionAdapter): adapter is ISessionAdapter {
+    return "remove" in adapter && typeof adapter.remove === "function";
+}
+
+/**
+ * @internal
+ */
+function toSessionAdapters<TAdapters extends string>(
+    adapters: Partial<Record<TAdapters, ICacheAdapter | ISessionAdapter>>,
+): SessionAdapters<TAdapters> {
+    const sessionAdapters = {} as SessionAdapters<TAdapters>;
+    for (const adapterName of Object.keys(adapters) as Array<TAdapters>) {
+        const adapter = adapters[adapterName];
+        if (adapter === undefined) {
+            continue;
+        }
+        if (isSessionAdapter(adapter)) {
+            sessionAdapters[adapterName] = adapter;
+        } else {
+            sessionAdapters[adapterName] = new CacheSessionAdapter({
+                adapter: adapter as ICacheAdapter<SessionData | string>,
+            });
+        }
+    }
+    return sessionAdapters;
+}
+
+/**
  * Creates a provider factory that registers a {@link SessionResolver}.
  *
- * The resolver is initialized automatically after the container is
- * initialized.
+ * Cache adapters are wrapped in a {@link CacheSessionAdapter}. The resolver is
+ * initialized automatically after the container is initialized.
  *
  * @typeParam TAdapters - The adapter aliases.
  * @param settings - The provider settings.
@@ -65,7 +103,7 @@ export function sessionResolverProvider<TAdapters extends string = string>(
                 factory: (deps) => {
                     return new SessionResolver<TAdapters>({
                         ...rest,
-                        adapters: deps,
+                        adapters: toSessionAdapters<TAdapters>(deps),
                     });
                 },
                 onAfterInit: (resolver) => {
