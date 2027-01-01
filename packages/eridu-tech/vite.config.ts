@@ -8,7 +8,7 @@ export default defineConfig({
         tsconfig: "./tsconfig.build.json",
         unbundle: true,
         dts: true,
-        format: ["esm", "cjs"],
+        format: ["esm"],
         fixedExtension: false,
         sourcemap: true,
         deps: {

@@ -36,7 +36,6 @@ export type PackageExportsType = Partial<
         {
             types?: string;
             import?: string | ConditionalExport;
-            require?: string | ConditionalExport;
         }
     >
 >;
