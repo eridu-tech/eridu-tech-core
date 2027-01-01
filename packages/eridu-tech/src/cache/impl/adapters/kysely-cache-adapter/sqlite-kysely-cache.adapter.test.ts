@@ -61,7 +61,12 @@ describe(
             includeGetOrPut: true,
         });
         describe("method: removeAllExpired", () => {
-            test("Should remove all expired keys", async () => {
+            test("Should remove no more than the configured number of expired keys", async () => {
+                adapter = new KyselyCacheAdapter({
+                    database,
+                    serde,
+                    removeAllExpiredLimit: 1,
+                });
                 await adapter.init();
 
                 await database
@@ -69,7 +74,7 @@ describe(
                     .values({
                         key: "a",
                         value: "value",
-                        expiration: Date.now() - 1000,
+                        expiration: Date.now() - 2000,
                     })
                     .execute();
                 await database
@@ -104,7 +109,7 @@ describe(
                         .where("cache.key", "=", "b")
                         .selectAll()
                         .executeTakeFirst(),
-                ).toBeUndefined();
+                ).toBeDefined();
                 expect(
                     await database
                         .selectFrom("cache")

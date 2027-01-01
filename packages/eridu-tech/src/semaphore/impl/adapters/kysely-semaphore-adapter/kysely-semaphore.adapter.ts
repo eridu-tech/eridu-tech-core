@@ -92,6 +92,12 @@ export type KyselySemaphoreAdapterSettings = {
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
     database: TransactionAware<Kysely<KyselySemaphoreTables>>;
+
+    /**
+     * Maximum number of expired rows removed by one call.
+     * @default 500
+     */
+    removeAllExpiredLimit?: number;
 };
 
 /**
@@ -119,11 +125,13 @@ export class KyselySemaphoreAdapter
         ITransactionContext<Kysely<KyselySemaphoreTables>>,
         "client" | "current"
     >;
+    readonly #removeAllExpiredLimit: number;
     readonly #isPostgres: boolean;
 
     constructor(settings: KyselySemaphoreAdapterSettings) {
-        const { database } = settings;
+        const { database, removeAllExpiredLimit = 500 } = settings;
         this.#trxCtx = resolveTransactionAware(database);
+        this.#removeAllExpiredLimit = removeAllExpiredLimit;
         this.#isPostgres = this.#trxCtx.client.getExecutor().adapter instanceof PostgresAdapter;
     }
 
@@ -331,10 +339,20 @@ export class KyselySemaphoreAdapter
         await this.#trxCtx.client.schema.dropTable("semaphore").ifExists().execute();
     }
 
+    /**
+     * Removes up to the configured number of expired semaphore rows.
+     */
     async removeAllExpired(): Promise<void> {
+        const expiredEntries = this.#trxCtx.current
+            .selectFrom("semaphore")
+            .select("semaphore.key")
+            .where("semaphore.expiration", "<=", Date.now())
+            .orderBy("semaphore.expiration", "asc")
+            .limit(this.#removeAllExpiredLimit);
+
         await this.#trxCtx.current
             .deleteFrom("semaphore")
-            .where("semaphore.expiration", "<=", Date.now())
+            .where("semaphore.key", "in", expiredEntries)
             .execute();
     }
 

@@ -158,7 +158,13 @@ describe(
             });
         });
         describe("method: removeAllExpired", () => {
-            test("Should remove all expired keys", async () => {
+            test("Should remove no more than the configured number of expired keys", async () => {
+                adapter = new KyselyRateLimiterAdapter({
+                    database,
+                    backoffPolicy: fixedWindowLimiterTestSuite.backoffPolicySettings,
+                    rateLimiterPolicy: fixedWindowLimiterTestSuite.rateLimiterPolicySettings,
+                    removeAllExpiredLimit: 1,
+                });
                 await adapter.init();
                 const data = JSON.stringify({
                     type: LIMITER_POLICIES.FIXED_WINDOW,
@@ -176,7 +182,7 @@ describe(
                     .values({
                         key: "a",
                         data,
-                        expiration: Date.now() - 1000,
+                        expiration: Date.now() - 2000,
                     })
                     .execute();
                 await database
@@ -211,7 +217,7 @@ describe(
                         .where("rateLimiter.key", "=", "b")
                         .selectAll()
                         .executeTakeFirst(),
-                ).toBeUndefined();
+                ).toBeDefined();
                 expect(
                     await database
                         .selectFrom("rateLimiter")
