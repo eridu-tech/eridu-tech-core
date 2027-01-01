@@ -52,6 +52,12 @@ export type KyselyLockAdapterSettings = {
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
     database: TransactionAware<Kysely<KyselyLockTables>>;
+
+    /**
+     * Maximum number of expired rows removed by one call.
+     * @default 500
+     */
+    removeAllExpiredLimit?: number;
 };
 
 /**
@@ -63,11 +69,13 @@ export type KyselyLockAdapterSettings = {
 export class KyselyLockAdapter
     implements ILockAdapter, IAsyncDeinitizable, IAsyncInitizable, IAsyncPrunable
 {
+    readonly #removeAllExpiredLimit: number;
     readonly #trxCtx: Pick<ITransactionConnection<Kysely<KyselyLockTables>>, "client" | "current">;
 
     constructor(settings: KyselyLockAdapterSettings) {
-        const { database } = settings;
+        const { database, removeAllExpiredLimit = 500 } = settings;
         this.#trxCtx = resolveTransactionAware(database);
+        this.#removeAllExpiredLimit = removeAllExpiredLimit;
     }
 
     /**
@@ -101,10 +109,20 @@ export class KyselyLockAdapter
             .execute();
     }
 
+    /**
+     * Removes up to the configured number of expired lock rows.
+     */
     async removeAllExpired(): Promise<void> {
+        const expiredEntries = this.#trxCtx.client
+            .selectFrom("lock")
+            .select("lock.key")
+            .where("lock.expiration", "<=", Date.now())
+            .orderBy("lock.expiration", "asc")
+            .limit(this.#removeAllExpiredLimit);
+
         await this.#trxCtx.client
             .deleteFrom("lock")
-            .where("lock.expiration", "<=", Date.now())
+            .where("lock.key", "in", expiredEntries)
             .execute();
     }
 
