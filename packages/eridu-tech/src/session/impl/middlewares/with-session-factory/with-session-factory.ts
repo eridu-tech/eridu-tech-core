@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 
-import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
+import { CurrentSession } from "@/session/impl/middlewares/with-session-factory/current-session.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 

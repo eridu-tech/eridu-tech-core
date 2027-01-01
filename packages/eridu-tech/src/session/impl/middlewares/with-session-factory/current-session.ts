@@ -1,6 +1,6 @@
 import { v4 } from "uuid";
 
-import { CurrentSessionBase } from "@/session/impl/core/current-session/current-session-base.js";
+import { CurrentSessionBase } from "@/session/impl/middlewares/_shared/current-session-base.js";
 import { callInvocable, resolveLazyable } from "@/utilities/impl/core/_module-exports.js";
 
 import type {

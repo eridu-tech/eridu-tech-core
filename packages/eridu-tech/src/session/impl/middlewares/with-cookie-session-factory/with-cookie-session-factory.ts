@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { isCipherError } from "@/cipher/contracts/_module-exports.js";
 import { NoOpCipherAdapter } from "@/cipher/impl/adapters/no-op-cipher-adapter/_module-exports.js";
 import { HttpError } from "@/http-router/contracts/_module-exports.js";
-import { CurrentSessionBase } from "@/session/impl/core/current-session/current-session-base.js";
+import { CurrentSessionBase } from "@/session/impl/middlewares/_shared/current-session-base.js";
 import { CookieSession } from "@/session/impl/middlewares/with-cookie-session-factory/cookie-session.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable, isObjectEmpty } from "@/utilities/impl/core/_module-exports.js";

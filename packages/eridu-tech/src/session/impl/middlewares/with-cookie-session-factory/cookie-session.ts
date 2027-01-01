@@ -11,7 +11,7 @@ import type {
     SessionToken,
     WhenInvocable,
 } from "@/session/contracts/_module-exports.js";
-import type { CurrentSessionBase } from "@/session/impl/core/current-session/current-session-base.js";
+import type { CurrentSessionBase } from "@/session/impl/middlewares/_shared/current-session-base.js";
 import type { Invocable, Lazyable } from "@/utilities/impl/core/_module-exports.js";
 
 /**

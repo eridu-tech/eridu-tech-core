@@ -4,8 +4,8 @@ import { z } from "zod";
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { KeyNotFoundSessionError, sessionToken } from "@/session/contracts/_module-exports.js";
 import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
-import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
 import { Session } from "@/session/impl/core/session/_module.js";
+import { CurrentSession } from "@/session/impl/middlewares/with-session-factory/current-session.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
