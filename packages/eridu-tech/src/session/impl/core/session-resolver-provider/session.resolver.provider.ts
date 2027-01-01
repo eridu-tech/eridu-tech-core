@@ -1,13 +1,10 @@
-import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
+import { toSessionAdapters } from "@/session/impl/core/session-resolver-provider/to-session-adapters.js";
 import { SessionResolver } from "@/session/impl/core/session-resolver/_module.js";
 
 import type { ICacheAdapter } from "@/cache/contracts/_module-exports.js";
 import type { DiToken, EnhancerSetting, ProviderFactory } from "@/di/contracts/_module-exports.js";
-import type { ISessionAdapter, SessionData } from "@/session/contracts/_module-exports.js";
-import type {
-    SessionAdapters,
-    SessionResolverSettings,
-} from "@/session/impl/core/session-resolver/_module.js";
+import type { ISessionAdapter } from "@/session/contracts/_module-exports.js";
+import type { SessionResolverSettings } from "@/session/impl/core/session-resolver/_module.js";
 
 /**
  * Named registry of session adapter tokens.
@@ -53,33 +50,6 @@ export type SessionResolverExports<TAdapters extends string = string> = {
 /**
  * @internal
  */
-function isSessionAdapter(adapter: ICacheAdapter | ISessionAdapter): adapter is ISessionAdapter {
-    return "remove" in adapter && typeof adapter.remove === "function";
-}
-
-/**
- * @internal
- */
-function toSessionAdapters<TAdapters extends string>(
-    adapters: Partial<Record<TAdapters, ICacheAdapter | ISessionAdapter>>,
-): SessionAdapters<TAdapters> {
-    const sessionAdapters = {} as SessionAdapters<TAdapters>;
-    for (const adapterName of Object.keys(adapters) as Array<TAdapters>) {
-        const adapter = adapters[adapterName];
-        if (adapter === undefined) {
-            continue;
-        }
-        if (isSessionAdapter(adapter)) {
-            sessionAdapters[adapterName] = adapter;
-        } else {
-            sessionAdapters[adapterName] = new CacheSessionAdapter({
-                adapter: adapter as ICacheAdapter<SessionData | string>,
-            });
-        }
-    }
-    return sessionAdapters;
-}
-
 /**
  * Creates a provider factory that registers a {@link SessionResolver}.
  *
