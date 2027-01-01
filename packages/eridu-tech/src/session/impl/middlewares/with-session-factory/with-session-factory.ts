@@ -1,7 +1,6 @@
 import { v4 } from "uuid";
 
-import { contextToken } from "@/execution-context/contracts/_module-exports.js";
-import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
+import { CurrentSession } from "@/session/impl/middlewares/with-session-factory/current-session.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import { callInvocable } from "@/utilities/impl/core/_module-exports.js";
 
@@ -15,6 +14,23 @@ import type {
 } from "@/session/contracts/_module-exports.js";
 import type { ITimeSpan } from "@/time-span/contracts/time-span.contract.js";
 import type { Invocable } from "@/utilities/impl/core/_module-exports.js";
+
+/**
+ * Settings for {@link withSessionFactory}.
+ *
+ * @typeParam TAdapters - Union of the registered adapter names.
+ */
+export type WithSessionFactorySettings<TAdapters extends string = string> = {
+    /**
+     * The session resolver used to load and persist sessions.
+     */
+    session: ISessionResolver<TAdapters>;
+
+    /**
+     * The context token used to expose the current session on `req.context`.
+     */
+    currentSessionToken: ContextToken<ICurrentSession>;
+};
 
 /**
  * Settings for the `withSession` middleware returned by
@@ -77,24 +93,8 @@ export type WithSessionResolver<TAdapters extends string = string> = {
 };
 
 /**
- * Result returned by {@link withSessionFactory}.
- *
- * @typeParam TAdapters - Union of the registered adapter names.
- */
-export type WithSessionFactoryResult<TAdapters extends string = string> = {
-    /**
-     * The `withSession` middleware factory with `use()` support.
-     */
-    middleware: WithSession & WithSessionResolver<TAdapters>;
-
-    /**
-     * The context token used to expose the current session on `req.context`.
-     */
-    sessionToken: ContextToken<ICurrentSession>;
-};
-
-/**
- * Creates a {@link WithSession} factory bound to `sessionResolver`.
+ * Creates a {@link WithSession} factory bound to `session` and
+ * `currentSessionToken`.
  *
  * The middleware exposes the active session during the request and persists
  * changes only after `next` resolves. The session id is sent to the client only
@@ -108,13 +108,13 @@ export type WithSessionFactoryResult<TAdapters extends string = string> = {
  * Calling the returned factory uses the resolver's default adapter while
  * `use()` selects a specific one.
  *
- * @param sessionResolver - The session resolver used to load and persist sessions.
- * @returns The `withSession` middleware factory and the context token used to expose the current session.
+ * @param settings - The shared session resolver and context token.
+ * @returns A `withSession` middleware factory that also exposes `use()`.
  */
 export function withSessionFactory<TAdapters extends string = string>(
-    sessionResolver: ISessionResolver<TAdapters>,
-): WithSessionFactoryResult<TAdapters> {
-    const sessionToken = contextToken<ICurrentSession>("SESSION");
+    settings: WithSessionFactorySettings<TAdapters>,
+): WithSession & WithSessionResolver<TAdapters> {
+    const { session: sessionResolver, currentSessionToken: sessionToken } = settings;
 
     const withSessionResolver: WithSessionResolver<TAdapters>["use"] = (adapterName) => {
         return ({
@@ -150,18 +150,17 @@ export function withSessionFactory<TAdapters extends string = string>(
 
                 const isNewSession = storedData === null;
                 const hasSessionIdChanged = initialSessionId !== currentSession.id;
-                let updatedResponse = response;
                 if (isNewSession || hasSessionIdChanged) {
-                    updatedResponse = sessionIdAccessor.set(response, currentSession.id);
+                    sessionIdAccessor.set(response, currentSession.id);
                 }
 
                 await session.put(currentSession.id, Object.fromEntries(currentSession), ttl);
-                return updatedResponse;
+                return response;
             };
         };
     };
 
     const middleware = withSessionResolver() as WithSession & WithSessionResolver<TAdapters>;
     middleware.use = withSessionResolver;
-    return { middleware, sessionToken };
+    return middleware;
 }

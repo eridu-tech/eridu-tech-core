@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
+import { contextToken } from "@/execution-context/contracts/_module-exports.js";
 import { AlsExecutionContextAdapter } from "@/execution-context/impl/adapters/als-execution-context-adapter/_module-exports.js";
 import { ExecutionContext } from "@/execution-context/impl/core/_module-exports.js";
 import {
@@ -19,7 +20,6 @@ import { SessionResolver } from "@/session/impl/core/session-resolver/_module.js
 import { withSessionFactory } from "@/session/impl/middlewares/with-session-factory/_module.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
-import type { ContextToken } from "@/execution-context/contracts/_module-exports.js";
 import type { HttpHandlerFn, HttpMiddlewareFn } from "@/http-router/contracts/_module-exports.js";
 import type { ICurrentSession } from "@/session/contracts/_module-exports.js";
 
@@ -27,7 +27,7 @@ describe(
     "function: withSessionFactory",
     { tags: ["Memory", "Middlewares", "Impl", "Session"] },
     () => {
-        let CURRENT_SESSION: ContextToken<ICurrentSession>;
+        const CURRENT_SESSION = contextToken<ICurrentSession>("SESSION");
         const USER_ID = sessionToken<string>("userId");
         const COUNT = sessionToken<number>("count");
         const TTL = TimeSpan.fromMinutes(5);
@@ -38,9 +38,7 @@ describe(
         let adapter: CacheSessionAdapter;
         let session: SessionResolver<"memory" | "secondary">;
         let router: HttpRouter;
-        let withSession: ReturnType<
-            typeof withSessionFactory<"memory" | "secondary">
-        >["middleware"];
+        let withSession: ReturnType<typeof withSessionFactory<"memory" | "secondary">>;
         let middleware: HttpMiddlewareFn;
 
         beforeEach(() => {
@@ -63,9 +61,10 @@ describe(
                     adapter: new AlsExecutionContextAdapter(),
                 }),
             });
-            const factory = withSessionFactory(session);
-            withSession = factory.middleware;
-            CURRENT_SESSION = factory.sessionToken;
+            withSession = withSessionFactory({
+                session,
+                currentSessionToken: CURRENT_SESSION,
+            });
         });
 
         describe("Cookie accessor", () => {
@@ -366,9 +365,10 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory(session);
-                const withSessionWithResolver = resolverFactory.middleware;
-                CURRENT_SESSION = resolverFactory.sessionToken;
+                const withSessionWithResolver = withSessionFactory({
+                    session,
+                    currentSessionToken: CURRENT_SESSION,
+                });
                 middleware = withSessionWithResolver.use("secondary")({
                     sessionIdAccessor: new CookieSessionIdAccessor(),
                     createSessionId: () => "generated-id",
@@ -808,9 +808,10 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory(session);
-                const withSessionWithResolver = resolverFactory.middleware;
-                CURRENT_SESSION = resolverFactory.sessionToken;
+                const withSessionWithResolver = withSessionFactory({
+                    session,
+                    currentSessionToken: CURRENT_SESSION,
+                });
                 middleware = withSessionWithResolver.use("secondary")({
                     sessionIdAccessor: new BearerTokenSessionIdAccessor(),
                     createSessionId: () => "generated-id",
@@ -1237,9 +1238,10 @@ describe(
                     defaultAdapter: "memory",
                 });
                 session.init();
-                const resolverFactory = withSessionFactory(session);
-                const withSessionWithResolver = resolverFactory.middleware;
-                CURRENT_SESSION = resolverFactory.sessionToken;
+                const withSessionWithResolver = withSessionFactory({
+                    session,
+                    currentSessionToken: CURRENT_SESSION,
+                });
                 middleware = withSessionWithResolver.use("secondary")({
                     sessionIdAccessor: new CustomHeaderSessionIdAccessor({
                         headerName: "X-Session-Id",

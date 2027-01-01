@@ -13,11 +13,10 @@ export type ISessionIdAccessor = {
     get(req: IHttpReq): string | null;
 
     /**
-     * Returns `res` updated with the session identifier.
+     * Updates `res` with the session identifier.
      *
      * @param res - The HTTP response to update.
      * @param sessionId - The session identifier to write.
-     * @returns The updated HTTP response.
      */
-    set(res: IHttpRes, sessionId: string): IHttpRes;
+    set(res: IHttpRes, sessionId: string): void;
 };

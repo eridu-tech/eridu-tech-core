@@ -1,31 +1,17 @@
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { z } from "zod";
 
-import { MemoryCacheAdapter } from "@/cache/impl/adapters/memory-cache-adapter/_module-exports.js";
 import { KeyNotFoundSessionError, sessionToken } from "@/session/contracts/_module-exports.js";
-import { CacheSessionAdapter } from "@/session/impl/adapters/cache-session-adapter/_module-exports.js";
-import { CurrentSession } from "@/session/impl/core/current-session/_module.js";
-import { Session } from "@/session/impl/core/session/_module.js";
-import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
+import { CurrentSessionBase } from "@/session/impl/middlewares/_shared/current-session-base.js";
 import { ValidationError } from "@/utilities/impl/core/_module-exports.js";
 
-import type { ICurrentSessionBase, ISession } from "@/session/contracts/_module-exports.js";
+import type { ICurrentSessionBase } from "@/session/contracts/_module-exports.js";
 
-describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] }, () => {
-    let store: ISession;
-    let currentSession: CurrentSession;
+describe("class: CurrentSessionBase", { tags: ["Impl", "Middlewares", "Session"] }, () => {
+    let currentSession: CurrentSessionBase;
 
     beforeEach(() => {
-        store = new Session({
-            adapter: new CacheSessionAdapter({
-                adapter: new MemoryCacheAdapter(),
-            }),
-        });
-        currentSession = new CurrentSession({
-            id: "session-id",
-            session: store,
-            map: new Map(),
-        });
+        currentSession = new CurrentSessionBase("session-id", new Map());
     });
 
     describe("getter: id", () => {
@@ -107,11 +93,10 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
             const token = sessionToken<number>("count", {
                 schema: z.number().min(10),
             });
-            const sessionWithInvalidValue = new CurrentSession({
-                id: "session-id",
-                session: store,
-                map: new Map([["count", 1]]),
-            });
+            const sessionWithInvalidValue = new CurrentSessionBase(
+                "session-id",
+                new Map([["count", 1]]),
+            );
 
             expect(() => sessionWithInvalidValue.get(token)).toThrow(ValidationError);
         });
@@ -297,79 +282,6 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
         });
     });
 
-    describe("method: regenerate", () => {
-        test("Should remove the previous stored session and assign a new id", async () => {
-            const token = sessionToken("a");
-            await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-            currentSession.put(token, 1);
-
-            await currentSession.regenerate();
-
-            expect(currentSession.id).not.toBe("session-id");
-            expect(await store.get("session-id")).toBeNull();
-            expect(currentSession.get(token)).toBe(1);
-        });
-
-        test("Should use the configured session id generator", async () => {
-            const sessionWithGenerator = new CurrentSession({
-                id: "session-id",
-                session: store,
-                map: new Map(),
-                createSessionId: () => "rotated-id",
-            });
-
-            await sessionWithGenerator.regenerate();
-
-            expect(sessionWithGenerator.id).toBe("rotated-id");
-        });
-
-        test("Should keep the id when removing the stored session fails", async () => {
-            vi.spyOn(store, "remove").mockRejectedValueOnce(new Error("storage failure"));
-
-            await expect(currentSession.regenerate()).rejects.toThrow("storage failure");
-
-            expect(currentSession.id).toBe("session-id");
-        });
-    });
-
-    describe("method: invalidate", () => {
-        test("Should clear values, remove the stored session and assign a new id", async () => {
-            const token = sessionToken("a");
-            await store.put("session-id", { a: 1 }, TimeSpan.fromMinutes(5));
-            currentSession.put(token, 1);
-
-            await currentSession.invalidate();
-
-            expect(currentSession.id).not.toBe("session-id");
-            expect(await store.get("session-id")).toBeNull();
-            expect(currentSession.get(token)).toBeNull();
-        });
-
-        test("Should use the configured session id generator", async () => {
-            const sessionWithGenerator = new CurrentSession({
-                id: "session-id",
-                session: store,
-                map: new Map(),
-                createSessionId: () => "rotated-id",
-            });
-
-            await sessionWithGenerator.invalidate();
-
-            expect(sessionWithGenerator.id).toBe("rotated-id");
-        });
-
-        test("Should keep values and id when removing the stored session fails", async () => {
-            const token = sessionToken("a");
-            currentSession.put(token, 1);
-            vi.spyOn(store, "remove").mockRejectedValueOnce(new Error("storage failure"));
-
-            await expect(currentSession.invalidate()).rejects.toThrow("storage failure");
-
-            expect(currentSession.id).toBe("session-id");
-            expect(currentSession.get(token)).toBe(1);
-        });
-    });
-
     describe("method: when", () => {
         test("Should run invocables when the condition is true", () => {
             const invocable1 = vi.fn<(session: ICurrentSessionBase) => ICurrentSessionBase>(
@@ -393,6 +305,14 @@ describe("class: CurrentSession", { tags: ["Memory", "Core", "Impl", "Session"] 
             currentSession.when(false, invocable);
 
             expect(invocable).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("method: replaceId", () => {
+        test("Should replace the configured id", () => {
+            currentSession.replaceId("rotated-id");
+
+            expect(currentSession.id).toBe("rotated-id");
         });
     });
 });
