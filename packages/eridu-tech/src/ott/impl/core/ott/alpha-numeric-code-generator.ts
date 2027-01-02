@@ -22,13 +22,15 @@ export type AlphaNumericCodeGeneratorSettings = {
 };
 
 /**
- * Generates random alphanumeric codes using the characters `A-Z`, `a-z` and
- * `0-9`. Hashes them with HMAC-SHA-256 using Web Crypto and the configured
- * secret.
+ * Generates random alphanumeric codes using uppercase and lowercase letters and
+ * digits, excluding characters that look like digits: `O` and `o` for zero,
+ * `I`, `l` and `i` for one, `Z` and `z` for two, `S` and `s` for five, `G` and
+ * `b` for six, `B` for eight, and `g` and `q` for nine. Hashes codes with
+ * HMAC-SHA-256 using Web Crypto and the configured secret.
  */
 export class AlphaNumericCodeGenerator implements IOttCodeGenerator {
-    static readonly #ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    static readonly #UNIFORM_UINT32_LIMIT = 4_294_967_292;
+    static readonly #ALPHABET = "ACDEFHJKLMNPQRTUVWXYacdefhjkmnprtuvwxy0123456789";
+    static readonly #UNIFORM_UINT32_LIMIT = 4_294_967_280;
 
     readonly #characterLength: number;
     readonly #hasher: HmacSha256Hasher;
