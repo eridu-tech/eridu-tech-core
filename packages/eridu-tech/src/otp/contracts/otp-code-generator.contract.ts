@@ -9,7 +9,7 @@ export type IOtpCodeGenerator = {
      *
      * @returns The generated code.
      */
-    generate(): string;
+    generate(): Promisable<string>;
 
     /**
      * Hashes a plain code for storage and comparison.

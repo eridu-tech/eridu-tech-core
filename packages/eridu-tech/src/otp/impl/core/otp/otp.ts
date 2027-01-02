@@ -96,7 +96,7 @@ export class Otp implements IOtp {
 
     async create(settings: OtpCreateSettings): Promise<OtpCreateResult> {
         const { recipient, purpose, maxAttempt = this.#maxAttempt } = settings;
-        const code = this.#codeGenerator.generate();
+        const code = await this.#codeGenerator.generate();
         const ttl = TimeSpan.fromTimeSpan(this.#ttl);
 
         await this.#adapter.create({

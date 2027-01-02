@@ -50,6 +50,22 @@ describe("class: Otp", { tags: ["Memory", "Core", "Impl", "Otp"] }, () => {
         });
     });
 
+    describe("setting: codeGenerator", () => {
+        test("Should await a code generator that generates codes asynchronously", async () => {
+            otp = new Otp({
+                adapter,
+                codeGenerator: {
+                    generate: () => Promise.resolve(CODE),
+                    hash: (code) => Promise.resolve(code),
+                },
+            });
+
+            const result = await otp.create({ recipient: RECIPIENT, purpose: PURPOSE });
+
+            expect(result.code).toBe(CODE);
+        });
+    });
+
     describe("setting: maxAttempt", () => {
         test("Should store the default maxAttempt when not configured", async () => {
             await otp.create({ recipient: RECIPIENT, purpose: PURPOSE });
