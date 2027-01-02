@@ -50,7 +50,7 @@ type Infra =
     | "TransactionContext"
     | "Session"
     | "Cipher"
-    | "Otp";
+    | "Ott";
 
 declare module "vitest" {
     /**

@@ -1,4 +1,4 @@
-﻿import { defineConfig } from "vite-plus";
+import { defineConfig } from "vite-plus";
 
 export default defineConfig({
     pack: {
@@ -211,8 +211,8 @@ export default defineConfig({
                 description: "All cipher tests",
             },
             {
-                name: "Otp",
-                description: "All otp tests",
+                name: "Ott",
+                description: "All ott tests",
             },
         ],
     },

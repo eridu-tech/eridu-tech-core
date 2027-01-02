@@ -1101,46 +1101,46 @@
                 "default": "./dist/cipher/impl/core/_module-exports.js"
             }
         },
-        "./otp": {
+        "./ott": {
             "import": {
-                "types": "./dist/otp/impl/core/_module-exports.d.ts",
-                "default": "./dist/otp/impl/core/_module-exports.js"
+                "types": "./dist/ott/impl/core/_module-exports.d.ts",
+                "default": "./dist/ott/impl/core/_module-exports.js"
             }
         },
-        "./otp/contracts": {
+        "./ott/contracts": {
             "import": {
-                "types": "./dist/otp/contracts/_module-exports.d.ts",
-                "default": "./dist/otp/contracts/_module-exports.js"
+                "types": "./dist/ott/contracts/_module-exports.d.ts",
+                "default": "./dist/ott/contracts/_module-exports.js"
             }
         },
-        "./otp/test-utilities": {
+        "./ott/test-utilities": {
             "import": {
-                "types": "./dist/otp/impl/test-utilities/_module-exports.d.ts",
-                "default": "./dist/otp/impl/test-utilities/_module-exports.js"
+                "types": "./dist/ott/impl/test-utilities/_module-exports.d.ts",
+                "default": "./dist/ott/impl/test-utilities/_module-exports.js"
             }
         },
-        "./otp/kysely-otp-adapter": {
+        "./ott/kysely-ott-adapter": {
             "import": {
-                "types": "./dist/otp/impl/adapters/kysely-otp-adapter/_module-exports.d.ts",
-                "default": "./dist/otp/impl/adapters/kysely-otp-adapter/_module-exports.js"
+                "types": "./dist/ott/impl/adapters/kysely-ott-adapter/_module-exports.d.ts",
+                "default": "./dist/ott/impl/adapters/kysely-ott-adapter/_module-exports.js"
             }
         },
-        "./otp/mongodb-otp-adapter": {
+        "./ott/mongodb-ott-adapter": {
             "import": {
-                "types": "./dist/otp/impl/adapters/mongodb-otp-adapter/_module-exports.d.ts",
-                "default": "./dist/otp/impl/adapters/mongodb-otp-adapter/_module-exports.js"
+                "types": "./dist/ott/impl/adapters/mongodb-ott-adapter/_module-exports.d.ts",
+                "default": "./dist/ott/impl/adapters/mongodb-ott-adapter/_module-exports.js"
             }
         },
-        "./otp/redis-otp-adapter": {
+        "./ott/redis-ott-adapter": {
             "import": {
-                "types": "./dist/otp/impl/adapters/redis-otp-adapter/_module-exports.d.ts",
-                "default": "./dist/otp/impl/adapters/redis-otp-adapter/_module-exports.js"
+                "types": "./dist/ott/impl/adapters/redis-ott-adapter/_module-exports.d.ts",
+                "default": "./dist/ott/impl/adapters/redis-ott-adapter/_module-exports.js"
             }
         },
-        "./otp/memory-otp-adapter": {
+        "./ott/memory-ott-adapter": {
             "import": {
-                "types": "./dist/otp/impl/adapters/memory-otp-adapter/_module-exports.d.ts",
-                "default": "./dist/otp/impl/adapters/memory-otp-adapter/_module-exports.js"
+                "types": "./dist/ott/impl/adapters/memory-ott-adapter/_module-exports.d.ts",
+                "default": "./dist/ott/impl/adapters/memory-ott-adapter/_module-exports.js"
             }
         }
     },
