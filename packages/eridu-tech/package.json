@@ -1,6 +1,6 @@
 {
     "name": "eridu-tech",
-    "version": "0.75.1",
+    "version": "0.76.0",
     "private": false,
     "description": "eridu-tech - The adapter-first, modular and  framework agnostic backend platform for TypeScript",
     "keywords": [
