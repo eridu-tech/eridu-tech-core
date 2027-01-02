@@ -2,17 +2,17 @@ import { createHmac } from "node:crypto";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { RandomBitTokenGenerator } from "@/ott/impl/core/_module-exports.js";
+import { RandomTokenGenerator } from "@/ott/impl/core/_module-exports.js";
 
 const SECRET = "secret";
 const TOKEN = "token";
 const TOKEN_BYTES = [0xfb, 0xff, 0xbf];
 
-describe("class: RandomBitTokenGenerator", { tags: ["Memory", "Core", "Impl", "Ott"] }, () => {
-    let tokenGenerator: RandomBitTokenGenerator;
+describe("class: RandomTokenGenerator", { tags: ["Memory", "Core", "Impl", "Ott"] }, () => {
+    let tokenGenerator: RandomTokenGenerator;
 
     beforeEach(() => {
-        tokenGenerator = new RandomBitTokenGenerator({ secret: SECRET });
+        tokenGenerator = new RandomTokenGenerator({ secret: SECRET });
     });
     afterEach(() => {
         vi.restoreAllMocks();
@@ -34,7 +34,7 @@ describe("class: RandomBitTokenGenerator", { tags: ["Memory", "Core", "Impl", "O
             expect(getRandomValuesSpy.mock.calls[0]?.[0]).toHaveLength(256);
         });
         test("Should generate a token with the configured byteLength", () => {
-            tokenGenerator = new RandomBitTokenGenerator({
+            tokenGenerator = new RandomTokenGenerator({
                 secret: SECRET,
                 byteLength: 32,
             });
@@ -48,7 +48,7 @@ describe("class: RandomBitTokenGenerator", { tags: ["Memory", "Core", "Impl", "O
                 array.set(TOKEN_BYTES);
                 return array;
             }) as typeof crypto.getRandomValues);
-            tokenGenerator = new RandomBitTokenGenerator({
+            tokenGenerator = new RandomTokenGenerator({
                 secret: SECRET,
                 byteLength: TOKEN_BYTES.length,
             });
@@ -80,7 +80,7 @@ describe("class: RandomBitTokenGenerator", { tags: ["Memory", "Core", "Impl", "O
             expect(otherHash).not.toBe(hash);
         });
         test("Should return different hashes for different secrets", async () => {
-            const otherTokenGenerator = new RandomBitTokenGenerator({ secret: "other-secret" });
+            const otherTokenGenerator = new RandomTokenGenerator({ secret: "other-secret" });
 
             const hash = await tokenGenerator.hash(TOKEN);
             const otherHash = await otherTokenGenerator.hash(TOKEN);

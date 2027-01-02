@@ -1,9 +1,9 @@
 import { HmacSha256Hasher } from "@/ott/impl/core/ott/hmac-sha256-hasher.js";
 
 /**
- * Settings for {@link RandomBitTokenGenerator}.
+ * Settings for {@link RandomTokenGenerator}.
  */
-export type RandomBitTokenGeneratorSettings = {
+export type RandomTokenGeneratorSettings = {
     /**
      * Secret key used as the HMAC key when hashing tokens.
      * Use the same secret across app instances so tokens issued by one instance
@@ -24,11 +24,11 @@ export type RandomBitTokenGeneratorSettings = {
  * cryptographically secure random number generator. Hashes tokens with
  * HMAC-SHA-256 using Web Crypto and the configured secret.
  */
-export class RandomBitTokenGenerator {
+export class RandomTokenGenerator {
     readonly #byteLength: number;
     readonly #hasher: HmacSha256Hasher;
 
-    constructor(settings: RandomBitTokenGeneratorSettings) {
+    constructor(settings: RandomTokenGeneratorSettings) {
         const { secret, byteLength = 256 } = settings;
         this.#byteLength = byteLength;
         this.#hasher = new HmacSha256Hasher(secret);
