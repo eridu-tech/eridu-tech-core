@@ -22,14 +22,9 @@ import type { ITimeSpan } from "@/time-span/contracts/_module-exports.js";
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * Configuration for the {@link Otp} class.
+ * Base settings shared by otp implementations.
  */
-export type OtpSettings = {
-    /**
-     * The adapter that persists one-time password records.
-     */
-    adapter: IOtpAdapter;
-
+export type OtpSettingsBase = {
     /**
      * Generates the plain codes and hashes them for storage and comparison.
      * The hash must be stable for the same code across app instances, for
@@ -56,6 +51,17 @@ export type OtpSettings = {
      * @default 5
      */
     maxAttempt?: number;
+};
+
+/**
+ * Configuration for the {@link Otp} class.
+ * Extends {@link OtpSettingsBase | `OtpSettingsBase`} with a required adapter.
+ */
+export type OtpSettings = OtpSettingsBase & {
+    /**
+     * The adapter that persists one-time password records.
+     */
+    adapter: IOtpAdapter;
 };
 
 /**
