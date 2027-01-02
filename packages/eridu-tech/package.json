@@ -1100,6 +1100,48 @@
                 "types": "./dist/cipher/impl/core/_module-exports.d.ts",
                 "default": "./dist/cipher/impl/core/_module-exports.js"
             }
+        },
+        "./otp": {
+            "import": {
+                "types": "./dist/otp/impl/core/_module-exports.d.ts",
+                "default": "./dist/otp/impl/core/_module-exports.js"
+            }
+        },
+        "./otp/contracts": {
+            "import": {
+                "types": "./dist/otp/contracts/_module-exports.d.ts",
+                "default": "./dist/otp/contracts/_module-exports.js"
+            }
+        },
+        "./otp/test-utilities": {
+            "import": {
+                "types": "./dist/otp/impl/test-utilities/_module-exports.d.ts",
+                "default": "./dist/otp/impl/test-utilities/_module-exports.js"
+            }
+        },
+        "./otp/kysely-otp-adapter": {
+            "import": {
+                "types": "./dist/otp/impl/adapters/kysely-otp-adapter/_module-exports.d.ts",
+                "default": "./dist/otp/impl/adapters/kysely-otp-adapter/_module-exports.js"
+            }
+        },
+        "./otp/mongodb-otp-adapter": {
+            "import": {
+                "types": "./dist/otp/impl/adapters/mongodb-otp-adapter/_module-exports.d.ts",
+                "default": "./dist/otp/impl/adapters/mongodb-otp-adapter/_module-exports.js"
+            }
+        },
+        "./otp/redis-otp-adapter": {
+            "import": {
+                "types": "./dist/otp/impl/adapters/redis-otp-adapter/_module-exports.d.ts",
+                "default": "./dist/otp/impl/adapters/redis-otp-adapter/_module-exports.js"
+            }
+        },
+        "./otp/memory-otp-adapter": {
+            "import": {
+                "types": "./dist/otp/impl/adapters/memory-otp-adapter/_module-exports.d.ts",
+                "default": "./dist/otp/impl/adapters/memory-otp-adapter/_module-exports.js"
+            }
         }
     },
     "publishConfig": {
