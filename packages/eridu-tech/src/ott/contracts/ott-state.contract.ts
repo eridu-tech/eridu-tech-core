@@ -1,7 +1,7 @@
 import type { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
 /**
- * Result of creating a one-time password.
+ * Result of creating a one-time token.
  */
 export type OttCreateResult = {
     /**
@@ -16,8 +16,8 @@ export type OttCreateResult = {
 };
 
 /**
- * Enumeration of one-time password operational states.
- * Represents the possible status conditions a one-time password can have at any point in time.
+ * Enumeration of one-time token operational states.
+ * Represents the possible status conditions a one-time token can have at any point in time.
  */
 export const OTT_STATE = {
     /**
@@ -52,13 +52,13 @@ export const OTT_STATE = {
 } as const;
 
 /**
- * Union type of one-time password state literals.
- * Represents the valid string values that indicate a one-time password's current status.
+ * Union type of one-time token state literals.
+ * Represents the valid string values that indicate a one-time token's current status.
  */
 export type OttStateLiterals = (typeof OTT_STATE)[keyof typeof OTT_STATE];
 
 /**
- * Represents a one-time password that matched the stored code.
+ * Represents a one-time token that matched the stored code.
  */
 export type IOttSuccessState = {
     /**
@@ -68,7 +68,7 @@ export type IOttSuccessState = {
 };
 
 /**
- * Represents a one-time password that has no stored code for the recipient and purpose.
+ * Represents a one-time token that has no stored code for the recipient and purpose.
  */
 export type IOttMissingState = {
     /**
@@ -88,7 +88,7 @@ export type IOttMissingState = {
 };
 
 /**
- * Represents a one-time password that is past its expiry time.
+ * Represents a one-time token that is past its expiry time.
  */
 export type IOttExpiredState = {
     /**
@@ -123,7 +123,7 @@ export type IOttExpiredState = {
 };
 
 /**
- * Represents a one-time password that was already consumed by a successful verification.
+ * Represents a one-time token that was already consumed by a successful verification.
  */
 export type IOttConsumedState = {
     /**
@@ -153,7 +153,7 @@ export type IOttConsumedState = {
 };
 
 /**
- * Represents a one-time password that reached the maximum number of failed verification attempts.
+ * Represents a one-time token that reached the maximum number of failed verification attempts.
  */
 export type IOttMaxAttemptState = {
     /**
@@ -183,7 +183,7 @@ export type IOttMaxAttemptState = {
 };
 
 /**
- * Represents a one-time password whose verified code does not match the stored code.
+ * Represents a one-time token whose verified code does not match the stored code.
  */
 export type IOttMismatchState = {
     /**
@@ -213,7 +213,7 @@ export type IOttMismatchState = {
 };
 
 /**
- * Union type representing any possible one-time password state.
+ * Union type representing any possible one-time token state.
  * Discriminated union using the `type` field to determine which specific state it is.
  * Use type guards or switch statements on the `type` field to narrow to specific states.
  */

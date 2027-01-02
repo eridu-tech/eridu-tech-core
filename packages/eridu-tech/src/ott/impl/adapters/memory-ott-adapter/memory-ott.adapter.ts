@@ -7,7 +7,7 @@ import type {
 import type { IAsyncDeinitizable, IAsyncPrunable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * A one-time password entry stored in the memory adapter.
+ * A one-time token entry stored in the memory adapter.
  */
 export type MemoryOttEntryData = {
     /**
@@ -79,7 +79,7 @@ export class MemoryOttAdapter implements IOttAdapter, IAsyncDeinitizable, IAsync
     }
 
     /**
-     * Removes all in-memory one-time password data.
+     * Removes all in-memory one-time token data.
      */
     deInit(): Promise<void> {
         this.#map.clear();
@@ -87,7 +87,7 @@ export class MemoryOttAdapter implements IOttAdapter, IAsyncDeinitizable, IAsync
     }
 
     /**
-     * Removes all expired in-memory one-time passwords.
+     * Removes all expired in-memory one-time tokens.
      */
     removeAllExpired(): Promise<void> {
         const now = Date.now();

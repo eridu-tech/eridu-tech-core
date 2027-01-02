@@ -21,7 +21,7 @@ export type MongodbOttProviderSettings = EnhancerSetting<MongodbOttAdapter> &
  */
 export type MongodbOttExports = {
     /**
-     * The one-time password adapter instance registered by {@link mongodbOttProvider}.
+     * The one-time token adapter instance registered by {@link mongodbOttProvider}.
      */
     mongodbOtt: MongodbOttAdapter;
 };

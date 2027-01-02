@@ -8,7 +8,7 @@ import type { MemoryOttEntryData } from "@/ott/impl/adapters/memory-ott-adapter/
  */
 export type MemoryOttProviderSettings = EnhancerSetting<MemoryOttAdapter> & {
     /**
-     * The map used to store one-time password entries.
+     * The map used to store one-time token entries.
      */
     map?: Map<string, MemoryOttEntryData>;
 };
@@ -18,7 +18,7 @@ export type MemoryOttProviderSettings = EnhancerSetting<MemoryOttAdapter> & {
  */
 export type MemoryOttExports = {
     /**
-     * The one-time password adapter instance registered by {@link memoryOttProvider}.
+     * The one-time token adapter instance registered by {@link memoryOttProvider}.
      */
     memoryOtt: MemoryOttAdapter;
 };

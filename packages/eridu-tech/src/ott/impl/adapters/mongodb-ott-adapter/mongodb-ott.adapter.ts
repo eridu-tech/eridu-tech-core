@@ -22,14 +22,14 @@ import type { ClientSession, Collection, CollectionOptions, Db, ObjectId } from 
  */
 export type MongodbOttAdapterSettings = {
     /**
-     * The MongoDB `Db` or `TransactionContext` used to store one-time passwords.
+     * The MongoDB `Db` or `TransactionContext` used to store one-time tokens.
      *
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
     database: TransactionAware<Db, ClientSession>;
 
     /**
-     * Name of the MongoDB collection used to store one-time password records.
+     * Name of the MongoDB collection used to store one-time token records.
      * @default "ott"
      */
     collectionName?: string;
@@ -41,7 +41,7 @@ export type MongodbOttAdapterSettings = {
 };
 
 /**
- * Document shape of a one-time password record in the MongoDB collection.
+ * Document shape of a one-time token record in the MongoDB collection.
  */
 export type MongodbOttEntryDocument = {
     /**
@@ -86,7 +86,7 @@ export type MongodbOttEntryDocument = {
 };
 
 /**
- * MongoDB-backed one-time password adapter that stores otts in a collection.
+ * MongoDB-backed one-time token adapter that stores otts in a collection.
  *
  * To use it, install the [`"mongodb"`](https://www.npmjs.com/package/mongodb) package.
  * Call `init()` before using the adapter to create the unique recipient and purpose
@@ -128,8 +128,8 @@ export class MongodbOttAdapter implements IOttAdapter, IAsyncInitizable, IAsyncD
     }
 
     /**
-     * Drops the collection where one-time password records are stored and its indexes.
-     * Note all stored one-time passwords will be removed.
+     * Drops the collection where one-time token records are stored and its indexes.
+     * Note all stored one-time tokens will be removed.
      */
     async deInit(): Promise<void> {
         await this.#collection.drop();

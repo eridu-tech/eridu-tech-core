@@ -1,5 +1,5 @@
 /**
- * Error thrown when no one-time password is stored for the recipient and
+ * Error thrown when no one-time token is stored for the recipient and
  * purpose.
  * The recipient and purpose are exposed through `recipient` and `purpose`.
  */
@@ -12,7 +12,7 @@ export class OttVerifyMissingError extends Error {
      * @param cause - Optional underlying error.
      */
     static create(recipient: string, purpose: string, cause?: unknown): OttVerifyMissingError {
-        return new OttVerifyMissingError(recipient, purpose, "One-time password is missing", cause);
+        return new OttVerifyMissingError(recipient, purpose, "One-time token is missing", cause);
     }
 
     /**
@@ -36,7 +36,7 @@ export class OttVerifyMissingError extends Error {
 }
 
 /**
- * Error thrown when the one-time password has expired.
+ * Error thrown when the one-time token has expired.
  * The recipient and purpose are exposed through `recipient` and `purpose`.
  * The failed attempt counters are exposed through `attempt` and `maxAttempt`,
  * and the expiry time is exposed through `expiresAt`.
@@ -66,7 +66,7 @@ export class OttVerifyExpiredError extends Error {
             attempt,
             maxAttempt,
             expiresAt,
-            "One-time password expired",
+            "One-time token expired",
             cause,
         );
     }
@@ -104,7 +104,7 @@ export class OttVerifyExpiredError extends Error {
 }
 
 /**
- * Error thrown when the one-time password was already consumed by a successful
+ * Error thrown when the one-time token was already consumed by a successful
  * verification.
  * The recipient and purpose are exposed through `recipient` and `purpose`.
  * The failed attempt counters are exposed through `attempt` and `maxAttempt`.
@@ -131,7 +131,7 @@ export class OttVerifyConsumedError extends Error {
             purpose,
             attempt,
             maxAttempt,
-            "One-time password was already consumed",
+            "One-time token was already consumed",
             cause,
         );
     }
@@ -165,7 +165,7 @@ export class OttVerifyConsumedError extends Error {
 }
 
 /**
- * Error thrown when the one-time password reached the maximum number of failed
+ * Error thrown when the one-time token reached the maximum number of failed
  * verification attempts.
  * The recipient and purpose are exposed through `recipient` and `purpose`.
  * The failed attempt counters are exposed through `attempt` and `maxAttempt`.
@@ -192,7 +192,7 @@ export class OttVerifyMaxAttemptError extends Error {
             purpose,
             attempt,
             maxAttempt,
-            "One-time password reached the maximum number of failed attempts",
+            "One-time token reached the maximum number of failed attempts",
             cause,
         );
     }
@@ -252,7 +252,7 @@ export class OttVerifyMismatchError extends Error {
             purpose,
             attempt,
             maxAttempt,
-            "One-time password code does not match",
+            "One-time token code does not match",
             cause,
         );
     }

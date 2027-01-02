@@ -21,7 +21,7 @@ export type KyselyOttProviderSettings = EnhancerSetting<KyselyOttAdapter> &
  */
 export type KyselyOttExports = {
     /**
-     * The one-time password adapter instance registered by {@link kyselyOttProvider}.
+     * The one-time token adapter instance registered by {@link kyselyOttProvider}.
      */
     kyselyOtt: KyselyOttAdapter;
 };
@@ -29,7 +29,7 @@ export type KyselyOttExports = {
 /**
  * Creates a provider factory that registers a {@link KyselyOttAdapter}.
  *
- * The one-time password table is created after the container is initialized.
+ * The one-time token table is created after the container is initialized.
  *
  * @param settings - The provider settings.
  * @returns A provider factory exposing the `kyselyOtt` token.

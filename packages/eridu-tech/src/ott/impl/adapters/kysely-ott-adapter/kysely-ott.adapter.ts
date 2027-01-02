@@ -18,7 +18,7 @@ import type {
 import type { Kysely } from "kysely";
 
 /**
- * Row shape of the Kysely one-time password table.
+ * Row shape of the Kysely one-time token table.
  */
 export type KyselyOttEntryTable = {
     /**
@@ -63,7 +63,7 @@ export type KyselyOttEntryTable = {
  */
 export type KyselyOttTables = {
     /**
-     * The one-time password table.
+     * The one-time token table.
      */
     ott: KyselyOttEntryTable;
 };
@@ -73,7 +73,7 @@ export type KyselyOttTables = {
  */
 export type KyselyOttAdapterSettings = {
     /**
-     * The Kysely instance or `TransactionContext` used to store one-time passwords.
+     * The Kysely instance or `TransactionContext` used to store one-time tokens.
      *
      * Pass a `TransactionContext` instance to make the adapter transaction aware. Adapters given the same instance share the same transaction.
      */
@@ -87,7 +87,7 @@ export type KyselyOttAdapterSettings = {
 };
 
 /**
- * Kysely-backed one-time password adapter that stores otts in an `ott` table.
+ * Kysely-backed one-time token adapter that stores otts in an `ott` table.
  *
  * To use it, install the [`"kysely"`](https://www.npmjs.com/package/kysely) package
  * and configure a `Kysely` instance. The adapter has been tested with `sqlite` and
@@ -118,7 +118,7 @@ export class KyselyOttAdapter
     }
 
     /**
-     * Creates the one-time password table and its index.
+     * Creates the one-time token table and its index.
      * Note the `init` method needs to be called once before using the adapter.
      */
     async init(): Promise<void> {
@@ -144,8 +144,8 @@ export class KyselyOttAdapter
     }
 
     /**
-     * Drops the one-time password table and its index.
-     * All stored one-time passwords will be removed.
+     * Drops the one-time token table and its index.
+     * All stored one-time tokens will be removed.
      */
     async deInit(): Promise<void> {
         await this.#trxCtx.client.schema.dropIndex("ott_expiration").ifExists().execute();
@@ -154,7 +154,7 @@ export class KyselyOttAdapter
     }
 
     /**
-     * Removes up to the configured number of expired one-time passwords.
+     * Removes up to the configured number of expired one-time tokens.
      */
     async removeAllExpired(): Promise<void> {
         const expiredEntries = this.#trxCtx.client

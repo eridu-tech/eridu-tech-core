@@ -2,7 +2,7 @@ import type { IOttState, OttCreateResult } from "@/ott/contracts/ott-state.contr
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * Settings for creating a one-time password.
+ * Settings for creating a one-time token.
  */
 export type OttCreateSettings = {
     /**
@@ -23,7 +23,7 @@ export type OttCreateSettings = {
 };
 
 /**
- * Settings for verifying a one-time password.
+ * Settings for verifying a one-time token.
  */
 export type OttVerifySettings = {
     /**
@@ -43,11 +43,11 @@ export type OttVerifySettings = {
 };
 
 /**
- * Contract for issuing and verifying one-time passwords.
+ * Contract for issuing and verifying one-time tokens.
  */
 export type IOtt = {
     /**
-     * Creates a one-time password for the configured recipient and purpose.
+     * Creates a one-time token for the configured recipient and purpose.
      *
      * @param settings - Recipient and purpose to issue the code for.
      * @returns The generated code and when it expires.
