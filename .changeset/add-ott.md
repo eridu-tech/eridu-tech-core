@@ -2,7 +2,7 @@
 "eridu-tech": minor
 ---
 
-Add the `ott` module with one-time password issuing, verification, and storage adapters.
+Add the `ott` module with one-time token issuing, verification, and storage adapters.
 
 - `eridu-tech/ott/contracts` exposes `IOtt`, `IOttResolver`, `OttCreateSettings`, `OttVerifySettings`, `OttCreateResult`, `OTT_STATE`, the `IOttState` discriminated union (`IOttSuccessState`, `IOttMissingState`, `IOttExpiredState`, `IOttConsumedState`, `IOttMaxAttemptState` and `IOttMismatchState`), `IOttAdapter` with `IOttAdapterState`, `OttAdapterCreateSettings` and `OttAdapterVerifySettings`, `IOttCodeGenerator`, and the errors `OttVerifyMissingError`, `OttVerifyExpiredError`, `OttVerifyConsumedError`, `OttVerifyMaxAttemptError` and `OttVerifyMismatchError`.
 - `eridu-tech/ott` provides `Ott` with `create`, `verify`, `verifyOrFail` and `runOrFail`, `NbrCodeGenerator` which generates random numeric codes and hashes them with HMAC-SHA-256 using Web Crypto, and `AlphaNumericCodeGenerator` which generates random 10 character codes by default using uppercase and lowercase letters and digits without characters that look like digits and hashes them the same way, and `RandomCodeGenerator` which generates a random code from 256 random bytes by default using a cryptographically secure random number generator and hashes codes the same way.
