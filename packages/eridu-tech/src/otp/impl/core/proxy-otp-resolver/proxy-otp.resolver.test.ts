@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { MemoryOtpAdapter } from "@/otp/impl/adapters/memory-otp-adapter/_module-exports.js";
 import { OtpResolver } from "@/otp/impl/core/otp-resolver/_module.js";
-import { OtpCodeGenerator } from "@/otp/impl/core/otp/_module.js";
+import { NbrCodeGenerator } from "@/otp/impl/core/otp/_module.js";
 import { ProxyOtpResolver } from "@/otp/impl/core/proxy-otp-resolver/_module.js";
 
 import type { IOtp, IOtpAdapter, IOtpResolver } from "@/otp/contracts/_module-exports.js";
@@ -36,7 +36,7 @@ describe("class: ProxyOtpResolver", { tags: ["Memory", "Core", "Impl", "Otp"] },
         const adapter2 = new MemoryOtpAdapter();
         create2 = vi.spyOn(adapter2, "create");
 
-        const codeGenerator = new OtpCodeGenerator({ secret: SECRET });
+        const codeGenerator = new NbrCodeGenerator({ secret: SECRET });
         const token = container.registerFactory({
             label: "otpResolver",
             factory: () => {

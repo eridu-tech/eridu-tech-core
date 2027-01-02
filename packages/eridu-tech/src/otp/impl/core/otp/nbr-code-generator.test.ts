@@ -2,17 +2,17 @@ import { createHmac } from "node:crypto";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
-import { OtpCodeGenerator } from "@/otp/impl/core/_module-exports.js";
+import { NbrCodeGenerator } from "@/otp/impl/core/_module-exports.js";
 
 const SECRET = "secret";
 const CODE = "123456";
 const UNIFORM_UINT32_LIMIT = 4_294_967_290;
 
-describe("class: OtpCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] }, () => {
-    let codeGenerator: OtpCodeGenerator;
+describe("class: NbrCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] }, () => {
+    let codeGenerator: NbrCodeGenerator;
 
     beforeEach(() => {
-        codeGenerator = new OtpCodeGenerator({ secret: SECRET });
+        codeGenerator = new NbrCodeGenerator({ secret: SECRET });
     });
     afterEach(() => {
         vi.restoreAllMocks();
@@ -26,7 +26,7 @@ describe("class: OtpCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] },
             expect(code).toMatch(/^\d+$/);
         });
         test("Should generate a code with the configured codeLength", () => {
-            codeGenerator = new OtpCodeGenerator({
+            codeGenerator = new NbrCodeGenerator({
                 secret: SECRET,
                 codeLength: 8,
             });
@@ -41,7 +41,7 @@ describe("class: OtpCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] },
                 array[0] = randomValues.shift() ?? 0;
                 return array;
             }) as typeof crypto.getRandomValues);
-            codeGenerator = new OtpCodeGenerator({
+            codeGenerator = new NbrCodeGenerator({
                 secret: SECRET,
                 codeLength: 1,
             });
@@ -58,7 +58,7 @@ describe("class: OtpCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] },
                 array[0] = randomValues.shift() ?? 0;
                 return array;
             }) as typeof crypto.getRandomValues);
-            codeGenerator = new OtpCodeGenerator({
+            codeGenerator = new NbrCodeGenerator({
                 secret: SECRET,
                 codeLength: 1,
             });
@@ -91,7 +91,7 @@ describe("class: OtpCodeGenerator", { tags: ["Memory", "Core", "Impl", "Otp"] },
             expect(otherHash).not.toBe(hash);
         });
         test("Should return different hashes for different secrets", async () => {
-            const otherCodeGenerator = new OtpCodeGenerator({ secret: "other-secret" });
+            const otherCodeGenerator = new NbrCodeGenerator({ secret: "other-secret" });
 
             const hash = await codeGenerator.hash(CODE);
             const otherHash = await otherCodeGenerator.hash(CODE);

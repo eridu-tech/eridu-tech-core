@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { OTP_STATE } from "@/otp/contracts/_module-exports.js";
 import { MemoryOtpAdapter } from "@/otp/impl/adapters/memory-otp-adapter/_module-exports.js";
-import { Otp, OtpCodeGenerator, OtpResolver } from "@/otp/impl/core/_module-exports.js";
+import { Otp, NbrCodeGenerator, OtpResolver } from "@/otp/impl/core/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 import {
     DefaultAdapterNotDefinedError,
@@ -18,7 +18,7 @@ describe("class: OtpResolver", { tags: ["Memory", "Core", "Impl", "Otp"] }, () =
 
     let adapter1: MemoryOtpAdapter;
     let adapter2: MemoryOtpAdapter;
-    let codeGenerator: OtpCodeGenerator;
+    let codeGenerator: NbrCodeGenerator;
     let resolver: OtpResolver<Adapters>;
 
     beforeEach(() => {
@@ -27,7 +27,7 @@ describe("class: OtpResolver", { tags: ["Memory", "Core", "Impl", "Otp"] }, () =
 
         adapter1 = new MemoryOtpAdapter();
         adapter2 = new MemoryOtpAdapter();
-        codeGenerator = new OtpCodeGenerator({ secret: SECRET });
+        codeGenerator = new NbrCodeGenerator({ secret: SECRET });
         resolver = new OtpResolver<Adapters>({
             adapters: {
                 adapter1,

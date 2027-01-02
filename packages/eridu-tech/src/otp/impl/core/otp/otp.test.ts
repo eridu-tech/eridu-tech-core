@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 
 import { OTP_STATE, OtpVerifyExpiredError } from "@/otp/contracts/_module-exports.js";
 import { MemoryOtpAdapter } from "@/otp/impl/adapters/memory-otp-adapter/_module-exports.js";
-import { Otp, OtpCodeGenerator } from "@/otp/impl/core/_module-exports.js";
+import { Otp, NbrCodeGenerator } from "@/otp/impl/core/_module-exports.js";
 import { otpTestSuite } from "@/otp/impl/test-utilities/_module-exports.js";
 import { TimeSpan } from "@/time-span/impl/core/_module-exports.js";
 
@@ -14,12 +14,12 @@ const PURPOSE = "purpose";
 
 describe("class: Otp", { tags: ["Memory", "Core", "Impl", "Otp"] }, () => {
     let adapter: MemoryOtpAdapter;
-    let codeGenerator: OtpCodeGenerator;
+    let codeGenerator: NbrCodeGenerator;
     let otp: Otp;
 
     beforeEach(() => {
         adapter = new MemoryOtpAdapter();
-        codeGenerator = new OtpCodeGenerator({ secret: SECRET });
+        codeGenerator = new NbrCodeGenerator({ secret: SECRET });
         otp = new Otp({ adapter, codeGenerator });
     });
 

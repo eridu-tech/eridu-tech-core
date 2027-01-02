@@ -4,7 +4,7 @@ import { EagerContainerAdapter } from "@/di/impl/adapters/eager-container-adapte
 import { Container } from "@/di/impl/core/_module-exports.js";
 import { OTP_STATE } from "@/otp/contracts/_module-exports.js";
 import { memoryOtpProvider } from "@/otp/impl/adapters/memory-otp-adapter/_module-exports.js";
-import { OtpCodeGenerator, OtpResolver } from "@/otp/impl/core/_module-exports.js";
+import { NbrCodeGenerator, OtpResolver } from "@/otp/impl/core/_module-exports.js";
 import { otpResolverProvider } from "@/otp/impl/core/otp-resolver-provider/_module.js";
 
 const SECRET = "secret";
@@ -27,7 +27,7 @@ describe("function: otpResolverProvider", { tags: ["Memory", "Core", "Impl", "Ot
                 adapters: {
                     primary: memoryOtp,
                 },
-                codeGenerator: new OtpCodeGenerator({ secret: SECRET }),
+                codeGenerator: new NbrCodeGenerator({ secret: SECRET }),
                 defaultAdapter: "primary",
             }),
         );
