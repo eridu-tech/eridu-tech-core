@@ -25,7 +25,7 @@ export type RateLimiterExpiredState = {
     /**
      * Discriminator for the `EXPIRED` state.
      */
-    type: (typeof RATE_LIMITER_STATE)["EXPIRED"];
+    readonly type: (typeof RATE_LIMITER_STATE)["EXPIRED"];
 };
 
 /**
@@ -35,27 +35,27 @@ export type RateLimiterAllowedState = {
     /**
      * Discriminator for the `ALLOWED` state.
      */
-    type: (typeof RATE_LIMITER_STATE)["ALLOWED"];
+    readonly type: (typeof RATE_LIMITER_STATE)["ALLOWED"];
 
     /**
      * Attempts recorded in the current window.
      */
-    usedAttempts: number;
+    readonly usedAttempts: number;
 
     /**
      * Attempts left before blocking (`limit - usedAttempts`).
      */
-    remainingAttempts: number;
+    readonly remainingAttempts: number;
 
     /**
      * Maximum attempts allowed per window.
      */
-    limit: number;
+    readonly limit: number;
 
     /**
      * Time left until the current window resets.
      */
-    resetAfter: TimeSpan;
+    readonly resetAfter: TimeSpan;
 };
 
 /**
@@ -65,27 +65,27 @@ export type RateLimiterBlockedState = {
     /**
      * Discriminator for the `BLOCKED` state.
      */
-    type: (typeof RATE_LIMITER_STATE)["BLOCKED"];
+    readonly type: (typeof RATE_LIMITER_STATE)["BLOCKED"];
 
     /**
      * Maximum attempts allowed per window; the threshold that was exceeded.
      */
-    limit: number;
+    readonly limit: number;
 
     /**
      * Attempts recorded, including those over the limit.
      */
-    totalAttempts: number;
+    readonly totalAttempts: number;
 
     /**
      * Attempts over the limit (`totalAttempts - limit`).
      */
-    exceedAttempts: number;
+    readonly exceedAttempts: number;
 
     /**
      * Time left until attempts are allowed again.
      */
-    retryAfter: TimeSpan;
+    readonly retryAfter: TimeSpan;
 };
 
 /**

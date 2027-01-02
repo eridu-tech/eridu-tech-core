@@ -44,7 +44,7 @@ export type ISemaphoreExpiredState = {
     /**
      * The state type indicator.
      */
-    type: (typeof SEMAPHORE_STATE)["EXPIRED"];
+    readonly type: (typeof SEMAPHORE_STATE)["EXPIRED"];
 };
 
 /**
@@ -55,27 +55,27 @@ export type ISemaphoreUnacquiredState = {
     /**
      * The state type indicator.
      */
-    type: (typeof SEMAPHORE_STATE)["UNACQUIRED"];
+    readonly type: (typeof SEMAPHORE_STATE)["UNACQUIRED"];
 
     /**
      * The maximum number of slots that can be simultaneously held.
      */
-    limit: number;
+    readonly limit: number;
 
     /**
      * The number of slots currently available for acquisition.
      */
-    freeSlotsCount: number;
+    readonly freeSlotsCount: number;
 
     /**
      * The number of slots currently held by other requesters.
      */
-    acquiredSlotsCount: number;
+    readonly acquiredSlotsCount: number;
 
     /**
      * Array of unique identifiers for entities that currently hold acquired slots.
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**
@@ -86,33 +86,33 @@ export type ISemaphoreAcquiredState = {
     /**
      * The state type indicator.
      */
-    type: (typeof SEMAPHORE_STATE)["ACQUIRED"];
+    readonly type: (typeof SEMAPHORE_STATE)["ACQUIRED"];
 
     /**
      * The maximum number of slots that can be simultaneously held.
      */
-    limit: number;
+    readonly limit: number;
 
     /**
      * The time remaining before the acquired slots expire.
      * null indicates slots that do not expire.
      */
-    remainingTime: TimeSpan | null;
+    readonly remainingTime: TimeSpan | null;
 
     /**
      * The number of slots currently available for acquisition by other requesters.
      */
-    freeSlotsCount: number;
+    readonly freeSlotsCount: number;
 
     /**
      * The total number of slots currently held by this and other requesters.
      */
-    acquiredSlotsCount: number;
+    readonly acquiredSlotsCount: number;
 
     /**
      * Array of unique identifiers for all entities that currently hold acquired slots (including the requester).
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**
@@ -123,17 +123,17 @@ export type ISemaphoreLimitReachedState = {
     /**
      * The state type indicator.
      */
-    type: (typeof SEMAPHORE_STATE)["LIMIT_REACHED"];
+    readonly type: (typeof SEMAPHORE_STATE)["LIMIT_REACHED"];
 
     /**
      * The maximum number of slots that can be simultaneously held.
      */
-    limit: number;
+    readonly limit: number;
 
     /**
      * Array of unique identifiers for all entities that currently hold the acquired slots.
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**

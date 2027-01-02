@@ -38,7 +38,7 @@ export type ILockExpiredState = {
     /**
      * The state type indicator.
      */
-    type: (typeof LOCK_STATE)["EXPIRED"];
+    readonly type: (typeof LOCK_STATE)["EXPIRED"];
 };
 
 /**
@@ -49,12 +49,12 @@ export type ILockUnavailableState = {
     /**
      * The state type indicator.
      */
-    type: (typeof LOCK_STATE)["UNAVAILABLE"];
+    readonly type: (typeof LOCK_STATE)["UNAVAILABLE"];
 
     /**
      * The unique identifier of the entity currently holding the lock.
      */
-    owner: string;
+    readonly owner: string;
 };
 
 /**
@@ -65,13 +65,13 @@ export type ILockAcquiredState = {
     /**
      * The state type indicator.
      */
-    type: (typeof LOCK_STATE)["ACQUIRED"];
+    readonly type: (typeof LOCK_STATE)["ACQUIRED"];
 
     /**
      * The time remaining before the lock expires.
      * null indicates an indefinite lock with no expiration time.
      */
-    remainingTime: TimeSpan | null;
+    readonly remainingTime: TimeSpan | null;
 };
 
 /**

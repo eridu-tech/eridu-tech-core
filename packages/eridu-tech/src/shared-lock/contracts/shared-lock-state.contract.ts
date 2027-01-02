@@ -53,7 +53,7 @@ export type ISharedLockExpiredState = {
     /**
      * State tag for an expired or missing shared lock.
      */
-    type: (typeof SHARED_LOCK_STATE)["EXPIRED"];
+    readonly type: (typeof SHARED_LOCK_STATE)["EXPIRED"];
 };
 
 /**
@@ -63,12 +63,12 @@ export type ISharedLockWriterUnavailableState = {
     /**
      * State tag for a writer lock held by another owner.
      */
-    type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_UNAVAILABLE"];
+    readonly type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_UNAVAILABLE"];
 
     /**
      * The `id` of the shared lock instance that holds the writer lock.
      */
-    owner: string;
+    readonly owner: string;
 };
 
 /**
@@ -78,11 +78,11 @@ export type ISharedLockWriterAcquiredState = {
     /**
      * State tag for a writer lock held by this shared lock instance.
      */
-    type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_ACQUIRED"];
+    readonly type: (typeof SHARED_LOCK_WRITER_STATE)["WRITER_ACQUIRED"];
     /**
      * Time left before the writer lock expires. `null` when the lock is unexpirable.
      */
-    remainingTime: TimeSpan | null;
+    readonly remainingTime: TimeSpan | null;
 };
 
 /**
@@ -99,23 +99,23 @@ export type ISharedLockReaderUnacquiredState = {
     /**
      * State tag for a reader semaphore where this instance holds no slot.
      */
-    type: (typeof SHARED_LOCK_READER_STATE)["READER_UNACQUIRED"];
+    readonly type: (typeof SHARED_LOCK_READER_STATE)["READER_UNACQUIRED"];
     /**
      * Maximum number of reader slots allowed by the semaphore.
      */
-    limit: number;
+    readonly limit: number;
     /**
      * Number of reader slots that are still free.
      */
-    freeSlotsCount: number;
+    readonly freeSlotsCount: number;
     /**
      * Number of reader slots currently acquired by all instances.
      */
-    acquiredSlotsCount: number;
+    readonly acquiredSlotsCount: number;
     /**
      * The `id` values of the shared lock instances that hold a reader slot.
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**
@@ -125,27 +125,27 @@ export type ISharedLockReaderAcquiredState = {
     /**
      * State tag for a reader semaphore where this instance holds a slot.
      */
-    type: (typeof SHARED_LOCK_READER_STATE)["READER_ACQUIRED"];
+    readonly type: (typeof SHARED_LOCK_READER_STATE)["READER_ACQUIRED"];
     /**
      * Maximum number of reader slots allowed by the semaphore.
      */
-    limit: number;
+    readonly limit: number;
     /**
      * Time left before this instance's reader slot expires. `null` when the slot is unexpirable.
      */
-    remainingTime: TimeSpan | null;
+    readonly remainingTime: TimeSpan | null;
     /**
      * Number of reader slots that are still free.
      */
-    freeSlotsCount: number;
+    readonly freeSlotsCount: number;
     /**
      * Number of reader slots currently acquired by all instances.
      */
-    acquiredSlotsCount: number;
+    readonly acquiredSlotsCount: number;
     /**
      * The `id` values of the shared lock instances that hold a reader slot.
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**
@@ -155,15 +155,15 @@ export type ISharedLockReaderLimitReachedState = {
     /**
      * State tag for a reader semaphore that reached its limit.
      */
-    type: (typeof SHARED_LOCK_READER_STATE)["READER_LIMIT_REACHED"];
+    readonly type: (typeof SHARED_LOCK_READER_STATE)["READER_LIMIT_REACHED"];
     /**
      * Maximum number of reader slots allowed by the semaphore.
      */
-    limit: number;
+    readonly limit: number;
     /**
      * The `id` values of the shared lock instances that hold a reader slot.
      */
-    acquiredSlots: Array<string>;
+    readonly acquiredSlots: Array<string>;
 };
 
 /**
