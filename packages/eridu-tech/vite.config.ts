@@ -210,6 +210,10 @@ export default defineConfig({
                 name: "Cipher",
                 description: "All cipher tests",
             },
+            {
+                name: "Otp",
+                description: "All otp tests",
+            },
         ],
     },
 });
