@@ -19,10 +19,10 @@ describe("class: AlphaNumericCodeGenerator", { tags: ["Memory", "Core", "Impl", 
     });
 
     describe("method: generate", () => {
-        test("Should generate a 32 character code by default", () => {
+        test("Should generate a 10 character code by default", () => {
             const code = codeGenerator.generate();
 
-            expect(code).toHaveLength(32);
+            expect(code).toHaveLength(10);
             expect(code).toMatch(/^[A-Za-z0-9]+$/);
         });
         test("Should generate a code with the configured characterLength", () => {

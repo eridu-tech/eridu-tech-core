@@ -16,7 +16,7 @@ export type AlphaNumericCodeGeneratorSettings = {
     /**
      * Number of characters in generated codes.
      *
-     * @default 32
+     * @default 10
      */
     characterLength?: number;
 };
@@ -34,7 +34,7 @@ export class AlphaNumericCodeGenerator implements IOttCodeGenerator {
     readonly #hasher: HmacSha256Hasher;
 
     constructor(settings: AlphaNumericCodeGeneratorSettings) {
-        const { secret, characterLength = 32 } = settings;
+        const { secret, characterLength = 10 } = settings;
         this.#characterLength = characterLength;
         this.#hasher = new HmacSha256Hasher(secret);
     }
