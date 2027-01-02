@@ -1,7 +1,7 @@
 import type { Promisable } from "@/utilities/contracts/_module-exports.js";
 
 /**
- * Contract for generating and hashing one-time password codes.
+ * Contract for generating and hashing one-time token codes.
  */
 export type IOttCodeGenerator = {
     /**

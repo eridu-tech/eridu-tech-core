@@ -59,7 +59,7 @@ export type OttSettingsBase = {
  */
 export type OttSettings = OttSettingsBase & {
     /**
-     * The adapter that persists one-time password records.
+     * The adapter that persists one-time token records.
      */
     adapter: IOttAdapter;
 };

@@ -87,7 +87,7 @@ export type OttAdapterVerifySettings = {
 };
 
 /**
- * Low-level storage contract for one-time passwords.
+ * Low-level storage contract for one-time tokens.
  *
  * Otts are keyed by recipient and purpose and receive the code hash from the
  * caller. Prefer {@link IOtt} for issuing and verifying codes.

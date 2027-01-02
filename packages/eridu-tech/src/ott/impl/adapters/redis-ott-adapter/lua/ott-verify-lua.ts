@@ -1,5 +1,5 @@
 /**
- * Atomically verifies a one-time password: marks the stored ott as consumed
+ * Atomically verifies a one-time token: marks the stored ott as consumed
  * when `codeHash` matches, increments `attempts` when it does not match and the
  * limit was not reached, and returns the JSON encoded state after the attempt.
  * Returns the JSON string `null` when no ott is stored.
